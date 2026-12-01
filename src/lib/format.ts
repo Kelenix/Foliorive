@@ -17,6 +17,26 @@ export function formatDate(iso: string): string {
   }).format(new Date(iso));
 }
 
+/** « 25 nov. 2026 », heure de Paris. */
+export function formatShortDate(iso: string): string {
+  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" }).format(new Date(iso));
+}
+
+const relative = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
+
+/** « il y a 7 jours », « hier », « il y a 3 heures ». */
+export function formatRelative(iso: string, now: Date = new Date()): string {
+  const minutes = Math.round((new Date(iso).getTime() - now.getTime()) / 60_000);
+  if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  if (Math.abs(hours) < 24) return relative.format(hours, "hour");
+  const days = Math.round(hours / 24);
+  if (Math.abs(days) < 30) return relative.format(days, "day");
+  const months = Math.round(days / 30);
+  if (Math.abs(months) < 12) return relative.format(months, "month");
+  return relative.format(Math.round(days / 365), "year");
+}
+
 /** « 2 décembre à 15:41 », heure de Paris. */
 export function formatDayTime(iso: string): string {
   return new Intl.DateTimeFormat("fr-FR", {

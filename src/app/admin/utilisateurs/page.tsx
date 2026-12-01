@@ -1,20 +1,17 @@
-import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { listPlatformUsers } from "@/lib/admin-stats";
+import { Label } from "@/components/ui/label";
+import { isUserRoleFilter, listPlatformUsers, USER_ROLE_FILTERS } from "@/lib/admin-users";
 import { requirePlatformAdmin } from "@/lib/auth";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatPrice, formatRelative, formatShortDate } from "@/lib/format";
 import { AdminSkeleton } from "../_components/admin-skeleton";
-import { Kpi, PageHeader, Panel } from "../_components/dashboard";
-import { UserActions } from "../_components/user-actions";
+import { PageHeader, Panel } from "../_components/dashboard";
+import { UserBadges } from "../_components/user-badges";
 
 export const metadata: Metadata = { title: "Utilisateurs" };
-
-const PROVIDERS: Record<string, string> = { google: "Google", email: "E-mail" };
 
 export default function UsersPage({ searchParams }: PageProps<"/admin/utilisateurs">) {
   return (
@@ -26,80 +23,78 @@ export default function UsersPage({ searchParams }: PageProps<"/admin/utilisateu
 
 async function Users({ searchParams }: Pick<PageProps<"/admin/utilisateurs">, "searchParams">) {
   const context = await requirePlatformAdmin("/admin/utilisateurs");
-  const { q } = await searchParams;
+  const { q, role: roleParam } = await searchParams;
   const search = typeof q === "string" ? q : "";
-  const users = await listPlatformUsers(search);
+  const role = isUserRoleFilter(roleParam) ? roleParam : "tous";
+  const users = await listPlatformUsers(search, role);
+  const now = new Date();
 
   return (
     <>
-      <PageHeader title="Utilisateurs" description="Tous les comptes créés sur Foliorive : lecteurs, vendeurs et administrateurs." />
+      <PageHeader title="Utilisateurs" description="Recherche par e-mail ou par nom, puis ouvre un compte pour voir ses achats et agir dessus." />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        <Kpi label="Comptes" value={String(users.length)} note="Depuis le lancement" />
-        <Kpi label="Vendeurs" value={String(users.filter((user) => user.seller).length)} note="Depuis le lancement" />
-        <Kpi label="Comptes qui ont acheté" value={String(users.filter((user) => user.purchases > 0).length)} note="Depuis le lancement" />
-      </div>
+      <form role="search" className="mb-6 flex flex-wrap items-end gap-3">
+        <div className="min-w-60 flex-1 space-y-2">
+          <Label htmlFor="q">Rechercher</Label>
+          <Input id="q" name="q" type="search" defaultValue={search} placeholder="E-mail ou nom" className="h-11 bg-card" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="role">Rôle</Label>
+          <select id="role" name="role" defaultValue={role} className="h-11 rounded-lg border border-input bg-card px-3 text-base">
+            {USER_ROLE_FILTERS.map((filter) => (
+              <option key={filter.value} value={filter.value}>
+                {filter.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Button type="submit" size="lg" className="h-11">
+          Filtrer
+        </Button>
+      </form>
 
-      <Panel className="mt-6">
-        <form className="mb-5 flex gap-2" role="search">
-          <label htmlFor="q" className="sr-only">
-            Chercher par e-mail
-          </label>
-          <Input id="q" name="q" type="search" defaultValue={search} placeholder="Chercher par e-mail" className="max-w-sm" />
-          <Button type="submit" variant="outline">
-            <Search className="size-4" aria-hidden="true" />
-            Chercher
-          </Button>
-        </form>
-
+      <Panel title={`${users.length} compte${users.length > 1 ? "s" : ""}`}>
         {users.length === 0 ? (
           <p className="py-10 text-center text-muted-foreground">Aucun compte ne correspond.</p>
         ) : (
-          <ul className="divide-y divide-encre/10">
-            {users.map((user) => {
-              const self = user.id === context.user.id;
-              const intents = [
-                ...(!user.seller ? (["vendeur"] as const) : []),
-                ...(!self ? (user.isAdmin ? (["retirer-admin"] as const) : (["admin"] as const)) : []),
-                ...(!self ? (user.banned ? (["debloquer"] as const) : (["bloquer"] as const)) : []),
-              ];
-              return (
-                <li key={user.id} className="flex flex-wrap items-start justify-between gap-4 py-5">
-                  <div className="min-w-0 space-y-1.5">
-                    <p className="flex flex-wrap items-center gap-2 font-medium">
-                      <span className="break-all">{user.email}</span>
-                      {self ? <span className="text-sm font-normal text-muted-foreground">(toi)</span> : null}
-                    </p>
-                    <p className="flex flex-wrap gap-1.5">
-                      {user.isAdmin ? <Badge>Administrateur</Badge> : null}
-                      {user.seller ? <Badge variant="secondary">Vendeur</Badge> : null}
-                      {!user.isAdmin && !user.seller ? <Badge variant="outline">Lecteur</Badge> : null}
-                      {user.banned ? <Badge variant="destructive">Bloqué</Badge> : null}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Inscrit le {formatDate(user.createdAt)} avec {PROVIDERS[user.provider] ?? user.provider}.{" "}
-                      {user.lastSignInAt ? `Dernière connexion le ${formatDate(user.lastSignInAt)}.` : "Jamais connecté."}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {user.purchases > 0
-                        ? `${user.purchases} achat${user.purchases > 1 ? "s" : ""}, ${formatPrice(user.spentCents, "eur")} au total.`
-                        : "Aucun achat."}
-                      {user.seller ? (
-                        <>
-                          {" "}
-                          Boutique :{" "}
-                          <Link href={`/boutique/${user.seller.slug}`} className="font-semibold text-vert underline-offset-4 hover:underline">
-                            {user.seller.displayName}
-                          </Link>
-                        </>
-                      ) : null}
-                    </p>
-                  </div>
-                  <UserActions userId={user.id} intents={[...intents]} />
-                </li>
-              );
-            })}
-          </ul>
+          <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+            <table className="w-full min-w-[56rem] text-left text-sm">
+              <thead className="text-muted-foreground">
+                <tr className="border-b border-encre/10">
+                  <th scope="col" className="pb-3 pr-4 font-medium">Compte</th>
+                  <th scope="col" className="pb-3 pr-4 font-medium">Rôle</th>
+                  <th scope="col" className="pb-3 pr-4 text-right font-medium">Achats</th>
+                  <th scope="col" className="pb-3 pr-4 text-right font-medium">Dépensé</th>
+                  <th scope="col" className="pb-3 pr-4 font-medium">Pays</th>
+                  <th scope="col" className="pb-3 pr-4 font-medium">Inscription</th>
+                  <th scope="col" className="pb-3 font-medium">Activité</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-encre/10">
+                {users.map((user) => (
+                  <tr key={user.id} className="align-middle">
+                    <td className="py-3.5 pr-4">
+                      <Link href={`/admin/utilisateurs/${user.id}`} className="font-semibold text-vert underline-offset-4 hover:underline">
+                        {user.name ?? user.email}
+                      </Link>
+                      {user.id === context.user.id ? <span className="ml-1.5 text-muted-foreground">(toi)</span> : null}
+                      {user.name ? <span className="block break-all text-muted-foreground">{user.email}</span> : null}
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <UserBadges user={user} />
+                    </td>
+                    <td className="py-3.5 pr-4 text-right tabular-nums">{user.purchases}</td>
+                    <td className="py-3.5 pr-4 text-right tabular-nums">{formatPrice(user.spentCents, "eur")}</td>
+                    <td className="py-3.5 pr-4">{user.country ?? <span className="text-muted-foreground">Inconnu</span>}</td>
+                    <td className="py-3.5 pr-4 whitespace-nowrap">{formatShortDate(user.createdAt)}</td>
+                    <td className="py-3.5 whitespace-nowrap">
+                      {user.lastSignInAt ? formatRelative(user.lastSignInAt, now) : <span className="text-muted-foreground">Jamais connecté</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Panel>
     </>

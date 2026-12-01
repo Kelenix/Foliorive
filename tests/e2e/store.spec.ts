@@ -220,7 +220,15 @@ test.describe("menu d'administration", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/admin/utilisateurs");
     await expect(page.getByRole("heading", { name: "Utilisateurs" })).toBeVisible();
-    await expect(page.getByText(DEMO_SELLER.email)).toBeVisible();
+    // Un clic sur le nom ouvre la fiche du compte.
+    await page.getByRole("row").filter({ hasText: DEMO_SELLER.email }).getByRole("link").click();
+    await expect(page.getByRole("heading", { name: "Profil" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Boutique" })).toBeVisible();
+    // La page précédente reste en mémoire, masquée : on vise l'adresse affichée sous le nom.
+    await expect(page.getByRole("paragraph").filter({ hasText: DEMO_SELLER.email })).toBeVisible();
+    // Recherche et filtre par rôle.
+    await page.goto(`/admin/utilisateurs?role=admins&q=${encodeURIComponent(admin.email)}`);
+    await expect(page.getByRole("heading", { name: "1 compte" })).toBeVisible();
     await page.goto("/admin/systeme");
     await expect(page.getByText("Base de données")).toBeVisible();
     // Sans profil vendeur, pas de pages de catalogue.

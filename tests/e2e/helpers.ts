@@ -119,6 +119,8 @@ export async function deleteUserByEmail(email: string) {
 export async function cleanup() {
   const admin = service();
   if (createdOrders.length > 0) await admin.from("orders").delete().in("id", createdOrders);
+  // Un profil vendeur empêche la suppression du compte : on le retire d'abord (comptes de test sans ebook).
+  if (createdUsers.length > 0) await admin.from("sellers").delete().in("user_id", createdUsers);
   for (const id of createdUsers) await admin.auth.admin.deleteUser(id);
   createdOrders.length = 0;
   createdUsers.length = 0;
