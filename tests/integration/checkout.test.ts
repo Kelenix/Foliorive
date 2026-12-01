@@ -1,0 +1,118 @@
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { hashToken } from "@/lib/security";
+import { stripe } from "@/lib/stripe";
+import { cleanup, createEbook, createSeller, createUser, serviceClient } from "./fixtures";
+
+const auth = vi.hoisted(() => ({ user: null as { id: string; email: string } | null }));
+vi.mock("@/lib/auth", () => ({ getCurrentUser: async () => auth.user }));
+
+const { POST } = await import("@/app/api/checkout/route");
+const { startCheckout } = await import("@/lib/orders/checkout");
+
+let seller: Awaited<ReturnType<typeof createSeller>>;
+let published: Awaited<ReturnType<typeof createEbook>>;
+let draft: Awaited<ReturnType<typeof createEbook>>;
+
+beforeAll(async () => {
+  seller = await createSeller(await createUser());
+  published = await createEbook(seller.id, { priceCents: 1490 });
+  draft = await createEbook(seller.id, { published: false });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  auth.user = null;
+});
+afterAll(cleanup);
+
+function mockStripeSession() {
+  return vi.spyOn(stripe().checkout.sessions, "create").mockImplementation(
+    async (params) =>
+      ({ id: `cs_test_${params?.client_reference_id}`, url: "https://checkout.stripe.com/c/pay/test" }) as never,
+  );
+}
+
+describe("création de la session de paiement", () => {
+  it("prend le prix en base et crée une commande en attente", async () => {
+    const create = mockStripeSession();
+    const result = await startCheckout(published.id, null);
+    if (!result.ok) throw new Error("paiement refusé");
+
+    const params = create.mock.calls[0][0]!;
+    expect(params.mode).toBe("payment");
+    expect(params.line_items?.[0].price_data?.unit_amount).toBe(1490);
+    expect(params.line_items?.[0].price_data?.currency).toBe("eur");
+    expect(params.consent_collection?.terms_of_service).toBe("required");
+    expect(params.customer_email).toBeUndefined();
+    expect(params.success_url).toBe(`http://localhost:3000/commande/${result.orderId}`);
+
+    const { data: order } = await serviceClient().from("orders").select("*").eq("id", result.orderId).single();
+    expect(order).toMatchObject({
+      status: "pending",
+      amount_cents: 1490,
+      seller_id: seller.id,
+      user_id: null,
+      stripe_checkout_session_id: `cs_test_${result.orderId}`,
+      confirmation_secret_hash: hashToken(result.confirmationSecret),
+    });
+  });
+
+  it("préremplit l'e-mail et associe la commande au compte connecté", async () => {
+    const create = mockStripeSession();
+    const buyer = await createUser();
+    const result = await startCheckout(published.id, { id: buyer.id, email: buyer.email });
+    if (!result.ok) throw new Error("paiement refusé");
+
+    expect(create.mock.calls[0][0]?.customer_email).toBe(buyer.email);
+    const { data: order } = await serviceClient().from("orders").select("user_id").eq("id", result.orderId).single();
+    expect(order?.user_id).toBe(buyer.id);
+  });
+
+  it("refuse un ebook non publié sans contacter Stripe", async () => {
+    const create = mockStripeSession();
+    expect(await startCheckout(draft.id, null)).toEqual({ ok: false, reason: "unavailable" });
+    expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/checkout", () => {
+  function buy(ebookId: string) {
+    const body = new FormData();
+    body.set("ebookId", ebookId);
+    return POST(new Request("http://localhost:3000/api/checkout", { method: "POST", body }));
+  }
+
+  it("redirige vers Stripe et pose un cookie d'accès protégé", async () => {
+    mockStripeSession();
+    const response = await buy(published.id);
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("https://checkout.stripe.com/c/pay/test");
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toMatch(/^foliorive_commande_[0-9a-f-]{36}=/);
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie.toLowerCase()).toContain("samesite=lax");
+  });
+
+  it("revient sur la fiche avec un message si Stripe échoue", async () => {
+    vi.spyOn(stripe().checkout.sessions, "create").mockRejectedValue(new Error("Stripe indisponible"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const body = new FormData();
+    body.set("ebookId", published.id);
+    const response = await POST(
+      new Request("http://localhost:3000/api/checkout", {
+        method: "POST",
+        body,
+        headers: { referer: `http://localhost:3000/ebooks/${published.slug}` },
+      }),
+    );
+    expect(response.headers.get("location")).toBe(`http://localhost:3000/ebooks/${published.slug}?erreur=paiement`);
+    expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("ignore un identifiant invalide", async () => {
+    const create = mockStripeSession();
+    const response = await buy("pas-un-uuid");
+    expect(response.headers.get("location")).toBe("http://localhost:3000/");
+    expect(create).not.toHaveBeenCalled();
+  });
+});

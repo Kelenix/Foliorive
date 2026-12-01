@@ -1,0 +1,185 @@
+import { expect, test } from "@playwright/test";
+import { cleanup, createPaidOrder, createReader, deleteEbookByTitle, DEMO_SELLER, service, signInBrowser } from "./helpers";
+
+const PNG_1PX = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+const TIKTOK_UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_35.4.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/fr Region/FR";
+
+test.afterAll(cleanup);
+
+test.describe("vitrine", () => {
+  test("l'accueil présente les ebooks publiés, pas les brouillons", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trouve ta prochaine lecture.");
+    await expect(page.getByRole("link", { name: /Les Jardins de minuit/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Petit traité du café/ })).toBeVisible();
+    await expect(page.getByText("Carnets de la côte")).toHaveCount(0);
+  });
+
+  test("la fiche garde le bouton d'achat à portée de pouce sur téléphone", async ({ page }) => {
+    await page.goto("/ebooks/les-jardins-de-minuit");
+    const buy = page.getByRole("button", { name: /Acheter l'ebook/ });
+    await expect(buy).toBeInViewport();
+    await expect(page.getByText("Achat sans compte. Lien de téléchargement envoyé par e-mail.")).toBeVisible();
+    await expect(page.getByText("9,90 €").first()).toBeVisible();
+    await expect(page.getByRole("img", { name: "Couverture de Les Jardins de minuit" })).toBeVisible();
+    const scrollsSideways = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(scrollsSideways).toBe(false);
+  });
+
+  test("la fiche porte les métadonnées de partage", async ({ page }) => {
+    await page.goto("/ebooks/les-jardins-de-minuit");
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Les Jardins de minuit");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /les-jardins-de-minuit\.png$/);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /Lila/);
+  });
+
+  // La page est rendue en streaming : le statut HTTP part avant la vérification, la page
+  // introuvable est donc signalée par son contenu et par la balise noindex.
+  test("un brouillon n'a pas de fiche publique", async ({ page }) => {
+    await page.goto("/ebooks/carnets-de-la-cote");
+    await expect(page.getByText("Cette page n'existe pas, ou plus.")).toBeVisible();
+    await expect(page.locator('meta[name="robots"][content="noindex"]').first()).toBeAttached();
+    await expect(page.getByText("Brouillon en cours")).toHaveCount(0);
+  });
+
+  test("la page boutique sert de lien en bio", async ({ page }) => {
+    await page.goto("/boutique/atelier-foliorive");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Atelier Foliorive");
+    await expect(page.getByRole("link", { name: /Les Jardins de minuit/ })).toBeVisible();
+  });
+});
+
+test.describe("connexion Google", () => {
+  test("propose « Continuer avec Google » dans un navigateur normal", async ({ page }) => {
+    await page.goto("/connexion");
+    await expect(page.getByRole("button", { name: "Continuer avec Google" })).toBeVisible();
+  });
+
+  test("explique comment sortir du navigateur de TikTok", async ({ browser }) => {
+    const context = await browser.newContext({ userAgent: TIKTOK_UA });
+    const page = await context.newPage();
+    await page.goto("/connexion");
+    await expect(page.getByText("Ouvre cette page dans ton navigateur pour te connecter.")).toBeVisible();
+    await expect(page.getByText(/Google bloque la connexion dans l'application TikTok/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continuer avec Google" })).toHaveCount(0);
+    await expect(page.getByText("Pour acheter, pas besoin de compte : ça marche ici directement.")).toBeVisible();
+    await context.close();
+  });
+});
+
+test.describe("accès protégés", () => {
+  test("l'administration renvoie un visiteur vers la connexion", async ({ page }) => {
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/connexion\?suivant=%2Fadmin$/);
+  });
+
+  test("l'administration reste fermée à un compte lecteur", async ({ page, context }) => {
+    await signInBrowser(context, await createReader());
+    await page.goto("/admin");
+    await expect(page.getByText("Cette page n'existe pas, ou plus.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mes ebooks" })).toHaveCount(0);
+    await expect(page.getByText("Carnets de la côte")).toHaveCount(0);
+  });
+
+  test("une commande ne s'affiche pas sans la preuve d'achat", async ({ page }) => {
+    const order = await createPaidOrder("petit-traite-du-cafe");
+    await page.goto(`/commande/${order.orderId}`);
+    await expect(page.getByText("Ta commande t'attend dans ta boîte mail.")).toBeVisible();
+    await expect(page.getByText(order.title)).toHaveCount(0);
+  });
+});
+
+test.describe("après l'achat", () => {
+  test("la page de confirmation propose le téléchargement à l'acheteur", async ({ page, context }) => {
+    const order = await createPaidOrder("les-jardins-de-minuit");
+    await context.addCookies([
+      { name: `foliorive_commande_${order.orderId}`, value: order.secret, domain: "localhost", path: "/", httpOnly: true, sameSite: "Lax" },
+    ]);
+    await page.goto(`/commande/${order.orderId}`);
+    await expect(page.getByText("Merci, ton ebook est à toi.")).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Télécharger mon ebook" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("les-jardins-de-minuit.pdf");
+  });
+
+  test("le lien de l'e-mail télécharge le fichier sans connexion", async ({ page }) => {
+    const order = await createPaidOrder("petit-traite-du-cafe");
+    await page.goto(`/telechargement/${order.token}`);
+    await expect(page.getByRole("heading", { name: order.title })).toBeVisible();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Télécharger mon ebook" }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("petit-traite-du-cafe.pdf");
+  });
+
+  test("un lien invalide ne donne accès à rien", async ({ page }) => {
+    await page.goto("/telechargement/abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ");
+    await expect(page.getByText("Ce lien ne fonctionne plus.")).toBeVisible();
+  });
+
+  test("un achat invité apparaît dans Ma bibliothèque après connexion avec la même adresse", async ({ page, context }) => {
+    const reader = await createReader();
+    const order = await createPaidOrder("les-jardins-de-minuit", { email: reader.email });
+    await createPaidOrder("petit-traite-du-cafe", { email: "quelqu-un-d-autre@example.com" });
+    await signInBrowser(context, reader);
+
+    await page.goto("/bibliotheque");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ma bibliothèque");
+    await expect(page.getByRole("heading", { name: order.title })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Petit traité du café" })).toHaveCount(0);
+
+    const { data } = await service().from("orders").select("user_id").eq("id", order.orderId).single();
+    expect(data?.user_id).toBe(reader.id);
+  });
+});
+
+test.describe("espace vendeur @desktop", () => {
+  test("le vendeur gère son catalogue et voit ses ventes", async ({ page, context }) => {
+    await signInBrowser(context, DEMO_SELLER);
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Mes ebooks" })).toBeVisible();
+    await expect(page.getByText("Carnets de la côte")).toBeVisible();
+
+    const title = `Ebook E2E ${Date.now()}`;
+    try {
+      await page.getByLabel("Nouvel ebook").fill(title);
+      await page.getByRole("button", { name: "Créer un brouillon" }).click();
+      await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+      await page.getByLabel("Prix (EUR, TTC)").fill("4,90");
+      await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+      await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
+
+      await page.getByRole("button", { name: "Publier" }).click();
+      await expect(page.getByText("Pour publier, il manque : une couverture, un fichier PDF ou EPUB.")).toBeVisible();
+
+      // Envoi direct vers le stockage par adresse signée, puis contrôle côté serveur.
+      await page.getByLabel("Ajouter une couverture").setInputFiles({ name: "couverture.png", mimeType: "image/png", buffer: PNG_1PX });
+      await expect(page.getByText("Fichier enregistré.").first()).toBeVisible();
+      await page.getByLabel("Ajouter un PDF").setInputFiles({ name: "livre.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test") });
+      await expect(page.getByText(/^PDF enregistré/)).toBeVisible();
+      await page.getByLabel("Ajouter un EPUB").setInputFiles({ name: "faux.png", mimeType: "image/png", buffer: PNG_1PX });
+      await expect(page.getByText("Ce format de fichier n'est pas accepté ici.")).toBeVisible();
+
+      await page.getByRole("button", { name: "Publier" }).click();
+      await expect(page.getByText("Ebook publié. Son lien est prêt à partager.")).toBeVisible();
+      const slug = (await page.locator("#slug").inputValue()).trim();
+      await page.goto(`/ebooks/${slug}`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+      await expect(page.getByText("4,90 €").first()).toBeVisible();
+
+      await page.goto("/admin/ventes");
+      await expect(page.getByRole("heading", { name: "Ventes" })).toBeVisible();
+    } finally {
+      await deleteEbookByTitle(title);
+    }
+  });
+});
