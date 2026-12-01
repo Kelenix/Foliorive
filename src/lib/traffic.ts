@@ -1,17 +1,31 @@
-/** Origines de visite suivies. Utilisable côté navigateur et côté serveur. */
-export const TRAFFIC_SOURCES = ["tiktok", "instagram", "facebook", "youtube", "google", "direct", "autre"] as const;
+/**
+ * Origines de visite. Les réseaux connus ont un nom lisible ; toute autre valeur utm_source
+ * (annuaire, campagne) ou tout autre site d'origine est gardé tel quel, par exemple
+ * « producthunt » ou « chatgpt.com ». Utilisable côté navigateur et côté serveur.
+ */
+export type TrafficSource = string;
 
-export type TrafficSource = (typeof TRAFFIC_SOURCES)[number];
-
-export const SOURCE_LABELS: Record<TrafficSource, string> = {
+const LABELS: Record<string, string> = {
   tiktok: "TikTok",
   instagram: "Instagram",
   facebook: "Facebook",
   youtube: "YouTube",
   google: "Google",
+  bing: "Bing",
   direct: "Accès direct",
   autre: "Autres sites",
 };
+
+export function sourceLabel(source: string): string {
+  return LABELS[source] ?? source;
+}
+
+const SOURCE_PATTERN = /^[a-z0-9]+([.-][a-z0-9]+)*$/;
+
+/** Même règle que la base : minuscules, chiffres, points et tirets simples, 60 caractères au plus. */
+export function isTrafficSource(value: unknown): value is TrafficSource {
+  return typeof value === "string" && value.length <= 60 && SOURCE_PATTERN.test(value);
+}
 
 const RULES: [TrafficSource, RegExp][] = [
   ["tiktok", /(^|\.)tiktok\.com$|^tiktok$|^tt$/],
@@ -19,7 +33,12 @@ const RULES: [TrafficSource, RegExp][] = [
   ["facebook", /(^|\.)(facebook\.com|fb\.com|fb\.me|messenger\.com)$|^facebook$|^fb$/],
   ["youtube", /(^|\.)(youtube\.com|youtu\.be)$|^youtube$|^yt$/],
   ["google", /(^|\.)google\.[a-z.]+$|^google$/],
+  ["bing", /(^|\.)bing\.com$|^bing$/],
 ];
+
+function known(value: string): TrafficSource | undefined {
+  return RULES.find(([, pattern]) => pattern.test(value))?.[0];
+}
 
 /**
  * Origine d'une visite : le paramètre utm_source (ou ref) d'abord, sinon le site d'où vient le
@@ -27,7 +46,10 @@ const RULES: [TrafficSource, RegExp][] = [
  */
 export function classifySource(input: { utm?: string | null; referrer?: string | null; ownHost?: string }): TrafficSource {
   const tag = input.utm?.trim().toLowerCase();
-  if (tag) return RULES.find(([, pattern]) => pattern.test(tag))?.[0] ?? "autre";
+  if (tag) {
+    const cleaned = tag.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9.]+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 60);
+    return known(tag) ?? (isTrafficSource(cleaned) ? cleaned : "autre");
+  }
 
   if (!input.referrer) return "direct";
   let host: string;
@@ -37,9 +59,5 @@ export function classifySource(input: { utm?: string | null; referrer?: string |
     return "direct";
   }
   if (input.ownHost && host === input.ownHost.replace(/^www\./, "")) return "direct";
-  return RULES.find(([, pattern]) => pattern.test(host))?.[0] ?? "autre";
-}
-
-export function isTrafficSource(value: unknown): value is TrafficSource {
-  return typeof value === "string" && (TRAFFIC_SOURCES as readonly string[]).includes(value);
+  return known(host) ?? (isTrafficSource(host) ? host : "autre");
 }

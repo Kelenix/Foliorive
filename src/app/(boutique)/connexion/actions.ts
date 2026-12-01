@@ -8,7 +8,13 @@ import { siteUrl } from "@/lib/env";
 import { safeRedirectPath } from "@/lib/security";
 import { createClient } from "@/lib/supabase/server";
 
+/** Bouton Google coupé avec GOOGLE_AUTH_ENABLED=false (par exemple tant que Google n'est pas configuré). */
+export async function isGoogleAuthEnabled() {
+  return process.env.GOOGLE_AUTH_ENABLED !== "false";
+}
+
 export async function signInWithGoogle(formData: FormData) {
+  if (!(await isGoogleAuthEnabled())) redirect("/connexion");
   const next = safeRedirectPath(String(formData.get("next") ?? ""), "/bibliotheque");
   const cookieStore = await cookies();
   cookieStore.set(NEXT_PATH_COOKIE, next, {

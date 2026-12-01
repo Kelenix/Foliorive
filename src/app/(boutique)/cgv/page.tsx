@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Contact, LegalPage } from "@/components/legal-page";
 
-export const metadata: Metadata = { title: "Conditions générales de vente" };
+export const metadata: Metadata = { title: "Conditions générales de vente", alternates: { canonical: "/cgv" } };
 
 export default function TermsPage() {
   return (

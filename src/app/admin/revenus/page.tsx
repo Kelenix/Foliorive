@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { getRevenueSummary, listSales, SALE_FILTERS, type SaleFilter } from "@/lib/admin-stats";
 import { dataScope, requireAdminArea } from "@/lib/auth";
 import { formatDate, formatPrice } from "@/lib/format";
-import { SOURCE_LABELS } from "@/lib/traffic";
+import { sourceLabel } from "@/lib/traffic";
 import { cn } from "@/lib/utils";
 import { AdminSkeleton } from "../_components/admin-skeleton";
 import { Kpi, PageHeader, Panel } from "../_components/dashboard";
@@ -121,7 +121,7 @@ async function Revenue({ searchParams }: Pick<PageProps<"/admin/revenus">, "sear
                       {sale.customerEmail ?? "Non communiqué"}
                       {sale.customerCountry ? <span className="block text-xs text-muted-foreground">{sale.customerCountry}</span> : null}
                     </td>
-                    <td className="px-5 py-3">{SOURCE_LABELS[sale.source]}</td>
+                    <td className="px-5 py-3">{sourceLabel(sale.source)}</td>
                     <td className="px-5 py-3">
                       <Badge variant={sale.status === "paid" ? "default" : "secondary"}>{ORDER_STATUS_LABELS[sale.status]}</Badge>
                     </td>

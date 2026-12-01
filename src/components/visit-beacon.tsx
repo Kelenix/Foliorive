@@ -5,11 +5,18 @@ import { classifySource, isTrafficSource, type TrafficSource } from "@/lib/traff
 
 const SOURCE_KEY = "foliorive_origine";
 
+/** « Ne pas me pister » ou Global Privacy Control : aucune mesure, l'achat compte en accès direct. */
+function declinesTracking(): boolean {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return nav.globalPrivacyControl === true || navigator.doNotTrack === "1";
+}
+
 /**
  * Origine de la visite en cours, gardée le temps de l'onglet (sessionStorage, pas de cookie)
  * pour être jointe à l'achat. Un nouveau lien avec utm_source la remplace.
  */
 export function currentSource(): TrafficSource {
+  if (declinesTracking()) return "direct";
   try {
     const stored = sessionStorage.getItem(SOURCE_KEY);
     return isTrafficSource(stored) ? stored : "direct";
@@ -44,6 +51,7 @@ export function VisitBeacon({
   ebookId?: string | null;
 }) {
   useEffect(() => {
+    if (declinesTracking()) return;
     const body = JSON.stringify({ source: resolveSource(), page, sellerId, ebookId });
     const sent = navigator.sendBeacon?.("/api/visite", new Blob([body], { type: "application/json" }));
     if (!sent) {

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { getPlatformUser } from "@/lib/admin-users";
 import { requirePlatformAdmin } from "@/lib/auth";
 import { formatDate, formatPrice, formatRelative } from "@/lib/format";
-import { isTrafficSource, SOURCE_LABELS } from "@/lib/traffic";
+import { sourceLabel } from "@/lib/traffic";
 import { AdminSkeleton } from "../../_components/admin-skeleton";
 import { Panel } from "../../_components/dashboard";
 import { DELIVERY_STATUS_LABELS, ORDER_STATUS_LABELS } from "../../_components/labels";
@@ -109,7 +109,7 @@ async function UserDetail({ params }: Pick<PageProps<"/admin/utilisateurs/[id]">
                           )}
                         </td>
                         <td className="py-3 pr-4 text-right tabular-nums">{formatPrice(order.amountCents, order.currency)}</td>
-                        <td className="py-3 pr-4">{isTrafficSource(order.source) ? SOURCE_LABELS[order.source] : "Inconnue"}</td>
+                        <td className="py-3 pr-4">{order.source ? sourceLabel(order.source) : "Inconnue"}</td>
                         <td className="py-3 pr-4">{ORDER_STATUS_LABELS[order.status]}</td>
                         <td className="py-3">{order.status === "paid" ? DELIVERY_STATUS_LABELS[order.deliveryStatus] : "Sans objet"}</td>
                       </tr>

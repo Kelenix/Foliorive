@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { TRAFFIC_SOURCES } from "@/lib/traffic";
+import { isTrafficSource } from "@/lib/traffic";
 
 const visitSchema = z.object({
-  source: z.enum(TRAFFIC_SOURCES),
+  source: z.string().refine(isTrafficSource),
   page: z.enum(["accueil", "boutique", "ebook"]),
   sellerId: z.uuid().nullable().default(null),
   ebookId: z.uuid().nullable().default(null),

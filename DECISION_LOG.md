@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-031 Kit d'acquisition
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : seo-specialist
+- **Contexte** : `docs/kit-acquisition-reutilisable.md` liste 21 canaux ; l'état de chacun est dans `PROJECT_STATE.md`.
+- **Décision** : tout ce qui se fait dans le code avant la mise en ligne est en place : plan du site complet, `robots.txt` limité aux routes techniques (une page en `noindex` doit rester lisible), adresses canoniques, données structurées (site, livre avec prix, fil d'Ariane, questions fréquentes), images de partage 1200 × 630 générées sans police ni service externe, pages « Questions fréquentes » et « À propos », `/llms.txt`. La mesure reste sans cookie (ADR-024), mais garde maintenant toute valeur `utm_source` et tout site d'origine sous leur nom, propose une période au choix, respecte « Ne pas me pister » et efface les compteurs après 25 mois.
+- **Alternatives écartées** : le comptage dans le proxy avec un cookie de première arrivée proposé par le kit (la mesure par signal de page, sans cookie, est déjà en place et évite toute déclaration de cookie) ; `hreflang` (une seule langue) ; Product Hunt et publicités sur le site (public et modèle inadaptés).
+- **Conséquences** : Search Console, Bing, Lighthouse, annuaires et articles attendent la mise en ligne et une étude de mots-clés (tâches T10 et T11).
+
 ## ADR-030 Liens vers les réseaux du vendeur
 
 - **Date** : 2026-12-01 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : security-engineer

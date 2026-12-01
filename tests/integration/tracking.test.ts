@@ -52,8 +52,28 @@ describe("mesure des visites", () => {
   it("ignore les robots et refuse une demande invalide", async () => {
     await visit({ source: "instagram", page: "ebook", sellerId: seller.id, ebookId: ebook.id }, "Googlebot/2.1");
     expect(await views("instagram")).toBe(0);
-    expect((await visit({ source: "partout", page: "ebook" })).status).toBe(400);
+    expect((await visit({ source: "PAS VALIDE", page: "ebook" })).status).toBe(400);
     expect((await visit("pas du json")).status).toBe(400);
+  });
+
+  it("garde un annuaire ou une campagne sous son nom, sur la période choisie", async () => {
+    const body = { source: "producthunt", page: "ebook", sellerId: seller.id, ebookId: ebook.id };
+    expect((await visit(body)).status).toBe(204);
+    const week = await getProvenance(seller.id, 7);
+    expect(week.sources.find((row) => row.source === "producthunt")).toMatchObject({ label: "producthunt", visits: 1 });
+  });
+
+  it("efface les compteurs de plus de 25 mois", async () => {
+    const old = new Date();
+    old.setMonth(old.getMonth() - 26);
+    await serviceClient()
+      .from("traffic_daily")
+      .insert({ day: old.toISOString().slice(0, 10), source: "direct", page: "ebook", seller_id: seller.id, ebook_id: ebook.id, views: 4 })
+      .throwOnError();
+    const { data: purged } = await serviceClient().rpc("purge_old_traffic").throwOnError();
+    expect(purged).toBeGreaterThanOrEqual(1);
+    expect(await views("direct")).toBe(0);
+    expect((await anonClient().rpc("purge_old_traffic")).error).not.toBeNull();
   });
 
   it("n'est lisible ni par un visiteur ni par un compte", async () => {

@@ -2,7 +2,7 @@ import "server-only";
 import { publicMediaUrl } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Enums } from "@/lib/supabase/database.types";
-import { SOURCE_LABELS, TRAFFIC_SOURCES, type TrafficSource } from "@/lib/traffic";
+import { sourceLabel, type TrafficSource } from "@/lib/traffic";
 
 /*
  * Chiffres de l'administration. Chaque fonction reçoit un périmètre déjà vérifié par la page :
@@ -281,14 +281,24 @@ function flagOf(code: string): string {
   return String.fromCodePoint(...[...code].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));
 }
 
-export async function getProvenance(scope: Scope, now = new Date()) {
-  const since = new Date(now.getTime() - PERIOD_DAYS * DAY_MS);
+/** Périodes proposées sur la page Provenance, en jours. */
+export const PROVENANCE_PERIODS = [
+  { days: 7, label: "7 jours" },
+  { days: 30, label: "30 jours" },
+  { days: 90, label: "90 jours" },
+  { days: 365, label: "12 mois" },
+] as const;
+
+export async function getProvenance(scope: Scope, days: number = PERIOD_DAYS, now = new Date()) {
+  const since = new Date(now.getTime() - days * DAY_MS);
   const [visits, orders] = await Promise.all([visitsSince(scope, since), settledOrdersSince(scope, since)]);
   const paid = orders.filter((order) => order.status === "paid");
 
-  const sources: SourceStats[] = TRAFFIC_SOURCES.map((source) => ({
+  // Toutes les sources vues sur la période : réseaux connus, annuaires, campagnes, autres sites.
+  const seen = new Set<TrafficSource>([...visits.map((visit) => visit.source), ...paid.map((order) => order.source)]);
+  const sources: SourceStats[] = [...seen].map((source) => ({
     source,
-    label: SOURCE_LABELS[source],
+    label: sourceLabel(source),
     visits: visits.filter((visit) => visit.source === source).reduce((total, visit) => total + visit.views, 0),
     sales: paid.filter((order) => order.source === source).length,
     cents: paid.filter((order) => order.source === source).reduce((total, order) => total + order.amount_cents, 0),

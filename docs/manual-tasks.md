@@ -9,11 +9,13 @@ Ne colle jamais une clé dans le chat : renseigne-les dans `.env.local` (ordinat
 | T1 | Louer le VPS Hostinger (8 Go de mémoire au moins), pare-feu 22, 80, 443, DNS du domaine et de api.domaine | mise en ligne | README §6, étape 1 | à faire |
 | T2 | Créer l'identifiant OAuth Google, l'activer dans Supabase, déclarer les adresses de redirection | connexion Google réelle (le code par e-mail marche sans) | README §4 | à faire |
 | T3 | Compte Stripe en mode test : clé secrète, adresse des CGV dans les informations publiques, webhook (Stripe CLI en local) | achat réel de bout en bout | README §3 | à faire |
-| T4 | Compte Resend, clé API, domaine d'envoi vérifié | liens de téléchargement et codes de connexion envoyés en ligne | README §5 et §6 | à faire |
+| T4 | Compte Resend, clé API, domaine d'envoi vérifié ; offre payante avant un lancement | liens de téléchargement et codes de connexion envoyés en ligne | README §5 et §6 | à faire |
 | T5 | Te connecter une fois (Google ou code par e-mail) puis créer ton profil vendeur et ton accès administrateur (requêtes SQL fournies) | accès à l'admin en ligne | README §7 | à faire |
 | T6 | Compléter Profil : bio, photo, informations légales | pages légales complètes | /admin/profil | à faire |
 | T7 | Installer Supabase puis la boutique sur le VPS (avec le SMTP de Resend pour les codes), appliquer les migrations, activer les sauvegardes | mise en ligne | README §6, étapes 2 à 4 | à faire |
 | T9 | Facultatif : créer une clé API Anthropic pour l'assistant d'écriture | section Intelligence artificielle | README §2 | à faire |
+| T10 | Le jour de la mise en ligne : Google Search Console (propriété « Domaine », enregistrement TXT, plan du site `sitemap.xml`, demande d'indexation de l'accueil), puis Bing Webmaster Tools (import depuis Search Console) | être trouvé sur Google et Bing | docs/kit-acquisition-reutilisable.md, 4.2 et 4.3 | à faire |
+| T11 | Chaque lundi après la mise en ligne : page Provenance (visites et ventes par source) et Search Console ; garder ce qui rapporte | savoir où mettre ton temps | /admin/provenance | à faire |
 | T8 | Avant les vrais paiements : liste de contrôle (Stripe live, médiateur de la consommation, TVA, relecture juridique, test de restauration des sauvegardes) | encaissement réel | README §8 | à faire |
 
 Déjà fait en local, sans action de ta part : Supabase sous Docker, migrations, données de démo

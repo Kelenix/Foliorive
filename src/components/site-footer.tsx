@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { brand } from "@/lib/brand";
+import { siteUrl } from "@/lib/env";
 
 const SHOP_LINKS = [
   { href: "/", label: "Accueil" },
@@ -10,6 +11,8 @@ const SHOP_LINKS = [
 ] as const;
 
 const LEGAL_LINKS = [
+  { href: "/questions-frequentes", label: "Questions fréquentes" },
+  { href: "/a-propos", label: "À propos" },
   { href: "/mentions-legales", label: "Mentions légales" },
   { href: "/cgv", label: "CGV" },
   { href: "/confidentialite", label: "Confidentialité" },
@@ -45,7 +48,9 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-ivoire/15">
         <p className="mx-auto max-w-6xl px-4 py-5 text-ivoire/65 sm:px-6">
-          Paiement sécurisé par Stripe. Tes ebooks restent téléchargeables depuis le lien reçu par e-mail.
+          {/* Le domaine écrit en toutes lettres : une recherche du domaine retrouve le site. */}
+          <span className="font-semibold text-ivoire">{new URL(siteUrl("/")).host}</span>. Paiement sécurisé par Stripe. Tes
+          ebooks restent téléchargeables depuis le lien reçu par e-mail.
         </p>
       </div>
     </footer>

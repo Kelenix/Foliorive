@@ -65,6 +65,54 @@ test.describe("vitrine", () => {
   });
 });
 
+test.describe("se faire connaître", () => {
+  test("le plan du site liste les pages publiques, robots.txt ne bloque que les routes techniques", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    for (const path of ["/ebooks/les-jardins-de-minuit", "/boutique/atelier-foliorive", "/questions-frequentes", "/a-propos", "/cgv"]) {
+      expect(sitemap).toContain(`${path}</loc>`);
+    }
+    expect(sitemap).not.toContain("/admin");
+    const robots = await (await request.get("/robots.txt")).text();
+    expect(robots).toContain("Disallow: /api/");
+    expect(robots).not.toContain("Disallow: /connexion");
+    expect(robots).toContain("/sitemap.xml");
+  });
+
+  test("une fiche ebook porte ses données structurées et son image de partage", async ({ page, request }) => {
+    await page.goto("/ebooks/les-jardins-de-minuit");
+    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
+    const book = data["@graph"].find((item: { "@type": string[] }) => Array.isArray(item["@type"]) && item["@type"].includes("Book"));
+    expect(book.offers).toMatchObject({ priceCurrency: "EUR", availability: "https://schema.org/InStock" });
+    const image = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+    const response = await request.get(image!);
+    expect(response.headers()["content-type"]).toBe("image/png");
+    await expect(page.locator('meta[property="og:image:width"]').first()).toHaveAttribute("content", "1200");
+  });
+
+  test("les questions fréquentes et llms.txt présentent le site honnêtement", async ({ page, request }) => {
+    await page.goto("/questions-frequentes");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Questions fréquentes");
+    await page.getByText("Faut-il créer un compte pour acheter un ebook ?").click();
+    await expect(page.getByText(/Tu paies avec ton adresse e-mail/)).toBeVisible();
+    const llms = await (await request.get("/llms.txt")).text();
+    expect(llms).toMatch(/^# Foliorive/);
+    expect(llms).toContain("/ebooks/les-jardins-de-minuit");
+  });
+
+  test("aucune page ne déborde en largeur, du téléphone au grand écran", async ({ page }) => {
+    test.slow(); // 4 largeurs × 5 pages
+    for (const width of [375, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ["/", "/ebooks/les-jardins-de-minuit", "/boutique/atelier-foliorive", "/connexion", "/questions-frequentes"]) {
+        await page.goto(path);
+        await page.getByRole("heading", { level: 1 }).first().waitFor();
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `${path} à ${width} px`).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+});
+
 test.describe("connexion par code", () => {
   test("un lecteur se connecte avec le code reçu par e-mail et retrouve son achat", async ({ page }) => {
     const email = `code-${Date.now()}@foliorive.test`;

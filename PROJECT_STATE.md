@@ -29,6 +29,36 @@ Mis à jour le 1er décembre 2026.
 | ⬜ | 11. Mise en ligne | `░░░░░░░░░░` 0 % | après l'étape 10 |
 | ⬜ | 12. Premiers vrais paiements | `░░░░░░░░░░` 0 % | liste de contrôle du README, section 8 |
 
+## Se faire connaître (kit d'acquisition)
+
+D'après `docs/kit-acquisition-reutilisable.md`. États : ✅ en place · 🔧 en cours · ⏳ attend une tâche de ta part · 📅 prévu plus tard · ➖ non prévu.
+
+| # | Canal | État | Ce qui est fait ou reste à faire |
+|---|---|---|---|
+| 4.1 | Mesure par canal et liens `utm_source` | ✅ | visites sans cookie, source gardée jusqu'à l'achat, pays de l'acheteur ; toute valeur `utm_source` (annuaire, campagne) et tout site d'origine gardés sous leur nom ; période 7 jours, 30 jours, 90 jours ou 12 mois ; « Ne pas me pister » respecté ; compteurs effacés après 25 mois |
+| 4.2 | Google Search Console | ⏳ | le jour de la mise en ligne (tâche T10) |
+| 4.3 | Bing Webmaster Tools | ⏳ | le jour de la mise en ligne (tâche T10) |
+| 4.4 | Plan du site | ✅ | accueil, ebooks, toutes les boutiques, pages d'information ; vérifié par un test |
+| 4.5 | `robots.txt` et `noindex` | ✅ | seules les routes techniques sont bloquées ; pages privées en `noindex` |
+| 4.6 | Adresses canoniques | ✅ | sur toutes les pages publiques ; pas de `hreflang` (site en français seulement) |
+| 4.7 | Données structurées et nom du site | ✅ | accueil (Foliorive, site, éditeur), fiche ebook (livre, prix du jour, fil d'Ariane), questions fréquentes ; domaine écrit dans le pied de page |
+| 4.8 | Aperçu de partage | ✅ | image 1200 × 630 : Foliorive pour l'accueil, couverture, titre et prix pour chaque ebook |
+| 4.9 | Performance et accessibilité | ✅ | test sur 4 largeurs (375 à 1440 px), aucun débordement ; ⏳ Lighthouse sur le vrai domaine après la mise en ligne |
+| 4.10 | Articles de conseils | 📅 | semaines 1 à 4, après une étude de mots-clés |
+| 4.11 | Page vitrine | ✅ | catalogue de l'accueil et pages boutique |
+| 4.12 | Outil gratuit sans compte | ➖ | l'extrait gratuit joue ce rôle |
+| 4.13 | Liens dans l'en-tête et le pied de page | ✅ | « Questions fréquentes » et « À propos » ajoutés au pied de page |
+| 4.14 | Assistants IA | ✅ | `/llms.txt` tiré du catalogue, page « Questions fréquentes », page « À propos » (qui, comment, IA) |
+| 4.15 | Mention de la marque sur le gratuit | 📅 | mention « Extrait offert par Foliorive » sur les extraits PDF |
+| 4.16 | Connexion avec Google | ⏳ | code prêt, bouton coupé avec `GOOGLE_AUTH_ENABLED=false` ; tes identifiants Google (T2) |
+| 4.17 | Annuaires et avis | 📅 | après la mise en ligne, textes préparés à l'avance |
+| 4.18 | Product Hunt | ➖ | public francophone, peu tourné vers la tech |
+| 4.19 | E-mails | ⏳ | domaine vérifié chez Resend et offre payante avant un lancement (T4) ; plafond d'e-mails de connexion documenté |
+| 4.20 | Publicité payante | 📅 | quand la page Provenance dira ce que rapporte un visiteur |
+| 4.21 | Publicités sur le site | ➖ | une boutique vend ses ebooks, des publicités feraient fuir les acheteurs |
+
+Revue chaque lundi après la mise en ligne : tâche T11.
+
 ## À essayer tout de suite sur ton ordinateur
 
 - La boutique : http://localhost:3000
@@ -46,14 +76,16 @@ Mis à jour le 1er décembre 2026.
 
 Le détail : `docs/manual-tasks.md`.
 
-## Preuves de vérification (1er décembre 2026)
+## Preuves de vérification (1er décembre 2026, après le kit d'acquisition)
 
-- ✅ 87 tests automatiques réussis : règles d'accès, paiement au prix promo, webhook en double, e-mail en échec, téléchargements, compteur de visites, chiffres du tableau de bord.
-- ✅ 21 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, achat, connexion par code, bibliothèque, menu d'administration selon le rôle, promotion de bout en bout.
+- ✅ 96 tests automatiques réussis : règles d'accès, paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites par source et effacement après 25 mois, liens vers les réseaux.
+- ✅ 29 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, achat, connexion par code, bibliothèque, administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, image de partage, aucun débordement sur 4 largeurs.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
 
+- 1er déc. : kit d'acquisition mis en place (plan du site, robots.txt, données structurées, images de partage, questions fréquentes, à propos, llms.txt, mesure par canal ouverte aux annuaires et campagnes, période au choix, effacement après 25 mois).
+- 1er déc. : liens vers tes réseaux sur la page boutique (Profil, « Tes réseaux ») ; les formulaires gardent la saisie en cas d'erreur.
 - 1er déc. : extrait gratuit (« Lire un extrait gratuit » sur la fiche, envoyé depuis la page de l'ebook).
 - 1er déc. : page boutique modernisée (bannière à changer dans Profil, ebook à la une, bouton Partager) ; gestion des utilisateurs avec fiche détaillée ; promotions programmées signalées dans l'administration ; résumé de l'ebook sur toute la largeur.
 - 1er déc. : vraie page de connexion (Google ou code à 6 chiffres par e-mail, y compris dans TikTok et Instagram), bouton « Se connecter » dans l'en-tête.

@@ -8,6 +8,7 @@ import { BookCover } from "@/components/ebook-card";
 import { getCurrentUser } from "@/lib/auth";
 import { getPublishedEbooks } from "@/lib/catalog";
 import { safeRedirectPath } from "@/lib/security";
+import { isGoogleAuthEnabled } from "./actions";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -104,7 +105,7 @@ async function LoginArea({ searchParams }: Pick<PageProps<"/connexion">, "search
           Ce lien de connexion a déjà servi ou a expiré. Demande un code par e-mail.
         </p>
       ) : null}
-      <LoginForm next={next} devMailbox={devMailbox} />
+      <LoginForm next={next} devMailbox={devMailbox} googleEnabled={await isGoogleAuthEnabled()} />
     </>
   );
 }

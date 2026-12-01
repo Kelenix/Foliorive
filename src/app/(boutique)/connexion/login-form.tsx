@@ -141,13 +141,13 @@ function EmailCode({ next, devMailbox, onChangeEmail }: { next: string; devMailb
   );
 }
 
-export function LoginForm({ next, devMailbox }: { next: string; devMailbox: string | null }) {
+export function LoginForm({ next, devMailbox, googleEnabled }: { next: string; devMailbox: string | null; googleEnabled: boolean }) {
   const inApp = useInAppBrowser();
   const [attempt, setAttempt] = useState(0);
 
   return (
     <div className="space-y-5">
-      {inApp ? (
+      {!googleEnabled ? null : inApp ? (
         <InAppNotice appName={IN_APP_BROWSER_NAMES[inApp]} />
       ) : (
         <form action={signInWithGoogle}>
@@ -158,11 +158,13 @@ export function LoginForm({ next, devMailbox }: { next: string; devMailbox: stri
           </Button>
         </form>
       )}
-      <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
-        <span className="h-px flex-1 bg-encre/10" />
-        ou
-        <span className="h-px flex-1 bg-encre/10" />
-      </div>
+      {googleEnabled ? (
+        <div className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden="true">
+          <span className="h-px flex-1 bg-encre/10" />
+          ou
+          <span className="h-px flex-1 bg-encre/10" />
+        </div>
+      ) : null}
       <EmailCode key={attempt} next={next} devMailbox={devMailbox} onChangeEmail={() => setAttempt((value) => value + 1)} />
     </div>
   );

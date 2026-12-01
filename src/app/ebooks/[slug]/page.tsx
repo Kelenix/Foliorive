@@ -5,9 +5,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookCover, EbookGrid, PriceTag } from "@/components/ebook-card";
-import { VisitBeacon } from "@/components/visit-beacon";
-import { getPublishedEbook, getSellerShop } from "@/lib/catalog";
+import { JsonLd } from "@/components/json-ld";
 import { buttonVariants } from "@/components/ui/button";
+import { VisitBeacon } from "@/components/visit-beacon";
+import { type EbookDetail, getPublishedEbook, getSellerShop } from "@/lib/catalog";
+import { siteUrl } from "@/lib/env";
 import { formatLabel, formatList, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { BuyForm } from "./buy-form";
@@ -25,13 +27,13 @@ export async function generateMetadata({ params }: PageProps<"/ebooks/[slug]">):
   if (!ebook) return { title: "Ebook introuvable", robots: { index: false } };
 
   const description = excerpt(ebook.description) || `Un ebook de ${ebook.authorName}.`;
-  const image = { url: ebook.coverUrl, alt: `Couverture de ${ebook.title}` };
   return {
     title: `${ebook.title}, ${ebook.authorName}`,
     description,
     alternates: { canonical: `/ebooks/${ebook.slug}` },
-    openGraph: { type: "book", title: ebook.title, description, images: [image], authors: [ebook.authorName] },
-    twitter: { card: "summary_large_image", title: ebook.title, description, images: [image] },
+    // L'image de partage vient de opengraph-image.tsx (couverture, titre et prix en 1200 × 630).
+    openGraph: { type: "book", title: ebook.title, description, authors: [ebook.authorName] },
+    twitter: { card: "summary_large_image", title: ebook.title, description },
   };
 }
 
@@ -56,6 +58,7 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
 
   return (
     <>
+      <EbookStructuredData ebook={ebook} />
       <VisitBeacon page="ebook" sellerId={ebook.sellerId} ebookId={ebook.id} />
       <Link href="/#catalogue" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-vert">
         <ArrowLeft className="size-4" aria-hidden="true" />
@@ -145,6 +148,46 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
         <MoreFromSeller sellerSlug={ebook.seller.slug} sellerName={ebook.seller.displayName} currentId={ebook.id} />
       </Suspense>
     </>
+  );
+}
+
+/** Livre en vente (prix du jour, disponibilité) et fil d'Ariane, pour les résultats enrichis. */
+function EbookStructuredData({ ebook }: { ebook: EbookDetail }) {
+  const url = siteUrl(`/ebooks/${ebook.slug}`);
+  const shopUrl = siteUrl(`/boutique/${ebook.seller.slug}`);
+  return (
+    <JsonLd
+      data={{
+        "@graph": [
+          {
+            "@type": ["Book", "Product"],
+            name: ebook.title,
+            author: { "@type": "Person", name: ebook.authorName },
+            image: ebook.coverUrl,
+            description: excerpt(ebook.description) || undefined,
+            bookFormat: "https://schema.org/EBook",
+            inLanguage: "fr-FR",
+            url,
+            offers: {
+              "@type": "Offer",
+              price: (ebook.priceCents / 100).toFixed(2),
+              priceCurrency: ebook.currency.toUpperCase(),
+              availability: "https://schema.org/InStock",
+              url,
+              seller: { "@type": "Organization", name: ebook.seller.displayName, url: shopUrl },
+            },
+          },
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Accueil", item: siteUrl("/") },
+              { "@type": "ListItem", position: 2, name: ebook.seller.displayName, item: shopUrl },
+              { "@type": "ListItem", position: 3, name: ebook.title, item: url },
+            ],
+          },
+        ],
+      }}
+    />
   );
 }
 

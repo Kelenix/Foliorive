@@ -186,6 +186,9 @@ Google refuse la connexion dans les navigateurs intégrés de TikTok, Instagram 
 page de connexion le détecte, masque le bouton Google et propose le code par e-mail, qui
 fonctionne partout. L'achat sans compte fonctionne partout aussi.
 
+En ligne, `GOOGLE_AUTH_ENABLED=false` dans `deploy/.env` masque le bouton Google tant qu'il n'est pas
+configuré ; passe-le à `true` une fois Google prêt.
+
 ## 5. Configurer Resend
 
 1. Crée un compte sur [resend.com](https://resend.com) et une clé API : `RESEND_API_KEY`.
@@ -296,7 +299,12 @@ GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: "Ton code de connexion Foliorive"
 GOTRUE_MAILER_SUBJECTS_CONFIRMATION: "Ton code de connexion Foliorive"
 GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: https://ton-domaine.fr/emails/code-connexion.html
 GOTRUE_MAILER_TEMPLATES_CONFIRMATION: https://ton-domaine.fr/emails/code-connexion.html
+# Plafond d'e-mails de connexion par heure, pour tout le site
+GOTRUE_RATE_LIMIT_EMAIL_SENT: "60"
 ```
+
+L'offre gratuite de Resend envoie peu d'e-mails par jour, partagés entre les codes de connexion et
+les liens de téléchargement : passe à l'offre payante avant un lancement ou une campagne.
 
 Ajoute `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` dans `supabase-projet/.env`, puis
 `docker compose up -d` dans `supabase-projet`.
@@ -324,6 +332,12 @@ Sur un VPS, les sauvegardes sont de ta responsabilité :
 
   ```bash
   0 3 * * * docker exec supabase-db pg_dump -U postgres -d postgres -Fc > /root/sauvegardes/foliorive-$(date +\%F).dump
+  ```
+
+- efface chaque nuit les compteurs de visites de plus de 25 mois (règle de la CNIL) :
+
+  ```bash
+  30 3 * * * docker exec supabase-db psql -U postgres -d postgres -c "select public.purge_old_traffic()"
   ```
 
 - copie régulièrement `/root/sauvegardes` et le dossier `supabase-projet/volumes/storage`

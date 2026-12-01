@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/env";
 
+/**
+ * Seules les routes techniques sont bloquées. Les pages privées (administration, commande,
+ * connexion…) portent « noindex » : les bloquer ici empêcherait les robots de lire cette consigne.
+ */
 export default function robots(): MetadataRoute.Robots {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/admin", "/api/", "/commande/", "/telechargement/", "/bibliotheque", "/connexion", "/auth/"],
-    },
-    sitemap: `${site}/sitemap.xml`,
+    rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/auth/"] },
+    sitemap: siteUrl("/sitemap.xml"),
   };
 }

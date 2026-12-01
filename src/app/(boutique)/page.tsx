@@ -1,18 +1,47 @@
 import { Lock, Mail, ShoppingBag } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageIcon } from "@/components/brand/logo";
 import { BookCover, EbookGrid, EbookGridSkeleton } from "@/components/ebook-card";
+import { JsonLd } from "@/components/json-ld";
 import { buttonVariants } from "@/components/ui/button";
 import { VisitBeacon } from "@/components/visit-beacon";
 import { brand } from "@/lib/brand";
 import { type EbookCard, getActiveSellers, getPublishedEbooks } from "@/lib/catalog";
+import { siteUrl } from "@/lib/env";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** Un seul nom de site pour Google : Foliorive, avec le domaine comme autre nom. */
+function SiteStructuredData() {
+  const home = siteUrl("/");
+  return (
+    <JsonLd
+      data={{
+        "@graph": [
+          { "@type": "Organization", "@id": `${home}#organisation`, name: brand.name, url: home, logo: siteUrl("/brand/foliorive-logo.png") },
+          {
+            "@type": "WebSite",
+            "@id": `${home}#site`,
+            name: brand.name,
+            alternateName: new URL(home).host,
+            url: home,
+            inLanguage: "fr-FR",
+            publisher: { "@id": `${home}#organisation` },
+          },
+        ],
+      }}
+    />
+  );
+}
 
 export default function HomePage() {
   return (
     <>
+      <SiteStructuredData />
       <VisitBeacon page="accueil" />
       <Suspense fallback={<HeroSkeleton />}>
         <Hero />

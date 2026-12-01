@@ -160,6 +160,9 @@ isOneToOne: false
 "owns_seller":
 { Args: { "p_seller_id": string }; Returns: boolean
                            },
+"purge_old_traffic":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "record_visit":
 { Args: { "p_ebook_id"?: string,"p_page": string,"p_seller_id"?: string,"p_source": unknown }; Returns: undefined
                            }
