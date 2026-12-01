@@ -6,6 +6,48 @@ Le plus récent en haut.
 
 ---
 
+## ADR-026 Direction visuelle
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (le site était jugé fade) · **Rôle** : ui-ux-designer
+- **Contexte** : charte imposée (ivoire, encre, vert, pêche, Fraunces, Inter), demande d'une boutique plus vivante.
+- **Décision** : les couvertures portent la personnalité. Elles sont présentées comme de vrais livres (dos relié, ombre portée) ; l'accueil ouvre sur une pile de couvertures posées sur un bloc vert, avec le titre de la charte en très grand Fraunces. Le reste reste sobre : panneaux pêche clair, pied de page vert, un seul mouvement au chargement (désactivé si l'utilisateur réduit les animations). Dérivés de la charte ajoutés au thème : pêche clair, vert de survol, fond des cartes, et un vert validé pour les graphiques (#00987E).
+- **Alternatives écartées** : cartes génériques identiques avec dégradés ; animations sur chaque section.
+- **Conséquences** : les couvertures de qualité comptent beaucoup ; format portrait 2:3 conseillé dans l'administration.
+
+## ADR-025 Assistant d'écriture IA
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : backend-engineer
+- **Contexte** : section « Intelligence artificielle » de l'administration.
+- **Décision** : appel unique à l'API Claude (SDK officiel), modèle Claude Opus 5.5 avec effort « low », réponse JSON validée par un schéma (description, 3 accroches, texte de promotion, hashtags). Repli automatique côté Anthropic en cas de refus (`fallbacks: "default"`). Clé `ANTHROPIC_API_KEY` facultative ; le coût de chaque demande est affiché et noté au journal. Aucune donnée client n'est envoyée.
+- **Alternatives écartées** : un agent multi-étapes (inutile pour quelques textes) ; un modèle plus petit (choix de coût laissé à l'utilisateur).
+- **Conséquences** : quelques centimes par demande ; le vendeur relit avant d'utiliser.
+
+## ADR-024 Provenance sans cookie
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : security-engineer
+- **Contexte** : connaître les sources (TikTok, Instagram…) et les pays des acheteurs sans bandeau de consentement.
+- **Décision** : un signal envoyé par la page (`/api/visite`) incrémente un compteur par jour, page et origine (table `traffic_daily`, aucune IP, aucun identifiant, robots ignorés). L'origine de la visite est gardée dans le navigateur le temps de l'onglet (`sessionStorage`) et jointe à la commande. Le pays vient de Stripe (adresse ou carte).
+- **Alternatives écartées** : outil d'analyse tiers (cookies, consentement) ; géolocalisation par adresse IP (base de données de géolocalisation à maintenir).
+- **Conséquences** : chiffres agrégés, sans parcours individuel. La politique de confidentialité le décrit ; à faire valider lors de la relecture juridique.
+
+## ADR-023 Promotions
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : database-architect
+- **Contexte** : mettre des ebooks en promotion.
+- **Décision** : prix promo inférieur au prix normal, dates de début et de fin facultatives (saisies en heure de Paris). Le paiement recalcule toujours le prix au moment de l'achat ; la commande garde le prix normal pour mesurer l'effet des promotions.
+- **Alternatives écartées** : codes promo (non retenus par l'utilisateur).
+- **Conséquences** : la vitrine, mise en cache, peut afficher le changement de prix avec une minute de retard au début ou à la fin d'une promotion ; le prix payé reste exact.
+
+## ADR-022 Administrateur de la plateforme
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : security-engineer
+- **Contexte** : l'utilisateur administre la plateforme et vend lui-même.
+- **Décision** : table `platform_admins`. Un administrateur voit toute la plateforme (utilisateurs, état du système, chiffres de tous les vendeurs) ; un vendeur ne voit que sa boutique. Les lectures de l'administration passent par le serveur après contrôle du rôle ; un compte ne peut ni lire la table des administrateurs des autres, ni s'y ajouter.
+- **Alternatives écartées** : e-mail administrateur dans la configuration (ADR-008).
+- **Conséquences** : le premier administrateur se crée par une requête SQL documentée, les suivants depuis la page Utilisateurs.
+
+---
+
 ## ADR-021 Connexion locale sans Google
 
 - **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : backend-engineer

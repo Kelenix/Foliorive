@@ -3,9 +3,11 @@ import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
 import type { CurrentUser } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
+import { effectivePrice } from "@/lib/pricing";
 import { hashToken, randomToken } from "@/lib/security";
 import { publicMediaUrl } from "@/lib/storage";
 import { stripe } from "@/lib/stripe";
+import type { TrafficSource } from "@/lib/traffic";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const ORDER_COOKIE_PREFIX = "foliorive_commande_";
@@ -20,7 +22,9 @@ type CheckoutEbook = {
   slug: string;
   title: string;
   authorName: string;
+  /** Prix payé (prix promo pendant une promotion). */
   priceCents: number;
+  listPriceCents: number;
   currency: string;
   coverPath: string | null;
   sellerId: string;
@@ -48,7 +52,10 @@ export function buildCheckoutParams(
           unit_amount: ebook.priceCents,
           product_data: {
             name: ebook.title,
-            description: `Ebook de ${ebook.authorName}`,
+            description:
+              ebook.priceCents < ebook.listPriceCents
+                ? `Ebook de ${ebook.authorName}, prix promo`
+                : `Ebook de ${ebook.authorName}`,
             // Stripe exige une adresse publique en https pour afficher la couverture.
             ...(coverUrl?.startsWith("https://") ? { images: [coverUrl] } : {}),
           },
@@ -78,15 +85,26 @@ export type StartCheckoutResult =
 export async function startCheckout(
   ebookId: string,
   user: CurrentUser | null,
+  source: TrafficSource = "direct",
 ): Promise<StartCheckoutResult> {
   const admin = createAdminClient();
   const { data: row, error } = await admin
     .from("ebooks")
-    .select("id, slug, title, author_name, price_cents, currency, cover_path, seller_id, status")
+    .select(
+      "id, slug, title, author_name, price_cents, sale_price_cents, sale_starts_at, sale_ends_at, currency, cover_path, seller_id, status",
+    )
     .eq("id", ebookId)
     .maybeSingle();
   if (error) throw new Error(`Ebook illisible : ${error.message}`);
-  if (!row || row.status !== "published" || row.price_cents === null) {
+  const price = row
+    ? effectivePrice({
+        priceCents: row.price_cents,
+        salePriceCents: row.sale_price_cents,
+        saleStartsAt: row.sale_starts_at,
+        saleEndsAt: row.sale_ends_at,
+      })
+    : null;
+  if (!row || row.status !== "published" || !price) {
     return { ok: false, reason: "unavailable" };
   }
 
@@ -95,7 +113,8 @@ export async function startCheckout(
     slug: row.slug,
     title: row.title,
     authorName: row.author_name,
-    priceCents: row.price_cents,
+    priceCents: price.amountCents,
+    listPriceCents: price.listCents,
     currency: row.currency,
     coverPath: row.cover_path,
     sellerId: row.seller_id,
@@ -116,6 +135,8 @@ export async function startCheckout(
     user_id: user?.id ?? null,
     ebook_title: ebook.title,
     amount_cents: ebook.priceCents,
+    list_price_cents: ebook.listPriceCents,
+    source,
     currency: ebook.currency,
     stripe_checkout_session_id: session.id,
     confirmation_secret_hash: hashToken(confirmationSecret),

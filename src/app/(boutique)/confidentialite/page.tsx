@@ -42,7 +42,8 @@ export default function PrivacyPage() {
             <h2>Prestataires</h2>
             <p>
               Hostinger (hébergement du site, de la base de données et des fichiers), Stripe (paiement),
-              Resend (envoi des e-mails) et Google (connexion). Certains sont établis hors de l&apos;Union
+              Resend (envoi des e-mails) et Google (connexion). L'assistant d'écriture du vendeur (Anthropic)
+              ne reçoit que des textes sur les livres, jamais tes données. Certains sont établis hors de l&apos;Union
               européenne : les transferts sont encadrés par les garanties prévues par le RGPD.
             </p>
           </section>
@@ -50,8 +51,13 @@ export default function PrivacyPage() {
             <h2>Cookies</h2>
             <p>
               Foliorive utilise uniquement des cookies nécessaires au service : ta session de connexion et
-              l&apos;accès à ta page de confirmation de commande. Aucun cookie de mesure d&apos;audience ou de
-              publicité, donc aucun consentement à donner.
+              l&apos;accès à ta page de confirmation de commande. Aucun cookie de publicité.
+            </p>
+            <p>
+              Pour savoir d&apos;où viennent les lecteurs, Foliorive compte les visites par jour et par origine
+              (TikTok, Instagram, Google, accès direct), sans cookie, sans adresse IP et sans identifiant.
+              L&apos;origine de ta visite est gardée dans ton navigateur le temps de l&apos;onglet, puis jointe à ta
+              commande si tu achètes.
             </p>
           </section>
           <section>

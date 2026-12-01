@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { signOut } from "@/app/connexion/actions";
+import { signOut } from "@/app/(boutique)/connexion/actions";
 import { DownloadButtons } from "@/components/download-buttons";
 import { PageShell } from "@/components/page-shell";
 import { Button, buttonVariants } from "@/components/ui/button";

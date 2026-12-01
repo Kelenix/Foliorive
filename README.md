@@ -34,8 +34,24 @@ Resend.
 | `/telechargement/<jeton>` | Lien reçu par e-mail, utilisable sans compte |
 | `/connexion` | « Continuer avec Google », avec une aide dans TikTok et Instagram |
 | `/bibliotheque` | « Ma bibliothèque » du lecteur connecté |
-| `/admin` | Espace vendeur (lien en bas de chaque page) : ebooks, ventes, profil |
+| `/admin` | Administration (lien « Espace vendeur » en bas de chaque page), détaillée ci-dessous |
 | `/mentions-legales`, `/cgv`, `/confidentialite` | Pages légales remplies depuis ton profil |
+
+L'administration, menu à gauche (tiroir sur téléphone) :
+
+| Section | Contenu | Visible par |
+|---|---|---|
+| Vue d'ensemble | Revenus, ventes, visites et taux d'achat sur 30 jours, graphique, meilleurs ebooks, dernières ventes, alertes | tous |
+| Ebooks | Brouillons, couverture, PDF et EPUB, prix, **promotion** (prix réduit, dates, ancien prix barré), publier, copier le lien | vendeurs |
+| Utilisateurs | Tous les comptes, rôles, achats ; autoriser à vendre, nommer administrateur, bloquer | administrateur |
+| Revenus et paiements | Chiffres, graphique, toutes les ventes filtrées par statut, origine et pays, renvoi du lien | tous |
+| Intelligence artificielle | Assistant d'écriture : description, accroches TikTok et Instagram, texte de promotion, hashtags | vendeurs |
+| Provenance | Visites et ventes par source (TikTok, Instagram, Google, direct) et pays des acheteurs, sans cookie | tous |
+| État du système | Base, fichiers, Stripe, webhook, e-mails, assistant IA : fonctionne, à surveiller, en panne | administrateur |
+| Journal | Ventes, publications, promotions, livraisons, actions sur les comptes | tous |
+| Profil | Nom, photo, bio, adresse de la boutique, informations légales | vendeurs |
+
+Un vendeur ne voit que les chiffres de sa boutique ; l'administrateur voit toute la plateforme.
 
 Le parcours d'achat :
 
@@ -117,6 +133,9 @@ jamais touchées par cette commande.
 - Supabase Studio (voir la base, les fichiers, les comptes) : http://127.0.0.1:54323
 - Sans clés Stripe, le bouton d'achat affiche « Le paiement n'a pas pu démarrer ».
 - Sans clé Resend, le lien de téléchargement s'affiche dans le terminal de `npm run dev`.
+- Assistant d'écriture IA : ajoute `ANTHROPIC_API_KEY` (console.anthropic.com, API Keys) dans
+  `.env.local`, puis relance `npm run dev`. Il utilise Claude Opus 5.5 avec un effort réduit :
+  quelques centimes par demande, coût affiché après chaque proposition.
 
 ## 3. Configurer Stripe
 
@@ -232,10 +251,11 @@ nano deploy/.env
 Remplis `deploy/.env` : domaines, `ANON_KEY` dans `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
 `SERVICE_ROLE_KEY` dans `SUPABASE_SECRET_KEY`, clés Stripe et Resend.
 
-Crée les tables, les règles d'accès et les espaces de fichiers :
+Crée les tables, les règles d'accès et les espaces de fichiers (tous les fichiers de migration,
+dans l'ordre, à la première installation) :
 
 ```bash
-docker exec -i supabase-db psql -U postgres -d postgres < supabase/migrations/20261201100000_initial_schema.sql
+for f in supabase/migrations/*.sql; do docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < "$f"; done
 ```
 
 Lance la boutique et Caddy :
@@ -268,8 +288,8 @@ git pull
 docker compose -f deploy/compose.yaml up -d --build
 ```
 
-Une nouvelle migration (fichier ajouté dans `supabase/migrations`) s'applique avec la même
-commande `docker exec` que ci-dessus, pour ce fichier.
+Lors d'une mise à jour, applique seulement les **nouveaux** fichiers de `supabase/migrations`,
+un par un, avec la même commande `docker exec ... < fichier.sql`.
 
 ### Sauvegardes
 
@@ -301,8 +321,16 @@ dans le code : tout autre compte Google reste un compte lecteur.
    where email = 'ton.adresse@gmail.com';
    ```
 
-3. Ouvre `/admin` (lien « Espace vendeur » en bas de page), puis Profil : complète ta bio, ta
-   photo et les **informations légales**.
+3. Donne-toi l'accès administrateur de la plateforme (Utilisateurs, État du système) :
+
+   ```sql
+   insert into public.platform_admins (user_id)
+   select id from auth.users where email = 'ton.adresse@gmail.com';
+   ```
+
+4. Ouvre `/admin` (lien « Espace vendeur » en bas de page), puis Profil : complète ta bio, ta
+   photo et les **informations légales**. Les vendeurs suivants s'ajoutent ensuite depuis
+   Utilisateurs, bouton « Autoriser à vendre ».
 
 ## 8. Avant d'accepter de vrais paiements
 

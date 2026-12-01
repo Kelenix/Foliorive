@@ -112,6 +112,20 @@ Should (MVP si la question associée est validée), Won't (version suivante).
 
 **US-23 Rétractation et pages légales** (Should, S, selon Q1 et Q2 du plan). Étant donné l'option A retenue, alors Checkout exige une case de renonciation au droit de rétractation et d'acceptation des CGV, et les pages mentions légales, CGV et confidentialité affichent les informations saisies dans l'admin.
 
+## Administration de la plateforme (demande du 1er décembre)
+
+**US-25 Vue d'ensemble** (Must, M). En tant qu'administrateur, je veux voir revenus, ventes, visites et meilleurs ebooks sur 30 jours, avec les alertes de livraison.
+
+**US-26 Utilisateurs** (Must, M). En tant qu'administrateur, je veux voir tous les comptes, leurs rôles et leurs achats, autoriser un compte à vendre, nommer un administrateur et bloquer un compte. Je ne peux pas retirer mes propres droits.
+
+**US-27 Promotions** (Must, M). En tant que vendeur, je veux fixer un prix promo avec dates facultatives. La fiche affiche l'ancien prix barré et la remise ; le client paie le prix promo.
+
+**US-28 Provenance** (Must, M). En tant que vendeur, je veux savoir d'où viennent mes visites et mes ventes (TikTok, Instagram, Google, direct) et le pays de mes acheteurs, sans cookie.
+
+**US-29 Assistant d'écriture** (Should, M). En tant que vendeur, je veux qu'une IA me propose description, accroches et texte de promotion, que je relis avant de les utiliser.
+
+**US-30 État du système et journal** (Must, S). En tant qu'administrateur, je veux voir si chaque service fonctionne et l'historique des actions importantes.
+
 ## Traçabilité INTAKE vers stories
 
 | Section de l'INTAKE | Stories |
@@ -123,6 +137,7 @@ Should (MVP si la question associée est validée), Won't (version suivante).
 | Espace vendeur | US-12, US-13, US-14, US-15, US-16, US-17 |
 | Préparer l'arrivée d'autres vendeurs | US-22 |
 | Configuration et vérification | transverse, incrément 9 (migrations, RLS, .env.example, README, tests) |
+| Demande du 1er décembre (administration, promotions) | US-25 à US-30 |
 
 ## Won't (version suivante)
 

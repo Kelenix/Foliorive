@@ -6,6 +6,7 @@ import { requireSeller } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
 import { publicMediaUrl } from "@/lib/storage";
 import { CopyLinkButton } from "../_components/copy-link-button";
+import { PageHeader } from "../_components/dashboard";
 import { ProfileForm } from "../_components/profile-form";
 import { UploadField } from "../_components/upload-field";
 
@@ -24,9 +25,10 @@ async function Profile() {
   const avatarUrl = publicMediaUrl(seller.avatar_path);
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <h1 className="mb-6 text-3xl">Profil</h1>
+    <>
+    <PageHeader title="Profil" description="Ce que tes lecteurs voient sur ta page boutique, et tes informations légales." />
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <section className="rounded-3xl bg-papier p-5 ring-1 ring-encre/10 sm:p-6">
         <ProfileForm
           profile={{
             displayName: seller.display_name,
@@ -42,7 +44,7 @@ async function Profile() {
       </section>
 
       <aside className="space-y-6">
-        <section className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <section className="space-y-4 rounded-3xl bg-papier p-5 ring-1 ring-encre/10 sm:p-6">
           <h2 className="text-xl">Photo ou logo</h2>
           {avatarUrl ? (
             <div className="relative size-28 overflow-hidden rounded-full bg-muted">
@@ -55,12 +57,13 @@ async function Profile() {
             hint="JPG, PNG ou WebP, 5 Mo au maximum. Une image carrée rend mieux."
           />
         </section>
-        <section className="space-y-3 rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <section className="space-y-3 rounded-3xl bg-papier p-5 ring-1 ring-encre/10 sm:p-6">
           <h2 className="text-xl">Lien pour ta bio</h2>
           <p className="break-all text-sm text-muted-foreground">{siteUrl(`/boutique/${seller.slug}`)}</p>
           <CopyLinkButton url={siteUrl(`/boutique/${seller.slug}`)} label="Copier le lien" />
         </section>
       </aside>
     </div>
+    </>
   );
 }

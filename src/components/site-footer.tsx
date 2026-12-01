@@ -1,29 +1,52 @@
 import Link from "next/link";
-import { PageIcon } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { brand } from "@/lib/brand";
+
+const SHOP_LINKS = [
+  { href: "/", label: "Accueil" },
+  { href: "/#catalogue", label: "Tous les ebooks" },
+  { href: "/bibliotheque", label: "Ma bibliothèque" },
+  { href: "/admin", label: "Espace vendeur" },
+] as const;
 
 const LEGAL_LINKS = [
   { href: "/mentions-legales", label: "Mentions légales" },
   { href: "/cgv", label: "CGV" },
   { href: "/confidentialite", label: "Confidentialité" },
-  { href: "/admin", label: "Espace vendeur" },
 ] as const;
+
+function LinkColumn({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
+  return (
+    <nav aria-label={title}>
+      <p className="font-semibold text-ivoire">{title}</p>
+      <ul className="mt-4 space-y-2.5">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="text-ivoire/75 underline-offset-4 hover:text-ivoire hover:underline">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-border/70 bg-secondary/40">
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p className="flex items-center gap-2">
-          <PageIcon className="size-5" />
-          <span>{brand.tagline}</span>
+    <footer className="mt-24 bg-vert text-sm text-ivoire">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr]">
+        <div>
+          <Logo tone="clair" />
+          <p className="mt-5 max-w-xs font-heading text-xl leading-snug text-ivoire/90">{brand.tagline}</p>
+        </div>
+        <LinkColumn title="La boutique" links={SHOP_LINKS} />
+        <LinkColumn title="Informations" links={LEGAL_LINKS} />
+      </div>
+      <div className="border-t border-ivoire/15">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-ivoire/65 sm:px-6">
+          Paiement sécurisé par Stripe. Tes ebooks restent téléchargeables depuis le lien reçu par e-mail.
         </p>
-        <nav aria-label="Informations légales" className="flex flex-wrap gap-x-4 gap-y-2">
-          {LEGAL_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="underline-offset-4 hover:underline">
-              {link.label}
-            </Link>
-          ))}
-        </nav>
       </div>
     </footer>
   );

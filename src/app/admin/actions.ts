@@ -4,11 +4,13 @@ import { randomUUID } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { logActivity } from "@/lib/activity";
 import { getSellerEbook } from "@/lib/admin";
-import { getCurrentSeller, loginPath } from "@/lib/auth";
+import { writeEbookCopy, type Writing } from "@/lib/ai/writer";
+import { getAdminContext, getCurrentSeller, loginPath } from "@/lib/auth";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { appEnv } from "@/lib/env";
-import { parsePriceToCents } from "@/lib/format";
+import { parisLocalToIso, parsePriceToCents } from "@/lib/format";
 import { resendDelivery } from "@/lib/orders/fulfillment";
 import { SLUG_PATTERN, slugify } from "@/lib/slug";
 import { UPLOAD_RULES, type UploadKind } from "@/lib/storage";
@@ -67,6 +69,7 @@ export async function createEbook(formData: FormData) {
     .select("id")
     .single();
   if (error) throw new Error(`Brouillon non créé : ${error.message}`);
+  await logActivity({ action: "ebook.cree", message: `Brouillon créé : « ${title} ».`, actorUserId: context.user.id, sellerId: context.seller.id });
   redirect(`/admin/ebooks/${data.id}`);
 }
 
@@ -129,6 +132,7 @@ export async function updateEbook(_previous: ActionState, formData: FormData): P
   }
   if (error) throw new Error(`Ebook non enregistré : ${error.message}`);
 
+  await logActivity({ action: "ebook.modifie", message: `Ebook modifié : « ${input.title} ».`, actorUserId: context.user.id, sellerId: context.seller.id });
   catalogChanged();
   return { status: "success", message: "Modifications enregistrées." };
 }
@@ -166,6 +170,12 @@ export async function setEbookStatus(_previous: ActionState, formData: FormData)
     .eq("seller_id", context.seller.id);
   if (error) throw new Error(`Statut non modifié : ${error.message}`);
 
+  await logActivity({
+    action: parsed.data.status === "published" ? "ebook.publie" : "ebook.depublie",
+    message: `${parsed.data.status === "published" ? "Ebook publié" : "Ebook dépublié"} : « ${ebook.title} ».`,
+    actorUserId: context.user.id,
+    sellerId: context.seller.id,
+  });
   catalogChanged();
   return parsed.data.status === "published"
     ? { status: "success", message: "Ebook publié. Son lien est prêt à partager." }
@@ -300,6 +310,13 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
     if (error) console.error("[stockage] ancien fichier non supprimé", { previousPath, message: error.message });
   }
 
+  const labels = { cover: "Couverture", avatar: "Photo de profil", pdf: "Fichier PDF", epub: "Fichier EPUB" } as const;
+  await logActivity({
+    action: "fichier.envoye",
+    message: `${labels[kind]} enregistré${ebook ? ` pour « ${ebook.title} »` : ""}.`,
+    actorUserId: context.user.id,
+    sellerId,
+  });
   catalogChanged();
   return { ok: true, message: "Fichier enregistré." };
 }
@@ -354,6 +371,7 @@ export async function updateProfile(_previous: ActionState, formData: FormData):
   }
   if (error) throw new Error(`Profil non enregistré : ${error.message}`);
 
+  await logActivity({ action: "profil.modifie", message: "Profil vendeur mis à jour.", actorUserId: context.user.id, sellerId: context.seller.id });
   catalogChanged();
   return { status: "success", message: "Profil enregistré." };
 }
@@ -367,6 +385,215 @@ export async function resendOrderLink(_previous: ActionState, formData: FormData
   if (!orderId.success) return { status: "error", message: "Commande invalide." };
 
   const result = await resendDelivery(orderId.data, context.seller.id);
+  await logActivity({
+    level: result.ok ? "info" : "warning",
+    action: "livraison.renvoyee",
+    message: result.message,
+    actorUserId: context.user.id,
+    sellerId: context.seller.id,
+    details: { orderId: orderId.data },
+  });
   refresh();
   return { status: result.ok ? "success" : "error", message: result.message };
+}
+
+// Promotions -----------------------------------------------------------------------------------
+
+const promotionSchema = z.object({
+  id: z.uuid(),
+  intent: z.enum(["enregistrer", "retirer"]),
+  salePrice: z.string().trim().default(""),
+  // Champs datetime-local, en heure de Paris.
+  startsAt: z.string().trim().default(""),
+  endsAt: z.string().trim().default(""),
+});
+
+/** Prix promo avec période facultative (dates saisies en heure de Paris). */
+export async function updatePromotion(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const context = await getCurrentSeller();
+  if (!context) return DENIED;
+  const parsed = promotionSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "Vérifie le prix et les dates de la promotion." };
+  const input = parsed.data;
+
+  const ebook = await getSellerEbook(context.seller.id, input.id);
+  if (!ebook) return { status: "error", message: "Ebook introuvable." };
+
+  let update: { sale_price_cents: number | null; sale_starts_at: string | null; sale_ends_at: string | null };
+  if (input.intent === "retirer") {
+    update = { sale_price_cents: null, sale_starts_at: null, sale_ends_at: null };
+  } else {
+    const salePrice = parsePriceToCents(input.salePrice);
+    const startsAt = input.startsAt ? parisLocalToIso(input.startsAt) : null;
+    const endsAt = input.endsAt ? parisLocalToIso(input.endsAt) : null;
+    const fieldErrors: Record<string, string> = {};
+    if (input.startsAt && !startsAt) fieldErrors.startsAt = "Date de début invalide.";
+    if (input.endsAt && !endsAt) fieldErrors.endsAt = "Date de fin invalide.";
+    if (ebook.priceCents === null) fieldErrors.salePrice = "Fixe d'abord le prix normal de l'ebook.";
+    else if (salePrice === null || salePrice < 50 || salePrice >= ebook.priceCents) {
+      fieldErrors.salePrice = "Le prix promo doit être d'au moins 0,50 et inférieur au prix normal.";
+    }
+    if (startsAt && endsAt && new Date(endsAt) <= new Date(startsAt)) {
+      fieldErrors.endsAt = "La fin doit venir après le début.";
+    }
+    if (Object.keys(fieldErrors).length > 0) return { status: "error", message: "Vérifie la promotion.", fieldErrors };
+    update = { sale_price_cents: salePrice, sale_starts_at: startsAt, sale_ends_at: endsAt };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("ebooks").update(update).eq("id", ebook.id).eq("seller_id", context.seller.id);
+  if (error) throw new Error(`Promotion non enregistrée : ${error.message}`);
+
+  await logActivity({
+    action: input.intent === "retirer" ? "promotion.retiree" : "promotion.enregistree",
+    message:
+      input.intent === "retirer"
+        ? `Promotion retirée : « ${ebook.title} ».`
+        : `Promotion enregistrée : « ${ebook.title} » à ${input.salePrice} ${ebook.currency.toUpperCase()}.`,
+    actorUserId: context.user.id,
+    sellerId: context.seller.id,
+  });
+  catalogChanged();
+  return { status: "success", message: input.intent === "retirer" ? "Promotion retirée." : "Promotion enregistrée." };
+}
+
+// Assistant d'écriture IA ------------------------------------------------------------------------
+
+export type WritingState = ActionState & { writing?: Writing; costDollars?: number; ebookId?: string };
+
+const writingSchema = z.object({
+  ebookId: z.union([z.literal(""), z.uuid()]).default(""),
+  title: z.string().trim().min(1, "Indique le titre.").max(160),
+  authorName: z.string().trim().max(120).default(""),
+  summary: z.string().trim().min(20, "Écris au moins une ou deux phrases sur le livre.").max(4000),
+});
+
+export async function generateWriting(_previous: WritingState, formData: FormData): Promise<WritingState> {
+  const context = await getCurrentSeller();
+  if (!context) return DENIED;
+  const parsed = writingSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    return {
+      status: "error",
+      message: "Vérifie les champs signalés.",
+      fieldErrors: Object.fromEntries(parsed.error.issues.map((issue) => [issue.path[0], issue.message])),
+    };
+  }
+  const input = parsed.data;
+  if (input.ebookId && !(await getSellerEbook(context.seller.id, input.ebookId))) {
+    return { status: "error", message: "Ebook introuvable." };
+  }
+
+  const result = await writeEbookCopy({ title: input.title, authorName: input.authorName, summary: input.summary });
+  if (!result.ok) return { status: "error", message: result.message };
+
+  await logActivity({
+    action: "ia.texte",
+    message: `Textes proposés par l'assistant pour « ${input.title} ».`,
+    actorUserId: context.user.id,
+    sellerId: context.seller.id,
+    details: { costDollars: Number(result.costDollars.toFixed(4)) },
+  });
+  return {
+    status: "success",
+    message: "Voici les propositions. Relis-les avant de les utiliser.",
+    writing: result.writing,
+    costDollars: result.costDollars,
+    ebookId: input.ebookId || undefined,
+  };
+}
+
+export async function applyDescription(ebookId: string, description: string): Promise<AttachResult> {
+  const context = await getCurrentSeller();
+  if (!context) return { ok: false, message: DENIED.message! };
+  const ebook = z.uuid().safeParse(ebookId).success ? await getSellerEbook(context.seller.id, ebookId) : null;
+  if (!ebook) return { ok: false, message: "Ebook introuvable." };
+  const text = description.trim().slice(0, 5000);
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("ebooks")
+    .update({ description: text })
+    .eq("id", ebook.id)
+    .eq("seller_id", context.seller.id);
+  if (error) throw new Error(`Description non enregistrée : ${error.message}`);
+  await logActivity({
+    action: "ebook.modifie",
+    message: `Description de « ${ebook.title} » remplacée par la proposition de l'assistant.`,
+    actorUserId: context.user.id,
+    sellerId: context.seller.id,
+  });
+  catalogChanged();
+  return { ok: true, message: "Description enregistrée sur la fiche." };
+}
+
+// Utilisateurs (administrateur de la plateforme) -------------------------------------------------
+
+const userActionSchema = z.object({
+  userId: z.uuid(),
+  intent: z.enum(["vendeur", "admin", "retirer-admin", "bloquer", "debloquer"]),
+});
+
+export async function manageUser(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const context = await getAdminContext();
+  if (!context?.isPlatformAdmin) {
+    return { status: "error", message: "Action réservée à l'administrateur de la plateforme." };
+  }
+  const parsed = userActionSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "Demande invalide." };
+  const { userId, intent } = parsed.data;
+  if (userId === context.user.id && intent !== "vendeur") {
+    return { status: "error", message: "Tu ne peux pas modifier tes propres droits ni te bloquer." };
+  }
+
+  const admin = createAdminClient();
+  const { data: target, error: userError } = await admin.auth.admin.getUserById(userId);
+  if (userError || !target.user) return { status: "error", message: "Compte introuvable." };
+  const email = target.user.email ?? userId;
+  const localPart = email.split("@")[0] ?? "vendeur";
+  let message: string;
+
+  switch (intent) {
+    case "vendeur": {
+      const { data: existing } = await admin.from("sellers").select("id").eq("user_id", userId).maybeSingle();
+      if (existing) return { status: "error", message: "Ce compte a déjà un profil vendeur." };
+      const base = slugify(localPart, 50).padEnd(2, "0");
+      const { data: taken } = await admin.from("sellers").select("slug").like("slug", `${base}%`);
+      const slugs = new Set((taken ?? []).map((row) => row.slug));
+      let slug = base;
+      for (let suffix = 2; slugs.has(slug); suffix += 1) slug = `${base}-${suffix}`;
+      await admin
+        .from("sellers")
+        .insert({ user_id: userId, slug, display_name: localPart.slice(0, 80) || "Vendeur" })
+        .throwOnError();
+      message = `${email} peut maintenant vendre (boutique /boutique/${slug}).`;
+      break;
+    }
+    case "admin":
+      await admin.from("platform_admins").upsert({ user_id: userId }).throwOnError();
+      message = `${email} est maintenant administrateur.`;
+      break;
+    case "retirer-admin":
+      await admin.from("platform_admins").delete().eq("user_id", userId).throwOnError();
+      message = `${email} n'est plus administrateur.`;
+      break;
+    case "bloquer":
+    case "debloquer": {
+      const { error } = await admin.auth.admin.updateUserById(userId, {
+        ban_duration: intent === "bloquer" ? "876000h" : "none",
+      });
+      if (error) throw new Error(`Compte non modifié : ${error.message}`);
+      message = intent === "bloquer" ? `${email} est bloqué : il ne peut plus se connecter.` : `${email} est débloqué.`;
+      break;
+    }
+  }
+
+  await logActivity({
+    level: intent === "bloquer" ? "warning" : "info",
+    action: `utilisateur.${intent}`,
+    message,
+    actorUserId: context.user.id,
+  });
+  refresh();
+  return { status: "success", message };
 }

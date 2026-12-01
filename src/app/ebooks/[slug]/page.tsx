@@ -1,12 +1,16 @@
+import { ArrowLeft, FileText, Lock, Mail } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Cover } from "@/components/ebook-card";
-import { PageShell } from "@/components/page-shell";
-import { getPublishedEbook } from "@/lib/catalog";
+import { BookCover, EbookGrid, PriceTag } from "@/components/ebook-card";
+import { VisitBeacon } from "@/components/visit-beacon";
+import { getPublishedEbook, getSellerShop } from "@/lib/catalog";
 import { formatList, formatPrice } from "@/lib/format";
 import { BuyForm } from "./buy-form";
+
+const saleEnd = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
 
 function excerpt(text: string, max = 180): string {
   const flat = text.replace(/\s+/g, " ").trim();
@@ -31,81 +35,123 @@ export async function generateMetadata({ params }: PageProps<"/ebooks/[slug]">):
 
 export default function EbookPage({ params, searchParams }: PageProps<"/ebooks/[slug]">) {
   return (
-    <PageShell className="pb-40 lg:pb-10">
+    <div className="mx-auto max-w-6xl px-4 pb-40 pt-6 sm:px-6 lg:pb-10">
       <Suspense fallback={<EbookSkeleton />}>
         <EbookDetails params={params} searchParams={searchParams} />
       </Suspense>
-    </PageShell>
+    </div>
   );
 }
 
-async function EbookDetails({
-  params,
-  searchParams,
-}: Pick<PageProps<"/ebooks/[slug]">, "params" | "searchParams">) {
+async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[slug]">, "params" | "searchParams">) {
   const { slug } = await params;
   const ebook = await getPublishedEbook(slug);
   if (!ebook) notFound();
   const { erreur } = await searchParams;
+  const price = formatPrice(ebook.priceCents, ebook.currency);
+
+  const [firstParagraph, ...otherParagraphs] = ebook.description.split(/\n\s*\n/).filter(Boolean);
 
   return (
-    <article className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-      <div className="mx-auto w-full max-w-[19rem] sm:max-w-sm lg:max-w-none">
-        <Cover src={ebook.coverUrl} title={ebook.title} priority sizes="(min-width: 1024px) 40vw, 80vw" />
-      </div>
+    <>
+      <VisitBeacon page="ebook" sellerId={ebook.sellerId} ebookId={ebook.id} />
+      <Link href="/#catalogue" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-vert">
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        Tous les ebooks
+      </Link>
 
-      <div className="flex flex-col">
-        <h1 className="text-3xl leading-tight sm:text-5xl">{ebook.title}</h1>
-        <p className="mt-3 text-lg text-muted-foreground">
-          {ebook.authorName}
-          <span aria-hidden="true"> · </span>
-          <Link href={`/boutique/${ebook.seller.slug}`} className="underline underline-offset-4">
+      <article className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+        <div className="rounded-[2rem] bg-peche-pale px-[14%] py-[10%] lg:sticky lg:top-24 lg:self-start">
+          <BookCover src={ebook.coverUrl} title={ebook.title} priority sizes="(min-width: 1024px) 32vw, 70vw" />
+        </div>
+
+        <div className="flex flex-col">
+          <Link href={`/boutique/${ebook.seller.slug}`} className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground hover:text-vert">
+            {ebook.seller.avatarUrl ? (
+              <span className="relative size-6 overflow-hidden rounded-full">
+                <Image src={ebook.seller.avatarUrl} alt="" fill sizes="24px" className="object-cover" />
+              </span>
+            ) : null}
             {ebook.seller.displayName}
           </Link>
-        </p>
+          <h1 className="mt-3 text-4xl leading-[1.05] sm:text-6xl">{ebook.title}</h1>
+          <p className="mt-4 text-lg text-muted-foreground">de {ebook.authorName}</p>
 
-        <dl className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-          <div>
-            <dt className="sr-only">Prix</dt>
-            <dd className="text-3xl font-semibold">{formatPrice(ebook.priceCents, ebook.currency)}</dd>
+          <div className="mt-8">
+            <PriceTag {...ebook} size="lg" />
+            {ebook.onSale && ebook.saleEndsAt ? (
+              <p className="mt-2 text-sm font-medium text-vert">Promotion jusqu&apos;au {saleEnd.format(new Date(ebook.saleEndsAt))}</p>
+            ) : null}
           </div>
-          <div className="flex items-baseline gap-2 text-muted-foreground">
-            <dt>Format</dt>
-            <dd className="font-medium text-encre">{formatList(ebook.formats)}</dd>
-          </div>
-        </dl>
 
-        {erreur === "paiement" ? (
-          <p role="alert" className="mt-6 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
-            Le paiement n&apos;a pas pu démarrer. Réessaie dans un instant.
-          </p>
-        ) : null}
+          {erreur === "paiement" ? (
+            <p role="alert" className="mt-6 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              Le paiement n&apos;a pas pu démarrer. Réessaie dans un instant.
+            </p>
+          ) : null}
 
-        <BuyForm
-          ebookId={ebook.id}
-          price={formatPrice(ebook.priceCents, ebook.currency)}
-          title={ebook.title}
-        />
+          <BuyForm ebookId={ebook.id} price={price} title={ebook.title} />
 
-        <div className="mt-10 border-t border-border pt-8">
-          <h2 className="text-xl">Résumé</h2>
-          <div className="mt-4 max-w-prose space-y-4 whitespace-pre-line text-[1.05rem] leading-relaxed">
-            {ebook.description}
-          </div>
+          <ul className="mt-8 space-y-3 text-sm">
+            <li className="flex items-center gap-3">
+              <FileText className="size-5 text-vert" aria-hidden="true" />
+              Format {formatList(ebook.formats)}, à lire sur téléphone, liseuse ou ordinateur
+            </li>
+            <li className="flex items-center gap-3">
+              <Mail className="size-5 text-vert" aria-hidden="true" />
+              Lien de téléchargement par e-mail, juste après le paiement
+            </li>
+            <li className="flex items-center gap-3">
+              <Lock className="size-5 text-vert" aria-hidden="true" />
+              Paiement sécurisé par Stripe
+            </li>
+          </ul>
+
+          {firstParagraph ? (
+            <section className="mt-12 border-t border-encre/10 pt-10">
+              <h2 className="text-2xl">Résumé</h2>
+              <div className="mt-5 max-w-prose space-y-4 text-[1.05rem] leading-relaxed">
+                <p className="font-heading text-xl leading-snug">{firstParagraph}</p>
+                {otherParagraphs.map((paragraph, index) => (
+                  <p key={index} className="whitespace-pre-line">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </section>
+          ) : null}
         </div>
+      </article>
+
+      <Suspense fallback={null}>
+        <MoreFromSeller sellerSlug={ebook.seller.slug} sellerName={ebook.seller.displayName} currentId={ebook.id} />
+      </Suspense>
+    </>
+  );
+}
+
+async function MoreFromSeller({ sellerSlug, sellerName, currentId }: { sellerSlug: string; sellerName: string; currentId: string }) {
+  const shop = await getSellerShop(sellerSlug);
+  const others = shop?.ebooks.filter((ebook) => ebook.id !== currentId).slice(0, 4) ?? [];
+  if (others.length === 0) return null;
+  return (
+    <section className="mt-24">
+      <h2 className="text-3xl">Aussi chez {sellerName}</h2>
+      <div className="mt-8">
+        <EbookGrid ebooks={others} priorityCount={0} />
       </div>
-    </article>
+    </section>
   );
 }
 
 function EbookSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16" aria-hidden="true">
-      <div className="mx-auto aspect-[2/3] w-full max-w-[19rem] animate-pulse rounded-lg bg-muted sm:max-w-sm lg:max-w-none" />
+    <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16" aria-hidden="true">
+      <div className="aspect-[4/5] animate-pulse rounded-[2rem] bg-muted" />
       <div className="space-y-4">
-        <div className="h-10 w-4/5 animate-pulse rounded bg-muted" />
+        <div className="h-12 w-4/5 animate-pulse rounded bg-muted" />
         <div className="h-5 w-1/3 animate-pulse rounded bg-muted" />
-        <div className="h-8 w-1/4 animate-pulse rounded bg-muted" />
+        <div className="h-10 w-1/4 animate-pulse rounded bg-muted" />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { EbookFormat } from "@/lib/format";
+import { effectivePrice } from "@/lib/pricing";
 import { publicMediaUrl } from "@/lib/storage";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -12,15 +13,22 @@ export type EbookCard = {
   slug: string;
   title: string;
   authorName: string;
+  /** Prix payé aujourd'hui (prix promo pendant une promotion). */
   priceCents: number;
+  /** Prix normal. */
+  listPriceCents: number;
+  onSale: boolean;
+  discountPercent: number;
+  saleEndsAt: string | null;
   currency: string;
   coverUrl: string;
   formats: EbookFormat[];
+  sellerId: string;
 };
 
 export type EbookDetail = EbookCard & {
   description: string;
-  seller: { slug: string; displayName: string };
+  seller: { slug: string; displayName: string; avatarUrl: string | null };
 };
 
 export type PublicSeller = {
@@ -41,7 +49,7 @@ export type StoreOperator = {
 };
 
 const CARD_COLUMNS =
-  "id, slug, title, author_name, price_cents, currency, cover_path, ebook_files(format)";
+  "id, slug, title, author_name, price_cents, sale_price_cents, sale_starts_at, sale_ends_at, currency, cover_path, seller_id, ebook_files(format)";
 
 type CardRow = {
   id: string;
@@ -49,24 +57,45 @@ type CardRow = {
   title: string;
   author_name: string;
   price_cents: number | null;
+  sale_price_cents: number | null;
+  sale_starts_at: string | null;
+  sale_ends_at: string | null;
   currency: string;
   cover_path: string | null;
+  seller_id: string;
   ebook_files: { format: EbookFormat }[];
 };
 
 function toCard(row: CardRow): EbookCard {
+  // Un ebook publié a toujours un prix et une couverture (contrainte en base).
+  const price = effectivePrice({
+    priceCents: row.price_cents,
+    salePriceCents: row.sale_price_cents,
+    saleStartsAt: row.sale_starts_at,
+    saleEndsAt: row.sale_ends_at,
+  });
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
     authorName: row.author_name,
-    // Un ebook publié a toujours un prix et une couverture (contrainte en base).
-    priceCents: row.price_cents ?? 0,
+    priceCents: price?.amountCents ?? 0,
+    listPriceCents: price?.listCents ?? 0,
+    onSale: price?.onSale ?? false,
+    discountPercent: price?.discountPercent ?? 0,
+    saleEndsAt: price?.saleEndsAt ?? null,
     currency: row.currency,
     coverUrl: publicMediaUrl(row.cover_path) ?? "",
     formats: row.ebook_files.map((file) => file.format),
+    sellerId: row.seller_id,
   };
 }
+
+/*
+ * Les lectures publiques sont mises en cache quelques minutes. Le début ou la fin d'une
+ * promotion apparaît donc au plus tard une minute après l'heure prévue ; le paiement, lui,
+ * recalcule toujours le prix au moment de l'achat.
+ */
 
 export async function getPublishedEbooks(): Promise<EbookCard[]> {
   "use cache";
@@ -89,7 +118,7 @@ export async function getPublishedEbook(slug: string): Promise<EbookDetail | nul
 
   const { data, error } = await createPublicClient()
     .from("ebooks")
-    .select(`${CARD_COLUMNS}, description, sellers(slug, display_name)`)
+    .select(`${CARD_COLUMNS}, description, sellers(slug, display_name, avatar_path)`)
     .eq("status", "published")
     .eq("slug", slug)
     .maybeSingle();
@@ -98,7 +127,11 @@ export async function getPublishedEbook(slug: string): Promise<EbookDetail | nul
   return {
     ...toCard(data),
     description: data.description,
-    seller: { slug: data.sellers.slug, displayName: data.sellers.display_name },
+    seller: {
+      slug: data.sellers.slug,
+      displayName: data.sellers.display_name,
+      avatarUrl: publicMediaUrl(data.sellers.avatar_path),
+    },
   };
 }
 
@@ -136,6 +169,30 @@ export async function getSellerShop(
     },
     ebooks: ebooks.map(toCard),
   };
+}
+
+/** Vendeurs qui ont au moins un ebook publié, pour la vitrine. */
+export async function getActiveSellers(): Promise<(PublicSeller & { ebookCount: number })[]> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+
+  const { data, error } = await createPublicClient()
+    .from("sellers")
+    .select("id, slug, display_name, bio, avatar_path, ebooks(id)")
+    .eq("ebooks.status", "published")
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`Vendeurs illisibles : ${error.message}`);
+  return data
+    .filter((seller) => seller.ebooks.length > 0)
+    .map((seller) => ({
+      id: seller.id,
+      slug: seller.slug,
+      displayName: seller.display_name,
+      bio: seller.bio,
+      avatarUrl: publicMediaUrl(seller.avatar_path),
+      ebookCount: seller.ebooks.length,
+    }));
 }
 
 /**

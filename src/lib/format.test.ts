@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centsToInput, formatList, formatPrice, parsePriceToCents } from "./format";
+import { centsToInput, formatList, formatPrice, isoToParisLocal, parisLocalToIso, parsePriceToCents } from "./format";
 
 const nbsp = /[  ]/g;
 
@@ -35,5 +35,19 @@ describe("formatList", () => {
   it("nomme les formats dans un ordre stable", () => {
     expect(formatList(["epub", "pdf"])).toBe("PDF et EPUB");
     expect(formatList(["epub"])).toBe("EPUB");
+  });
+});
+
+describe("heure de Paris", () => {
+  it("convertit un champ date et heure en UTC, été comme hiver", () => {
+    expect(parisLocalToIso("2026-12-05T10:00")).toBe("2026-12-05T09:00:00.000Z");
+    expect(parisLocalToIso("2026-07-14T10:00")).toBe("2026-07-14T08:00:00.000Z");
+    expect(parisLocalToIso("pas une date")).toBeNull();
+  });
+
+  it("revient à la valeur du champ", () => {
+    expect(isoToParisLocal("2026-12-05T09:00:00.000Z")).toBe("2026-12-05T10:00");
+    expect(isoToParisLocal("2026-07-14T08:00:00Z")).toBe("2026-07-14T10:00");
+    expect(isoToParisLocal(null)).toBe("");
   });
 });

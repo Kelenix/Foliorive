@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
 import { ORDER_COOKIE_MAX_AGE, orderCookieName, startCheckout } from "@/lib/orders/checkout";
+import { isTrafficSource } from "@/lib/traffic";
 
 const inputSchema = z.object({ ebookId: z.uuid() });
 
@@ -16,7 +17,8 @@ export async function POST(request: Request) {
 
   try {
     const user = await getCurrentUser();
-    const result = await startCheckout(input.data.ebookId, user);
+    const source = form.get("source");
+    const result = await startCheckout(input.data.ebookId, user, isTrafficSource(source) ? source : "direct");
     if (!result.ok) return NextResponse.redirect(siteUrl("/"), 303);
 
     const response = NextResponse.redirect(result.checkoutUrl, 303);

@@ -29,6 +29,7 @@ async function Download({ params }: Pick<PageProps<"/telechargement/[token]">, "
     return (
       <Notice
         title="Ce lien ne fonctionne plus."
+        tone="alerte"
         action={
           <Link href="/bibliotheque" className={buttonVariants({ variant: "outline" })}>
             Ma bibliothèque
@@ -46,6 +47,7 @@ async function Download({ params }: Pick<PageProps<"/telechargement/[token]">, "
   return (
     <Notice
       title={order.ebookTitle}
+      tone="succes"
       action={<DownloadButtons formats={order.formats} query={{ jeton: token }} />}
     >
       <p>Ton ebook est prêt. Ce lien reste valable : garde l&apos;e-mail pour le retélécharger plus tard.</p>

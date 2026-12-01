@@ -15,8 +15,9 @@ test.describe("vitrine", () => {
   test("l'accueil présente les ebooks publiés, pas les brouillons", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trouve ta prochaine lecture.");
-    await expect(page.getByRole("link", { name: /Les Jardins de minuit/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Petit traité du café/ })).toBeVisible();
+    const catalog = page.locator("#catalogue");
+    await expect(catalog.getByRole("link", { name: /Les Jardins de minuit/ })).toBeVisible();
+    await expect(catalog.getByRole("link", { name: /Petit traité du café/ })).toBeVisible();
     await expect(page.getByText("Carnets de la côte")).toHaveCount(0);
   });
 
@@ -81,8 +82,8 @@ test.describe("accès protégés", () => {
   test("l'administration reste fermée à un compte lecteur", async ({ page, context }) => {
     await signInBrowser(context, await createReader());
     await page.goto("/admin");
-    await expect(page.getByText("Cette page n'existe pas, ou plus.")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Mes ebooks" })).toHaveCount(0);
+    await expect(page.getByText("Cette page n'est pas accessible.")).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Administration" })).toHaveCount(0);
     await expect(page.getByText("Carnets de la côte")).toHaveCount(0);
   });
 
@@ -148,7 +149,7 @@ test.describe("connexion locale à l'espace vendeur", () => {
     const link = `/auth/confirm?token_hash=${data.properties.hashed_token}&suivant=/admin`;
 
     await page.goto(link);
-    await expect(page.getByRole("heading", { name: "Mes ebooks" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Bonjour/ })).toBeVisible();
 
     await page.context().clearCookies();
     await page.goto(link);
@@ -162,10 +163,38 @@ test.describe("connexion locale à l'espace vendeur", () => {
   });
 });
 
+test.describe("menu d'administration", () => {
+  test("le vendeur ne voit pas les pages de l'administrateur", async ({ page, context }) => {
+    await signInBrowser(context, DEMO_SELLER);
+    await page.goto("/admin/journal");
+    const menu = page.getByRole("navigation", { name: "Administration" }).first();
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(menu.getByRole("link", { name: "Ebooks" })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Utilisateurs" })).toHaveCount(0);
+    await page.goto("/admin/utilisateurs");
+    await expect(page.getByText("Cette page n'est pas accessible.")).toBeVisible();
+  });
+
+  test("l'administrateur de la plateforme voit les comptes et l'état du système", async ({ page, context }) => {
+    const admin = await createReader();
+    await service().from("platform_admins").insert({ user_id: admin.id });
+    await signInBrowser(context, admin);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/admin/utilisateurs");
+    await expect(page.getByRole("heading", { name: "Utilisateurs" })).toBeVisible();
+    await expect(page.getByText(DEMO_SELLER.email)).toBeVisible();
+    await page.goto("/admin/systeme");
+    await expect(page.getByText("Base de données")).toBeVisible();
+    // Sans profil vendeur, pas de pages de catalogue.
+    const menu = page.getByRole("navigation", { name: "Administration" }).first();
+    await expect(menu.getByRole("link", { name: "Ebooks" })).toHaveCount(0);
+  });
+});
+
 test.describe("espace vendeur @desktop", () => {
   test("le vendeur gère son catalogue et voit ses ventes", async ({ page, context }) => {
     await signInBrowser(context, DEMO_SELLER);
-    await page.goto("/admin");
+    await page.goto("/admin/ebooks");
     await expect(page.getByRole("heading", { name: "Mes ebooks" })).toBeVisible();
     await expect(page.getByText("Carnets de la côte")).toBeVisible();
 
@@ -197,8 +226,21 @@ test.describe("espace vendeur @desktop", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
       await expect(page.getByText("4,90 €").first()).toBeVisible();
 
-      await page.goto("/admin/ventes");
-      await expect(page.getByRole("heading", { name: "Ventes" })).toBeVisible();
+      // Promotion : prix réduit, ancien prix barré et remise sur la fiche publique.
+      await page.goBack();
+      await page.getByLabel("Prix promo (EUR, TTC)").fill("3,90");
+      await expect(page.getByText("-20 %")).toBeVisible();
+      await page.getByRole("button", { name: "Enregistrer la promotion" }).click();
+      await expect(page.getByText("Promotion enregistrée.")).toBeVisible();
+      await page.goto(`/ebooks/${slug}`);
+      await expect(page.getByText("3,90 €").first()).toBeVisible();
+      await expect(page.locator("s").filter({ hasText: "4,90 €" }).first()).toBeVisible();
+      await expect(page.getByText("-20 %").first()).toBeVisible();
+
+      await page.goto("/admin/revenus");
+      await expect(page.getByRole("heading", { name: "Revenus et paiements" })).toBeVisible();
+      await page.goto("/admin/journal");
+      await expect(page.getByText(`Promotion enregistrée : « ${title} »`)).toBeVisible();
     } finally {
       await deleteEbookByTitle(title);
     }

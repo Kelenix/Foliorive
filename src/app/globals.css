@@ -13,6 +13,12 @@
   --color-encre: #1c2928;
   --color-vert: #1f5950;
   --color-peche: #ffc6a6;
+  /* Dérivés de la charte : panneaux pêche clair, vert de survol, fond des cartes. */
+  --color-peche-pale: #ffeadb;
+  --color-vert-nuit: #163f39;
+  --color-papier: #fffdf9;
+  /* Couleur des graphiques : vert de la famille de la charte, validé pour la lisibilité. */
+  --color-data: #00987e;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -82,5 +88,8 @@
   h2,
   h3 {
     @apply font-heading font-semibold tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-vert;
   }
 }

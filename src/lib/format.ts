@@ -39,3 +39,42 @@ export function parsePriceToCents(input: string): number | null {
 export function centsToInput(cents: number | null): string {
   return cents === null ? "" : (cents / 100).toFixed(2).replace(".", ",");
 }
+
+const PARIS = "Europe/Paris";
+
+/** Décalage (en minutes) de l'heure de Paris par rapport à UTC à un instant donné. */
+function parisOffsetMinutes(date: Date): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: PARIS,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+      .formatToParts(date)
+      .map((part) => [part.type, part.value]),
+  );
+  const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
+  return Math.round((asUtc - date.getTime()) / 60_000);
+}
+
+/** « 2026-12-05T10:00 » (heure de Paris, champ datetime-local) vers une date ISO en UTC. */
+export function parisLocalToIso(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+  const guess = new Date(`${value}:00Z`);
+  if (Number.isNaN(guess.getTime())) return null;
+  const firstPass = new Date(guess.getTime() - parisOffsetMinutes(guess) * 60_000);
+  return new Date(guess.getTime() - parisOffsetMinutes(firstPass) * 60_000).toISOString();
+}
+
+/** Date ISO vers la valeur d'un champ datetime-local, en heure de Paris. */
+export function isoToParisLocal(iso: string | null): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  const local = new Date(date.getTime() + parisOffsetMinutes(date) * 60_000);
+  return local.toISOString().slice(0, 16);
+}

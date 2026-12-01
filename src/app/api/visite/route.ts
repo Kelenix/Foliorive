@@ -1,0 +1,38 @@
+import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { TRAFFIC_SOURCES } from "@/lib/traffic";
+
+const visitSchema = z.object({
+  source: z.enum(TRAFFIC_SOURCES),
+  page: z.enum(["accueil", "boutique", "ebook"]),
+  sellerId: z.uuid().nullable().default(null),
+  ebookId: z.uuid().nullable().default(null),
+});
+
+const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse/i;
+
+/**
+ * Compte une visite (jour, origine, page). Aucun cookie, aucune adresse IP, aucun identifiant :
+ * seuls des totaux par jour sont conservés.
+ */
+export async function POST(request: Request) {
+  if (BOTS.test(request.headers.get("user-agent") ?? "")) return new Response(null, { status: 204 });
+
+  let body: unknown;
+  try {
+    body = JSON.parse(await request.text());
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  const visit = visitSchema.safeParse(body);
+  if (!visit.success) return new Response(null, { status: 400 });
+
+  const { error } = await createAdminClient().rpc("record_visit", {
+    p_source: visit.data.source,
+    p_page: visit.data.page,
+    p_seller_id: visit.data.sellerId ?? undefined,
+    p_ebook_id: visit.data.ebookId ?? undefined,
+  });
+  if (error) console.error("[visites] compteur non mis à jour", error.message);
+  return new Response(null, { status: 204 });
+}

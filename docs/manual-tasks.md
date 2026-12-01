@@ -10,9 +10,10 @@ Ne colle jamais une clé dans le chat : renseigne-les dans `.env.local` (ordinat
 | T2 | Créer l'identifiant OAuth Google, l'activer dans Supabase, déclarer les adresses de redirection | connexion Google réelle, accès à l'admin en ligne | README §4 | à faire |
 | T3 | Compte Stripe en mode test : clé secrète, adresse des CGV dans les informations publiques, webhook (Stripe CLI en local) | achat réel de bout en bout | README §3 | à faire |
 | T4 | Compte Resend, clé API, domaine d'envoi vérifié | e-mails vers n'importe quelle adresse | README §5 | à faire |
-| T5 | Te connecter une fois avec Google puis créer ton profil vendeur (requête SQL fournie) | accès à l'admin en ligne | README §7 | à faire |
+| T5 | Te connecter une fois avec Google puis créer ton profil vendeur et ton accès administrateur (requêtes SQL fournies) | accès à l'admin en ligne | README §7 | à faire |
 | T6 | Compléter Profil : bio, photo, informations légales | pages légales complètes | /admin/profil | à faire |
 | T7 | Installer Supabase puis la boutique sur le VPS, appliquer la migration, activer les sauvegardes | mise en ligne | README §6, étapes 2 à 4 | à faire |
+| T9 | Facultatif : créer une clé API Anthropic pour l'assistant d'écriture | section Intelligence artificielle | README §2 | à faire |
 | T8 | Avant les vrais paiements : liste de contrôle (Stripe live, médiateur de la consommation, TVA, relecture juridique, test de restauration des sauvegardes) | encaissement réel | README §8 | à faire |
 
 Déjà fait en local, sans action de ta part : Supabase sous Docker, migrations, données de démo

@@ -195,7 +195,10 @@ export async function cleanup() {
     await admin.from("ebooks").delete().in("id", created.ebooks).throwOnError();
   }
   if (created.files.length > 0) await admin.storage.from("ebook-files").remove(created.files);
-  if (created.sellers.length > 0) await admin.from("sellers").delete().in("id", created.sellers).throwOnError();
+  if (created.sellers.length > 0) {
+    await admin.from("activity_log").delete().in("seller_id", created.sellers).throwOnError();
+    await admin.from("sellers").delete().in("id", created.sellers).throwOnError();
+  }
   for (const id of created.users) await admin.auth.admin.deleteUser(id);
   created.users = [];
   created.sellers = [];

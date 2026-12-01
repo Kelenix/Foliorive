@@ -1,5 +1,6 @@
 import "server-only";
 import type Stripe from "stripe";
+import { logActivity } from "@/lib/activity";
 import { sendDeliveryEmail } from "@/lib/email/delivery";
 import { siteUrl } from "@/lib/env";
 import { hashToken, randomToken } from "@/lib/security";
@@ -33,7 +34,7 @@ export async function fulfillCheckoutSession(
   const admin = createAdminClient();
   const { data: order, error } = await admin
     .from("orders")
-    .select("id, status, amount_cents, currency")
+    .select("id, status, amount_cents, currency, seller_id")
     .eq("id", orderId)
     .eq("stripe_checkout_session_id", session.id)
     .maybeSingle();
@@ -42,6 +43,13 @@ export async function fulfillCheckoutSession(
   if (order.status !== "pending") return "already_processed";
   if (session.amount_total !== order.amount_cents || session.currency !== order.currency) {
     console.error("[commande] montant Stripe différent de la commande", { orderId });
+    await logActivity({
+      level: "error",
+      action: "commande.montant_incoherent",
+      message: "Paiement reçu avec un montant différent de la commande : commande non validée.",
+      sellerId: order.seller_id,
+      details: { orderId, stripeAmount: session.amount_total, orderAmount: order.amount_cents },
+    });
     return "amount_mismatch";
   }
 
@@ -52,6 +60,7 @@ export async function fulfillCheckoutSession(
       status: "paid",
       paid_at: new Date().toISOString(),
       customer_email: session.customer_details?.email?.toLowerCase() ?? null,
+      customer_country: session.customer_details?.address?.country?.toUpperCase() ?? null,
       stripe_payment_intent_id: paymentIntentId(session),
       download_token_hash: hashToken(downloadToken),
       delivery_status: "sending",
@@ -59,22 +68,37 @@ export async function fulfillCheckoutSession(
     })
     .eq("id", orderId)
     .eq("status", "pending")
-    .select("id, ebook_title, customer_email")
+    .select("id, ebook_title, customer_email, amount_cents, currency, seller_id")
     .maybeSingle();
   if (updateError) throw new Error(`Commande non validée : ${updateError.message}`);
   if (!paid) return "already_processed";
 
-  await deliver(paid.id, paid.customer_email, paid.ebook_title, downloadToken, 1);
+  await logActivity({
+    action: "commande.payee",
+    message: `Vente de « ${paid.ebook_title} » (${(paid.amount_cents / 100).toFixed(2)} ${paid.currency.toUpperCase()}).`,
+    sellerId: paid.seller_id,
+    details: { orderId: paid.id },
+  });
+
+  await deliver({ orderId: paid.id, sellerId: paid.seller_id, to: paid.customer_email, ebookTitle: paid.ebook_title, downloadToken, attempt: 1 });
   return "fulfilled";
 }
 
-async function deliver(
-  orderId: string,
-  to: string | null,
-  ebookTitle: string,
-  downloadToken: string,
-  attempt: number,
-): Promise<boolean> {
+async function deliver({
+  orderId,
+  sellerId,
+  to,
+  ebookTitle,
+  downloadToken,
+  attempt,
+}: {
+  orderId: string;
+  sellerId: string;
+  to: string | null;
+  ebookTitle: string;
+  downloadToken: string;
+  attempt: number;
+}): Promise<boolean> {
   const admin = createAdminClient();
   try {
     if (!to) throw new Error("Adresse e-mail du client absente");
@@ -87,6 +111,13 @@ async function deliver(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error("[livraison] échec de l'envoi", { orderId, message });
+    await logActivity({
+      level: "warning",
+      action: "livraison.echec",
+      message: `E-mail de livraison non envoyé pour « ${ebookTitle} » : ${message}`.slice(0, 500),
+      sellerId,
+      details: { orderId },
+    });
     await admin
       .from("orders")
       .update({ delivery_status: "failed", delivery_error: message.slice(0, 500) })
@@ -112,7 +143,7 @@ export async function resendDelivery(orderId: string, sellerId: string): Promise
   const admin = createAdminClient();
   const { data: order, error } = await admin
     .from("orders")
-    .select("id, status, customer_email, ebook_title, delivery_attempts")
+    .select("id, status, customer_email, ebook_title, delivery_attempts, seller_id")
     .eq("id", orderId)
     .eq("seller_id", sellerId)
     .maybeSingle();
@@ -134,7 +165,14 @@ export async function resendDelivery(orderId: string, sellerId: string): Promise
     .eq("status", "paid")
     .throwOnError();
 
-  const sent = await deliver(order.id, order.customer_email, order.ebook_title, downloadToken, attempt);
+  const sent = await deliver({
+    orderId: order.id,
+    sellerId: order.seller_id,
+    to: order.customer_email,
+    ebookTitle: order.ebook_title,
+    downloadToken,
+    attempt,
+  });
   return sent
     ? { ok: true, message: `Nouveau lien envoyé à ${order.customer_email}.` }
     : { ok: false, message: "L'envoi a échoué. L'accès reste ouvert, tu peux réessayer." };
@@ -154,10 +192,20 @@ export async function markCheckoutClosed(
 
 /** Un remboursement total retire l'accès au fichier. */
 export async function markPaymentRefunded(paymentIntent: string): Promise<void> {
-  await createAdminClient()
+  const { data } = await createAdminClient()
     .from("orders")
     .update({ status: "refunded" })
     .eq("stripe_payment_intent_id", paymentIntent)
     .eq("status", "paid")
+    .select("id, ebook_title, seller_id")
     .throwOnError();
+  for (const order of data ?? []) {
+    await logActivity({
+      level: "warning",
+      action: "commande.remboursee",
+      message: `Commande remboursée : « ${order.ebook_title} ». Le téléchargement est fermé.`,
+      sellerId: order.seller_id,
+      details: { orderId: order.id },
+    });
+  }
 }

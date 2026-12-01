@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "ebook_files": {
+            "activity_log": {
+                  Row: {
+                    "action": string,"actor_user_id": string | null,"created_at": string,"details": NonNullable<Json>,"id": number,"level": string,"message": string,"seller_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_user_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: never,"level"?: string,"message": string,"seller_id"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_user_id"?: string | null,"created_at"?: string,"details"?: NonNullable<Json>,"id"?: never,"level"?: string,"message"?: string,"seller_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_log_seller_id_fkey"
+      columns: ["seller_id"]
+isOneToOne: false
+      referencedRelation: "sellers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ebook_files": {
                   Row: {
                     "created_at": string,"ebook_id": string,"file_name": string,"format": Database["public"]['Enums']["ebook_format"],"id": string,"size_bytes": number,"storage_path": string,"updated_at": string
                   }
@@ -27,14 +47,14 @@ isOneToOne: false
                   ]
                 },"ebooks": {
                   Row: {
-                    "author_name": string,"cover_path": string | null,"created_at": string,"currency": string,"description": string,"id": string,"price_cents": number | null,"published_at": string | null,"seller_id": string,"slug": string,"status": Database["public"]['Enums']["ebook_status"],"title": string,"updated_at": string
+                    "author_name": string,"cover_path": string | null,"created_at": string,"currency": string,"description": string,"id": string,"price_cents": number | null,"published_at": string | null,"sale_ends_at": string | null,"sale_price_cents": number | null,"sale_starts_at": string | null,"seller_id": string,"slug": string,"status": Database["public"]['Enums']["ebook_status"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_name"?: string,"cover_path"?: string | null,"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"price_cents"?: number | null,"published_at"?: string | null,"seller_id": string,"slug": string,"status"?: Database["public"]['Enums']["ebook_status"],"title"?: string,"updated_at"?: string
+                    "author_name"?: string,"cover_path"?: string | null,"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"price_cents"?: number | null,"published_at"?: string | null,"sale_ends_at"?: string | null,"sale_price_cents"?: number | null,"sale_starts_at"?: string | null,"seller_id": string,"slug": string,"status"?: Database["public"]['Enums']["ebook_status"],"title"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "author_name"?: string,"cover_path"?: string | null,"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"price_cents"?: number | null,"published_at"?: string | null,"seller_id"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["ebook_status"],"title"?: string,"updated_at"?: string
+                    "author_name"?: string,"cover_path"?: string | null,"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"price_cents"?: number | null,"published_at"?: string | null,"sale_ends_at"?: string | null,"sale_price_cents"?: number | null,"sale_starts_at"?: string | null,"seller_id"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["ebook_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -47,14 +67,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "amount_cents": number,"confirmation_secret_hash": string,"created_at": string,"currency": string,"customer_email": string | null,"delivered_at": string | null,"delivery_attempts": number,"delivery_error": string | null,"delivery_status": Database["public"]['Enums']["delivery_status"],"download_token_hash": string | null,"ebook_id": string,"ebook_title": string,"id": string,"paid_at": string | null,"seller_id": string,"status": Database["public"]['Enums']["order_status"],"stripe_checkout_session_id": string,"stripe_payment_intent_id": string | null,"updated_at": string,"user_id": string | null
+                    "amount_cents": number,"confirmation_secret_hash": string,"created_at": string,"currency": string,"customer_country": string | null,"customer_email": string | null,"delivered_at": string | null,"delivery_attempts": number,"delivery_error": string | null,"delivery_status": Database["public"]['Enums']["delivery_status"],"download_token_hash": string | null,"ebook_id": string,"ebook_title": string,"id": string,"list_price_cents": number | null,"paid_at": string | null,"seller_id": string,"source": string,"status": Database["public"]['Enums']["order_status"],"stripe_checkout_session_id": string,"stripe_payment_intent_id": string | null,"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"confirmation_secret_hash": string,"created_at"?: string,"currency": string,"customer_email"?: string | null,"delivered_at"?: string | null,"delivery_attempts"?: number,"delivery_error"?: string | null,"delivery_status"?: Database["public"]['Enums']["delivery_status"],"download_token_hash"?: string | null,"ebook_id": string,"ebook_title": string,"id": string,"paid_at"?: string | null,"seller_id": string,"status"?: Database["public"]['Enums']["order_status"],"stripe_checkout_session_id": string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "amount_cents": number,"confirmation_secret_hash": string,"created_at"?: string,"currency": string,"customer_country"?: string | null,"customer_email"?: string | null,"delivered_at"?: string | null,"delivery_attempts"?: number,"delivery_error"?: string | null,"delivery_status"?: Database["public"]['Enums']["delivery_status"],"download_token_hash"?: string | null,"ebook_id": string,"ebook_title": string,"id": string,"list_price_cents"?: number | null,"paid_at"?: string | null,"seller_id": string,"source"?: string,"status"?: Database["public"]['Enums']["order_status"],"stripe_checkout_session_id": string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "amount_cents"?: number,"confirmation_secret_hash"?: string,"created_at"?: string,"currency"?: string,"customer_email"?: string | null,"delivered_at"?: string | null,"delivery_attempts"?: number,"delivery_error"?: string | null,"delivery_status"?: Database["public"]['Enums']["delivery_status"],"download_token_hash"?: string | null,"ebook_id"?: string,"ebook_title"?: string,"id"?: string,"paid_at"?: string | null,"seller_id"?: string,"status"?: Database["public"]['Enums']["order_status"],"stripe_checkout_session_id"?: string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string,"user_id"?: string | null
+                    "amount_cents"?: number,"confirmation_secret_hash"?: string,"created_at"?: string,"currency"?: string,"customer_country"?: string | null,"customer_email"?: string | null,"delivered_at"?: string | null,"delivery_attempts"?: number,"delivery_error"?: string | null,"delivery_status"?: Database["public"]['Enums']["delivery_status"],"download_token_hash"?: string | null,"ebook_id"?: string,"ebook_title"?: string,"id"?: string,"list_price_cents"?: number | null,"paid_at"?: string | null,"seller_id"?: string,"source"?: string,"status"?: Database["public"]['Enums']["order_status"],"stripe_checkout_session_id"?: string,"stripe_payment_intent_id"?: string | null,"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -71,6 +91,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"platform_admins": {
+                  Row: {
+                    "created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"sellers": {
                   Row: {
                     "avatar_path": string | null,"bio": string,"contact_email": string,"created_at": string,"display_name": string,"id": string,"legal_address": string,"legal_name": string,"legal_siret": string,"slug": string,"updated_at": string,"user_id": string,"vat_notice": string
@@ -84,6 +118,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"traffic_daily": {
+                  Row: {
+                    "day": string,"ebook_id": string | null,"page": string,"seller_id": string | null,"source": string,"views": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day"?: string,"ebook_id"?: string | null,"page": string,"seller_id"?: string | null,"source": string,"views"?: number
+                  }
+                  Update: {
+                    "day"?: string,"ebook_id"?: string | null,"page"?: string,"seller_id"?: string | null,"source"?: string,"views"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "traffic_daily_ebook_id_fkey"
+      columns: ["ebook_id"]
+isOneToOne: false
+      referencedRelation: "ebooks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "traffic_daily_seller_id_fkey"
+      columns: ["seller_id"]
+isOneToOne: false
+      referencedRelation: "sellers"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }
@@ -99,6 +159,9 @@ isOneToOne: false
                            },
 "owns_seller":
 { Args: { "p_seller_id": string }; Returns: boolean
+                           },
+"record_visit":
+{ Args: { "p_ebook_id"?: string,"p_page": string,"p_seller_id"?: string,"p_source": unknown }; Returns: undefined
                            }
           }
           Enums: {

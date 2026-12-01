@@ -68,6 +68,34 @@ describe("création de la session de paiement", () => {
     expect(order?.user_id).toBe(buyer.id);
   });
 
+  it("applique le prix promo en cours et garde le prix normal et l'origine", async () => {
+    const create = mockStripeSession();
+    const promo = await createEbook(seller.id, { priceCents: 1000 });
+    await serviceClient()
+      .from("ebooks")
+      .update({ sale_price_cents: 690, sale_starts_at: new Date(Date.now() - 60_000).toISOString() })
+      .eq("id", promo.id)
+      .throwOnError();
+
+    const result = await startCheckout(promo.id, null, "tiktok");
+    if (!result.ok) throw new Error("paiement refusé");
+    expect(create.mock.calls[0][0]?.line_items?.[0].price_data?.unit_amount).toBe(690);
+    const { data: order } = await serviceClient().from("orders").select("amount_cents, list_price_cents, source").eq("id", result.orderId).single();
+    expect(order).toEqual({ amount_cents: 690, list_price_cents: 1000, source: "tiktok" });
+  });
+
+  it("ignore une promotion terminée", async () => {
+    const create = mockStripeSession();
+    const ended = await createEbook(seller.id, { priceCents: 1000 });
+    await serviceClient()
+      .from("ebooks")
+      .update({ sale_price_cents: 690, sale_ends_at: new Date(Date.now() - 60_000).toISOString() })
+      .eq("id", ended.id)
+      .throwOnError();
+    await startCheckout(ended.id, null);
+    expect(create.mock.calls[0][0]?.line_items?.[0].price_data?.unit_amount).toBe(1000);
+  });
+
   it("refuse un ebook non publié sans contacter Stripe", async () => {
     const create = mockStripeSession();
     expect(await startCheckout(draft.id, null)).toEqual({ ok: false, reason: "unavailable" });
@@ -107,6 +135,18 @@ describe("POST /api/checkout", () => {
     );
     expect(response.headers.get("location")).toBe(`http://localhost:3000/ebooks/${published.slug}?erreur=paiement`);
     expect(response.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("transmet l'origine de la visite et ignore une valeur inconnue", async () => {
+    mockStripeSession();
+    const body = new FormData();
+    body.set("ebookId", published.id);
+    body.set("source", "instagram");
+    await POST(new Request("http://localhost:3000/api/checkout", { method: "POST", body }));
+    body.set("source", "<script>");
+    await POST(new Request("http://localhost:3000/api/checkout", { method: "POST", body }));
+    const { data } = await serviceClient().from("orders").select("source").eq("ebook_id", published.id).order("created_at", { ascending: false }).limit(2);
+    expect(data?.map((row) => row.source)).toEqual(["direct", "instagram"]);
   });
 
   it("ignore un identifiant invalide", async () => {

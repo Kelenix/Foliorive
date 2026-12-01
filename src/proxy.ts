@@ -30,6 +30,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Ni les fichiers statiques, ni les images, ni le webhook Stripe (corps brut, sans session).
-    "/((?!_next/static|_next/image|api/stripe/webhook|icon|favicon|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|api/stripe/webhook|api/visite|icon|favicon|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

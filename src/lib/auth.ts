@@ -55,10 +55,49 @@ export async function requireUser(nextPath: string): Promise<CurrentUser> {
   return user;
 }
 
-/** Garde des pages d'administration : visiteur renvoyé vers la connexion, lecteur en 404. */
+/** Garde des pages vendeur : visiteur renvoyé vers la connexion, lecteur en 404. */
 export async function requireSeller(nextPath = "/admin"): Promise<SellerContext> {
   await requireUser(nextPath);
   const context = await getCurrentSeller();
   if (!context) notFound();
   return context;
+}
+
+export type AdminContext = {
+  user: CurrentUser;
+  seller: Tables<"sellers"> | null;
+  isPlatformAdmin: boolean;
+};
+
+/** Compte autorisé dans l'administration : vendeur, administrateur de la plateforme, ou les deux. */
+export const getAdminContext = cache(async (): Promise<AdminContext | null> => {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const supabase = await createClient();
+  const [seller, admin] = await Promise.all([
+    getCurrentSeller(),
+    supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle(),
+  ]);
+  if (admin.error) throw new Error(`Rôle administrateur illisible : ${admin.error.message}`);
+  if (!seller && !admin.data) return null;
+  return { user, seller: seller?.seller ?? null, isPlatformAdmin: Boolean(admin.data) };
+});
+
+export async function requireAdminArea(nextPath = "/admin"): Promise<AdminContext> {
+  await requireUser(nextPath);
+  const context = await getAdminContext();
+  if (!context) notFound();
+  return context;
+}
+
+/** Pages réservées à l'administrateur de la plateforme (utilisateurs, état du système). */
+export async function requirePlatformAdmin(nextPath = "/admin"): Promise<AdminContext> {
+  const context = await requireAdminArea(nextPath);
+  if (!context.isPlatformAdmin) notFound();
+  return context;
+}
+
+/** Périmètre des chiffres : toute la plateforme pour l'administrateur, ses ventes pour un vendeur. */
+export function dataScope(context: AdminContext): string | null {
+  return context.isPlatformAdmin ? null : (context.seller?.id ?? "aucun");
 }

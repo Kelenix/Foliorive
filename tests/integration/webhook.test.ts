@@ -51,10 +51,13 @@ describe("webhook Stripe", () => {
 
   it("enregistre le paiement, envoie l'e-mail et ouvre le téléchargement", async () => {
     const order = await createPendingOrder(ebook);
-    const response = await POST(webhookRequest("checkout.session.completed", checkoutSession(order)));
+    const response = await POST(
+      webhookRequest("checkout.session.completed", checkoutSession(order, { customer_details: { email: "Lectrice@Example.com", address: { country: "be" } } as never })),
+    );
     expect(response.status).toBe(200);
 
     const saved = await getOrder(order.orderId);
+    expect(saved.customer_country).toBe("BE");
     expect(saved).toMatchObject({
       status: "paid",
       customer_email: "lectrice@example.com",

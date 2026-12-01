@@ -1,17 +1,21 @@
-import { Suspense } from "react";
-import { AdminSkeleton } from "../../_components/admin-skeleton";
+import { ArrowLeft, ExternalLink, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { getSellerEbook } from "@/lib/admin";
 import { requireSeller } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
-import { centsToInput, formatLabel } from "@/lib/format";
+import { centsToInput, formatLabel, isoToParisLocal } from "@/lib/format";
+import { isSaleActive } from "@/lib/pricing";
+import { AdminSkeleton } from "../../_components/admin-skeleton";
 import { CopyLinkButton } from "../../_components/copy-link-button";
+import { Panel } from "../../_components/dashboard";
 import { EbookForm } from "../../_components/ebook-form";
 import { EBOOK_STATUS_LABELS } from "../../_components/labels";
+import { PromotionForm } from "../../_components/promotion-form";
 import { StatusActions } from "../../_components/status-actions";
 import { UploadField } from "../../_components/upload-field";
 
@@ -37,24 +41,33 @@ async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "para
 
   const publicUrl = siteUrl(`/ebooks/${ebook.slug}`);
   const published = ebook.status === "published";
+  const saleActive = isSaleActive({
+    priceCents: ebook.priceCents,
+    salePriceCents: ebook.salePriceCents,
+    saleStartsAt: ebook.saleStartsAt,
+    saleEndsAt: ebook.saleEndsAt,
+  });
 
   return (
-    <div className="space-y-10">
-      <div className="space-y-3">
-        <Link href="/admin" className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-          Retour à mes ebooks
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <Link href="/admin/ebooks" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-vert">
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Mes ebooks
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl">{ebook.title}</h1>
+          <h1 className="text-3xl sm:text-4xl">{ebook.title}</h1>
           <Badge variant={published ? "default" : "secondary"}>{EBOOK_STATUS_LABELS[ebook.status]}</Badge>
+          {saleActive ? <Badge className="bg-peche text-encre">En promotion</Badge> : null}
         </div>
         {ebook.publishedAt ? (
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             <span className="break-all">{publicUrl}</span>
             <CopyLinkButton url={publicUrl} />
             {published ? (
-              <Link href={`/ebooks/${ebook.slug}`} className="underline underline-offset-4">
+              <Link href={`/ebooks/${ebook.slug}`} className="inline-flex items-center gap-1 font-semibold text-vert underline-offset-4 hover:underline">
                 Voir la fiche
+                <ExternalLink className="size-3.5" aria-hidden="true" />
               </Link>
             ) : null}
           </div>
@@ -62,28 +75,46 @@ async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "para
         <StatusActions ebookId={ebook.id} published={published} />
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section aria-labelledby="infos" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-          <h2 id="infos" className="mb-6 text-xl">Informations</h2>
-          <EbookForm
-            ebook={{
-              id: ebook.id,
-              title: ebook.title,
-              authorName: ebook.authorName,
-              description: ebook.description,
-              price: centsToInput(ebook.priceCents),
-              slug: ebook.slug,
-              slugLocked: ebook.publishedAt !== null,
-              currencyLabel: ebook.currency.toUpperCase(),
-            }}
-          />
-        </section>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
+          <Panel title="Informations">
+            <EbookForm
+              ebook={{
+                id: ebook.id,
+                title: ebook.title,
+                authorName: ebook.authorName,
+                description: ebook.description,
+                price: centsToInput(ebook.priceCents),
+                slug: ebook.slug,
+                slugLocked: ebook.publishedAt !== null,
+                currencyLabel: ebook.currency.toUpperCase(),
+              }}
+            />
+            <Link href={`/admin/ia?ebook=${ebook.id}`} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-vert underline-offset-4 hover:underline">
+              <Sparkles className="size-4" aria-hidden="true" />
+              Écrire la description avec l&apos;assistant
+            </Link>
+          </Panel>
 
-        <div className="space-y-10">
-          <section aria-labelledby="cover" className="space-y-4 rounded-2xl border border-border bg-card p-5 sm:p-6">
-            <h2 id="cover" className="text-xl">Couverture</h2>
+          <Panel title="Promotion" description="Le prix promo s'applique à la boutique et au paiement, avec l'ancien prix barré.">
+            <PromotionForm
+              values={{
+                ebookId: ebook.id,
+                priceCents: ebook.priceCents,
+                currencyLabel: ebook.currency.toUpperCase(),
+                salePrice: centsToInput(ebook.salePriceCents),
+                startsAt: isoToParisLocal(ebook.saleStartsAt),
+                endsAt: isoToParisLocal(ebook.saleEndsAt),
+                active: saleActive,
+              }}
+            />
+          </Panel>
+        </div>
+
+        <div className="space-y-6">
+          <Panel title="Couverture">
             {ebook.coverUrl ? (
-              <div className="relative mx-auto aspect-[2/3] w-40 overflow-hidden rounded-lg bg-muted">
+              <div className="relative mx-auto mb-5 aspect-[2/3] w-40 overflow-hidden rounded-[3px] rounded-r-md bg-muted shadow-lg">
                 <Image src={ebook.coverUrl} alt="Couverture actuelle" fill sizes="160px" className="object-cover" />
               </div>
             ) : null}
@@ -93,27 +124,28 @@ async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "para
               label={ebook.coverUrl ? "Remplacer la couverture" : "Ajouter une couverture"}
               hint="JPG, PNG ou WebP, 5 Mo au maximum. Format portrait conseillé (2:3)."
             />
-          </section>
+          </Panel>
 
-          <section aria-labelledby="files" className="space-y-6 rounded-2xl border border-border bg-card p-5 sm:p-6">
-            <h2 id="files" className="text-xl">Fichiers</h2>
-            {(["pdf", "epub"] as const).map((format) => {
-              const file = ebook.files.find((item) => item.format === format);
-              return (
-                <div key={format} className="space-y-2">
-                  <p className="text-sm text-muted-foreground">
-                    {file ? `${formatLabel(format)} enregistré (${formatSize(file.sizeBytes)}).` : `Aucun ${formatLabel(format)}.`}
-                  </p>
-                  <UploadField
-                    kind={format}
-                    ebookId={ebook.id}
-                    label={file ? `Remplacer le ${formatLabel(format)}` : `Ajouter un ${formatLabel(format)}`}
-                    hint="50 Mo au maximum. Les acheteurs reçoivent toujours la dernière version."
-                  />
-                </div>
-              );
-            })}
-          </section>
+          <Panel title="Fichiers">
+            <div className="space-y-6">
+              {(["pdf", "epub"] as const).map((format) => {
+                const file = ebook.files.find((item) => item.format === format);
+                return (
+                  <div key={format} className="space-y-2">
+                    <p className="text-sm text-muted-foreground">
+                      {file ? `${formatLabel(format)} enregistré (${formatSize(file.sizeBytes)}).` : `Aucun ${formatLabel(format)}.`}
+                    </p>
+                    <UploadField
+                      kind={format}
+                      ebookId={ebook.id}
+                      label={file ? `Remplacer le ${formatLabel(format)}` : `Ajouter un ${formatLabel(format)}`}
+                      hint="50 Mo au maximum. Les acheteurs reçoivent toujours la dernière version."
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </Panel>
         </div>
       </div>
     </div>

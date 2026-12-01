@@ -18,6 +18,9 @@ export type AdminEbookSummary = {
   currency: string;
   coverUrl: string | null;
   updatedAt: string;
+  salePriceCents: number | null;
+  saleStartsAt: string | null;
+  saleEndsAt: string | null;
 };
 
 export type AdminEbook = AdminEbookSummary & {
@@ -31,7 +34,7 @@ export async function listSellerEbooks(sellerId: string): Promise<AdminEbookSumm
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("ebooks")
-    .select("id, slug, title, status, price_cents, currency, cover_path, updated_at")
+    .select("id, slug, title, status, price_cents, sale_price_cents, sale_starts_at, sale_ends_at, currency, cover_path, updated_at")
     .eq("seller_id", sellerId)
     .order("updated_at", { ascending: false });
   if (error) throw new Error(`Ebooks illisibles : ${error.message}`);
@@ -44,6 +47,9 @@ export async function listSellerEbooks(sellerId: string): Promise<AdminEbookSumm
     currency: row.currency,
     coverUrl: publicMediaUrl(row.cover_path),
     updatedAt: row.updated_at,
+    salePriceCents: row.sale_price_cents,
+    saleStartsAt: row.sale_starts_at,
+    saleEndsAt: row.sale_ends_at,
   }));
 }
 
@@ -52,7 +58,7 @@ export async function getSellerEbook(sellerId: string, ebookId: string): Promise
   const { data, error } = await supabase
     .from("ebooks")
     .select(
-      "id, slug, title, author_name, description, status, price_cents, currency, cover_path, updated_at, published_at, ebook_files(format, file_name, size_bytes)",
+      "id, slug, title, author_name, description, status, price_cents, sale_price_cents, sale_starts_at, sale_ends_at, currency, cover_path, updated_at, published_at, ebook_files(format, file_name, size_bytes)",
     )
     .eq("seller_id", sellerId)
     .eq("id", ebookId)
@@ -70,6 +76,9 @@ export async function getSellerEbook(sellerId: string, ebookId: string): Promise
     currency: data.currency,
     coverUrl: publicMediaUrl(data.cover_path),
     updatedAt: data.updated_at,
+    salePriceCents: data.sale_price_cents,
+    saleStartsAt: data.sale_starts_at,
+    saleEndsAt: data.sale_ends_at,
     publishedAt: data.published_at,
     files: data.ebook_files.map((file) => ({
       format: file.format,
@@ -79,50 +88,14 @@ export async function getSellerEbook(sellerId: string, ebookId: string): Promise
   };
 }
 
-export type Sale = {
-  id: string;
-  createdAt: string;
-  paidAt: string | null;
-  ebookTitle: string;
-  amountCents: number;
-  currency: string;
-  customerEmail: string | null;
-  status: Enums<"order_status">;
-  deliveryStatus: Enums<"delivery_status">;
-};
-
-export const SALES_PAGE_SIZE = 25;
-
-/** Ventes du vendeur, de la plus récente à la plus ancienne. Les paiements abandonnés sont masqués. */
-export async function listSales(
-  sellerId: string,
-  page: number,
-): Promise<{ sales: Sale[]; total: number }> {
+/** Titre, auteur et description des ebooks du vendeur, pour l'assistant d'écriture. */
+export async function listEbookTexts(sellerId: string) {
   const supabase = await createClient();
-  const from = (page - 1) * SALES_PAGE_SIZE;
-  const { data, error, count } = await supabase
-    .from("orders")
-    .select(
-      "id, created_at, paid_at, ebook_title, amount_cents, currency, customer_email, status, delivery_status",
-      { count: "exact" },
-    )
+  const { data, error } = await supabase
+    .from("ebooks")
+    .select("id, title, author_name, description")
     .eq("seller_id", sellerId)
-    .neq("status", "expired")
-    .order("created_at", { ascending: false })
-    .range(from, from + SALES_PAGE_SIZE - 1);
-  if (error) throw new Error(`Ventes illisibles : ${error.message}`);
-  return {
-    total: count ?? 0,
-    sales: data.map((row) => ({
-      id: row.id,
-      createdAt: row.created_at,
-      paidAt: row.paid_at,
-      ebookTitle: row.ebook_title,
-      amountCents: row.amount_cents,
-      currency: row.currency,
-      customerEmail: row.customer_email,
-      status: row.status,
-      deliveryStatus: row.delivery_status,
-    })),
-  };
+    .order("updated_at", { ascending: false });
+  if (error) throw new Error(`Ebooks illisibles : ${error.message}`);
+  return data.map((row) => ({ id: row.id, title: row.title, authorName: row.author_name, description: row.description }));
 }

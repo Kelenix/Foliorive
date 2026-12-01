@@ -46,6 +46,7 @@ async function OrderStatus({ params }: Pick<PageProps<"/commande/[id]">, "params
     return (
       <Notice
         title="Ta commande t'attend dans ta boîte mail."
+        tone="alerte"
         action={
           <Link href="/bibliotheque" className={buttonVariants({ variant: "outline" })}>
             Ma bibliothèque
@@ -65,6 +66,7 @@ async function OrderStatus({ params }: Pick<PageProps<"/commande/[id]">, "params
       return (
         <Notice
           title="Merci, ton ebook est à toi."
+          tone="succes"
           action={<DownloadButtons formats={order.formats} query={{ commande: order.id }} />}
         >
           <p className="font-heading text-xl text-encre">{order.ebookTitle}</p>
@@ -76,7 +78,7 @@ async function OrderStatus({ params }: Pick<PageProps<"/commande/[id]">, "params
       );
     case "pending":
       return (
-        <Notice title="Paiement en cours de confirmation." action={<AutoRefresh />}>
+        <Notice title="Paiement en cours de confirmation." tone="attente" action={<AutoRefresh />}>
           <p className="font-heading text-xl text-encre">{order.ebookTitle}</p>
           <p>
             Ta banque confirme le paiement. Dès que c&apos;est fait, ton ebook apparaît ici et ton lien
@@ -86,7 +88,7 @@ async function OrderStatus({ params }: Pick<PageProps<"/commande/[id]">, "params
       );
     case "refunded":
       return (
-        <Notice title="Cette commande a été remboursée.">
+        <Notice title="Cette commande a été remboursée." tone="alerte">
           <p>Le téléchargement n&apos;est plus disponible pour cette commande.</p>
         </Notice>
       );
@@ -94,6 +96,7 @@ async function OrderStatus({ params }: Pick<PageProps<"/commande/[id]">, "params
       return (
         <Notice
           title="Le paiement n'a pas abouti."
+          tone="alerte"
           action={
             <Link href="/" className={buttonVariants()}>
               Revenir aux ebooks
