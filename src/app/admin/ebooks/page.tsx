@@ -10,12 +10,13 @@ import { listSellerEbooks } from "@/lib/admin";
 import { requireSeller } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
 import { formatPrice } from "@/lib/format";
-import { isSaleActive } from "@/lib/pricing";
+import { saleStatus } from "@/lib/pricing";
 import { createEbook } from "../actions";
 import { AdminSkeleton } from "../_components/admin-skeleton";
 import { CopyLinkButton } from "../_components/copy-link-button";
 import { PageHeader } from "../_components/dashboard";
 import { EBOOK_STATUS_LABELS } from "../_components/labels";
+import { PromotionBadge } from "../_components/promotion-badge";
 
 export const metadata: Metadata = { title: "Ebooks" };
 
@@ -62,10 +63,11 @@ async function EbookList() {
       ) : (
         <ul className="divide-y divide-encre/10 overflow-hidden rounded-3xl bg-papier ring-1 ring-encre/10">
           {ebooks.map((ebook) => {
-            const onSale = isSaleActive(
+            const promotion = saleStatus(
               { priceCents: ebook.priceCents, salePriceCents: ebook.salePriceCents, saleStartsAt: ebook.saleStartsAt, saleEndsAt: ebook.saleEndsAt },
               now,
             );
+            const onSale = promotion === "en-cours";
             return (
               <li key={ebook.id} className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
                 <div className="relative aspect-[2/3] w-14 shrink-0 overflow-hidden rounded-sm bg-muted shadow-sm">
@@ -75,7 +77,7 @@ async function EbookList() {
                   <p className="truncate font-heading text-lg font-semibold">{ebook.title}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                     <Badge variant={ebook.status === "published" ? "default" : "secondary"}>{EBOOK_STATUS_LABELS[ebook.status]}</Badge>
-                    {onSale ? <Badge className="bg-peche text-encre">En promotion</Badge> : null}
+                    <PromotionBadge status={promotion} />
                     {ebook.priceCents === null ? (
                       "Prix à définir"
                     ) : onSale ? (

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { parsePriceToCents } from "@/lib/format";
+import type { SaleStatus } from "@/lib/pricing";
 import { updatePromotion } from "../actions";
 import { FieldError, FormMessage, initialActionState } from "./form-feedback";
 
@@ -15,8 +16,38 @@ type PromotionValues = {
   salePrice: string;
   startsAt: string;
   endsAt: string;
-  active: boolean;
+  status: SaleStatus;
+  /** Dates lisibles, heure de Paris (« 2 décembre à 15:41 »). */
+  startsLabel: string | null;
+  endsLabel: string | null;
 };
+
+/** Dit clairement si la promotion se voit sur la boutique, et sinon pourquoi. */
+function PromotionStatus({ status, startsLabel, endsLabel }: Pick<PromotionValues, "status" | "startsLabel" | "endsLabel">) {
+  if (status === "en-cours") {
+    return (
+      <p className="rounded-xl bg-peche-pale px-4 py-3 text-sm font-medium text-encre">
+        Promotion en cours sur la boutique{endsLabel ? `, jusqu'au ${endsLabel}` : ""}.
+      </p>
+    );
+  }
+  if (status === "programmee") {
+    return (
+      <p role="status" className="rounded-xl border border-vert/30 bg-secondary px-4 py-3 text-sm text-encre">
+        <span className="font-semibold">Promotion programmée : pas encore visible sur la boutique.</span> Elle commencera le{" "}
+        {startsLabel}. Pour la lancer tout de suite, vide le champ « Début » puis enregistre.
+      </p>
+    );
+  }
+  if (status === "terminee") {
+    return (
+      <p role="status" className="rounded-xl bg-secondary px-4 py-3 text-sm text-encre">
+        Promotion terminée le {endsLabel} : la boutique affiche de nouveau le prix normal.
+      </p>
+    );
+  }
+  return null;
+}
 
 /** Prix promo avec dates facultatives (heure de Paris). La remise s'affiche en direct. */
 export function PromotionForm({ values }: { values: PromotionValues }) {
@@ -33,9 +64,7 @@ export function PromotionForm({ values }: { values: PromotionValues }) {
   return (
     <form action={action} className="space-y-5" noValidate>
       <input type="hidden" name="id" value={values.ebookId} />
-      {values.active ? (
-        <p className="rounded-xl bg-peche-pale px-4 py-3 text-sm font-medium text-encre">Promotion en cours sur la boutique.</p>
-      ) : null}
+      <PromotionStatus status={values.status} startsLabel={values.startsLabel} endsLabel={values.endsLabel} />
 
       <div className="space-y-2">
         <Label htmlFor="salePrice">Prix promo ({values.currencyLabel}, TTC)</Label>

@@ -8,13 +8,14 @@ import { Badge } from "@/components/ui/badge";
 import { getSellerEbook } from "@/lib/admin";
 import { requireSeller } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
-import { centsToInput, formatLabel, isoToParisLocal } from "@/lib/format";
-import { isSaleActive } from "@/lib/pricing";
+import { centsToInput, formatDayTime, formatLabel, isoToParisLocal } from "@/lib/format";
+import { saleStatus } from "@/lib/pricing";
 import { AdminSkeleton } from "../../_components/admin-skeleton";
 import { CopyLinkButton } from "../../_components/copy-link-button";
 import { Panel } from "../../_components/dashboard";
 import { EbookForm } from "../../_components/ebook-form";
 import { EBOOK_STATUS_LABELS } from "../../_components/labels";
+import { PromotionBadge } from "../../_components/promotion-badge";
 import { PromotionForm } from "../../_components/promotion-form";
 import { StatusActions } from "../../_components/status-actions";
 import { UploadField } from "../../_components/upload-field";
@@ -41,7 +42,7 @@ async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "para
 
   const publicUrl = siteUrl(`/ebooks/${ebook.slug}`);
   const published = ebook.status === "published";
-  const saleActive = isSaleActive({
+  const promotion = saleStatus({
     priceCents: ebook.priceCents,
     salePriceCents: ebook.salePriceCents,
     saleStartsAt: ebook.saleStartsAt,
@@ -58,7 +59,7 @@ async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "para
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-3xl sm:text-4xl">{ebook.title}</h1>
           <Badge variant={published ? "default" : "secondary"}>{EBOOK_STATUS_LABELS[ebook.status]}</Badge>
-          {saleActive ? <Badge className="bg-peche text-encre">En promotion</Badge> : null}
+          <PromotionBadge status={promotion} />
         </div>
         {ebook.publishedAt ? (
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
@@ -105,7 +106,9 @@ async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "para
                 salePrice: centsToInput(ebook.salePriceCents),
                 startsAt: isoToParisLocal(ebook.saleStartsAt),
                 endsAt: isoToParisLocal(ebook.saleEndsAt),
-                active: saleActive,
+                status: promotion,
+                startsLabel: ebook.saleStartsAt ? formatDayTime(ebook.saleStartsAt) : null,
+                endsLabel: ebook.saleEndsAt ? formatDayTime(ebook.saleEndsAt) : null,
               }}
             />
           </Panel>

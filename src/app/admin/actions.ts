@@ -10,7 +10,7 @@ import { writeEbookCopy, type Writing } from "@/lib/ai/writer";
 import { getAdminContext, getCurrentSeller, loginPath } from "@/lib/auth";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { appEnv } from "@/lib/env";
-import { parisLocalToIso, parsePriceToCents } from "@/lib/format";
+import { formatDayTime, parisLocalToIso, parsePriceToCents } from "@/lib/format";
 import { resendDelivery } from "@/lib/orders/fulfillment";
 import { SLUG_PATTERN, slugify } from "@/lib/slug";
 import { UPLOAD_RULES, type UploadKind } from "@/lib/storage";
@@ -435,6 +435,8 @@ export async function updatePromotion(_previous: ActionState, formData: FormData
     }
     if (startsAt && endsAt && new Date(endsAt) <= new Date(startsAt)) {
       fieldErrors.endsAt = "La fin doit venir après le début.";
+    } else if (endsAt && new Date(endsAt) <= new Date()) {
+      fieldErrors.endsAt = "Cette date est déjà passée : la promotion ne serait jamais visible.";
     }
     if (Object.keys(fieldErrors).length > 0) return { status: "error", message: "Vérifie la promotion.", fieldErrors };
     update = { sale_price_cents: salePrice, sale_starts_at: startsAt, sale_ends_at: endsAt };
@@ -454,7 +456,14 @@ export async function updatePromotion(_previous: ActionState, formData: FormData
     sellerId: context.seller.id,
   });
   catalogChanged();
-  return { status: "success", message: input.intent === "retirer" ? "Promotion retirée." : "Promotion enregistrée." };
+  if (input.intent === "retirer") return { status: "success", message: "Promotion retirée." };
+  const startsLater = update.sale_starts_at !== null && new Date(update.sale_starts_at) > new Date();
+  return {
+    status: "success",
+    message: startsLater
+      ? `Promotion enregistrée. Elle sera visible sur la boutique à partir du ${formatDayTime(update.sale_starts_at!)}.`
+      : "Promotion enregistrée. Elle est visible sur la boutique.",
+  };
 }
 
 // Assistant d'écriture IA ------------------------------------------------------------------------

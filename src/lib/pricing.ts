@@ -17,13 +17,20 @@ export type EffectivePrice = {
   saleEndsAt: string | null;
 };
 
+export type SaleStatus = "aucune" | "programmee" | "en-cours" | "terminee";
+
+/** Où en est la promotion : une promo programmée existe mais n'est pas encore visible. */
+export function saleStatus(fields: PriceFields, now: Date = new Date()): SaleStatus {
+  if (fields.salePriceCents === null || fields.priceCents === null) return "aucune";
+  if (fields.salePriceCents >= fields.priceCents) return "aucune";
+  if (fields.saleStartsAt && new Date(fields.saleStartsAt) > now) return "programmee";
+  if (fields.saleEndsAt && new Date(fields.saleEndsAt) <= now) return "terminee";
+  return "en-cours";
+}
+
 /** La promotion s'applique si elle existe et si la date du jour est dans sa période. */
 export function isSaleActive(fields: PriceFields, now: Date = new Date()): boolean {
-  if (fields.salePriceCents === null || fields.priceCents === null) return false;
-  if (fields.salePriceCents >= fields.priceCents) return false;
-  if (fields.saleStartsAt && new Date(fields.saleStartsAt) > now) return false;
-  if (fields.saleEndsAt && new Date(fields.saleEndsAt) <= now) return false;
-  return true;
+  return saleStatus(fields, now) === "en-cours";
 }
 
 export function effectivePrice(fields: PriceFields, now: Date = new Date()): EffectivePrice | null {

@@ -231,6 +231,8 @@ test.describe("menu d'administration", () => {
 
 test.describe("espace vendeur @desktop", () => {
   test("le vendeur gère son catalogue et voit ses ventes", async ({ page, context }) => {
+    // Long parcours complet (création, fichiers, publication, deux promotions) : plus de temps.
+    test.slow();
     await signInBrowser(context, DEMO_SELLER);
     await page.goto("/admin/ebooks");
     await expect(page.getByRole("heading", { name: "Mes ebooks" })).toBeVisible();
@@ -264,12 +266,25 @@ test.describe("espace vendeur @desktop", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
       await expect(page.getByText("4,90 €").first()).toBeVisible();
 
-      // Promotion : prix réduit, ancien prix barré et remise sur la fiche publique.
+      // Promotion programmée : enregistrée, signalée au vendeur, mais invisible sur la boutique.
       await page.goBack();
       await page.getByLabel("Prix promo (EUR, TTC)").fill("3,90");
       await expect(page.getByText("-20 %")).toBeVisible();
+      await page.getByLabel("Début (facultatif)").fill("2099-01-01T10:00");
       await page.getByRole("button", { name: "Enregistrer la promotion" }).click();
-      await expect(page.getByText("Promotion enregistrée.")).toBeVisible();
+      await expect(page.getByText("Elle sera visible sur la boutique à partir du 1 janvier à 10:00.")).toBeVisible();
+      await expect(page.getByText("Promo programmée")).toBeVisible();
+      await expect(page.getByText("pas encore visible sur la boutique")).toBeVisible();
+      await page.goto(`/ebooks/${slug}`);
+      await expect(page.getByText("4,90 €").first()).toBeVisible();
+      await expect(page.locator("article s")).toHaveCount(0);
+
+      // Sans date de début : prix réduit, ancien prix barré et remise sur la fiche publique.
+      await page.goBack();
+      await page.getByLabel("Début (facultatif)").fill("");
+      await page.getByRole("button", { name: "Enregistrer la promotion" }).click();
+      await expect(page.getByText("Promotion enregistrée. Elle est visible sur la boutique.")).toBeVisible();
+      await expect(page.getByText("En promotion")).toBeVisible();
       await page.goto(`/ebooks/${slug}`);
       await expect(page.getByText("3,90 €").first()).toBeVisible();
       await expect(page.locator("s").filter({ hasText: "4,90 €" }).first()).toBeVisible();
@@ -278,7 +293,7 @@ test.describe("espace vendeur @desktop", () => {
       await page.goto("/admin/revenus");
       await expect(page.getByRole("heading", { name: "Revenus et paiements" })).toBeVisible();
       await page.goto("/admin/journal");
-      await expect(page.getByText(`Promotion enregistrée : « ${title} »`)).toBeVisible();
+      await expect(page.getByText(`Promotion enregistrée : « ${title} »`).first()).toBeVisible();
     } finally {
       await deleteEbookByTitle(title);
     }

@@ -17,6 +17,17 @@ export function formatDate(iso: string): string {
   }).format(new Date(iso));
 }
 
+/** « 2 décembre à 15:41 », heure de Paris. */
+export function formatDayTime(iso: string): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Paris",
+  }).format(new Date(iso));
+}
+
 export function formatLabel(format: EbookFormat): string {
   return FORMAT_LABELS[format];
 }
