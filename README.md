@@ -32,7 +32,7 @@ Resend.
 | `/ebooks/<slug>` | Fiche ebook, bouton « Acheter l'ebook » fixé en bas sur téléphone |
 | `/commande/<id>` | Confirmation : attente du paiement puis « Télécharger mon ebook » |
 | `/telechargement/<jeton>` | Lien reçu par e-mail, utilisable sans compte |
-| `/connexion` | « Continuer avec Google », avec une aide dans TikTok et Instagram |
+| `/connexion` | « Continuer avec Google » ou code à 6 chiffres reçu par e-mail (fonctionne aussi dans TikTok et Instagram) |
 | `/bibliotheque` | « Ma bibliothèque » du lecteur connecté |
 | `/admin` | Administration (lien « Espace vendeur » en bas de chaque page), détaillée ci-dessous |
 | `/mentions-legales`, `/cgv`, `/confidentialite` | Pages légales remplies depuis ton profil |
@@ -110,17 +110,24 @@ npm run dev
 
 Tes données locales sont conservées d'une fois sur l'autre.
 
-### Ouvrir l'espace vendeur sur ton ordinateur
+### Te connecter sur ton ordinateur
 
-La connexion Google demande une configuration (section 4). Pour tester sans elle, sur ton
-ordinateur uniquement :
+1. Ouvre http://localhost:3000/connexion (bouton « Se connecter » en haut de chaque page).
+2. Tape ton adresse e-mail, puis « Recevoir un code ».
+3. Sur ton ordinateur, aucun vrai e-mail ne part : le message arrive dans **Mailpit**,
+   http://127.0.0.1:54324. Ouvre-le, recopie le code à 6 chiffres, puis « Se connecter ».
+
+Si ton compte est vendeur ou administrateur, le lien « Administration » apparaît dans l'en-tête.
+
+Autre possibilité, sans passer par l'e-mail :
 
 ```powershell
 npm run connexion:locale
 ```
 
-La commande affiche un lien. Ouvre-le dans ton navigateur : tu arrives dans l'espace vendeur du
-compte de démo. Chaque lien ne sert qu'une fois. Ce raccourci est refusé en ligne.
+La commande affiche un lien d'accès direct à l'espace vendeur du compte de démo (ou du compte
+dont tu donnes l'adresse après `--`). Chaque lien ne sert qu'une fois. Ce raccourci est refusé
+en ligne.
 
 ### Repartir de zéro
 
@@ -131,6 +138,7 @@ jamais touchées par cette commande.
 ### Bon à savoir
 
 - Supabase Studio (voir la base, les fichiers, les comptes) : http://127.0.0.1:54323
+- Mailpit (tous les e-mails de connexion envoyés sur ton ordinateur) : http://127.0.0.1:54324
 - Sans clés Stripe, le bouton d'achat affiche « Le paiement n'a pas pu démarrer ».
 - Sans clé Resend, le lien de téléchargement s'affiche dans le terminal de `npm run dev`.
 - Assistant d'écriture IA : ajoute `ANTHROPIC_API_KEY` (console.anthropic.com, API Keys) dans
@@ -175,8 +183,8 @@ jamais touchées par cette commande.
    `supabase stop` et `supabase start`.
 
 Google refuse la connexion dans les navigateurs intégrés de TikTok, Instagram et Facebook. La
-page de connexion le détecte et explique comment ouvrir le vrai navigateur. L'achat sans
-compte, lui, fonctionne partout.
+page de connexion le détecte, masque le bouton Google et propose le code par e-mail, qui
+fonctionne partout. L'achat sans compte fonctionne partout aussi.
 
 ## 5. Configurer Resend
 
@@ -187,6 +195,9 @@ compte, lui, fonctionne partout.
 
 Avant la vérification du domaine, Resend n'envoie qu'à l'adresse de ton compte Resend depuis
 `onboarding@resend.dev` : pratique pour un premier test.
+
+Resend sert à deux envois : les liens de téléchargement (par la boutique) et les codes de
+connexion (par Supabase, en SMTP, voir la section 6, étape 4).
 
 ## 6. Mettre en ligne sur ton VPS Hostinger
 
@@ -228,8 +239,12 @@ Dans `supabase-projet/.env` :
 - `SITE_URL=https://ton-domaine.fr`
 - `ADDITIONAL_REDIRECT_URLS=https://ton-domaine.fr/auth/callback`
 - `API_EXTERNAL_URL=https://api.ton-domaine.fr` et `SUPABASE_PUBLIC_URL=https://api.ton-domaine.fr`
-- `ENABLE_EMAIL_SIGNUP=false`, `ENABLE_PHONE_SIGNUP=false`, `ENABLE_ANONYMOUS_USERS=false`
-  (seule la connexion Google est utilisée).
+- `ENABLE_EMAIL_SIGNUP=true` et `ENABLE_EMAIL_AUTOCONFIRM=false` (connexion par code reçu
+  par e-mail) ; `ENABLE_PHONE_SIGNUP=false`, `ENABLE_ANONYMOUS_USERS=false` ;
+- l'envoi des e-mails par Resend :
+  `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=465`, `SMTP_USER=resend`,
+  `SMTP_PASS=` ta clé API Resend, `SMTP_ADMIN_EMAIL=bonjour@ton-domaine.fr` (adresse de ton
+  domaine vérifié), `SMTP_SENDER_NAME=Foliorive`.
 
 Démarre Supabase, puis vérifie que le réseau `supabase_default` existe :
 
@@ -266,19 +281,28 @@ docker compose -f deploy/compose.yaml up -d --build
 
 Après une minute, https://ton-domaine.fr répond (le certificat HTTPS est automatique).
 
-### Étape 4. Connexion Google sur le VPS
+### Étape 4. Connexion Google et e-mail du code sur le VPS
 
 Dans `supabase-projet/docker-compose.yml`, service `auth`, ajoute dans `environment` :
 
 ```yaml
+# Connexion Google
 GOTRUE_EXTERNAL_GOOGLE_ENABLED: "true"
 GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
 GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_CLIENT_SECRET}
 GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${API_EXTERNAL_URL}/auth/v1/callback
+# E-mail du code de connexion, aux couleurs de Foliorive
+GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: "Ton code de connexion Foliorive"
+GOTRUE_MAILER_SUBJECTS_CONFIRMATION: "Ton code de connexion Foliorive"
+GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: https://ton-domaine.fr/emails/code-connexion.html
+GOTRUE_MAILER_TEMPLATES_CONFIRMATION: https://ton-domaine.fr/emails/code-connexion.html
 ```
 
 Ajoute `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` dans `supabase-projet/.env`, puis
 `docker compose up -d` dans `supabase-projet`.
+
+Vérifie ensuite : sur https://ton-domaine.fr/connexion, demande un code avec ta propre
+adresse. L'e-mail doit arriver en quelques secondes avec le code en grand.
 
 ### Mettre à jour la boutique
 
@@ -308,9 +332,10 @@ Sur un VPS, les sauvegardes sont de ta responsabilité :
 ## 7. Créer ton compte vendeur en ligne
 
 L'administration est réservée aux comptes qui ont un profil vendeur. Aucun e-mail n'est écrit
-dans le code : tout autre compte Google reste un compte lecteur.
+dans le code : tout autre compte reste un compte lecteur.
 
-1. Ouvre `https://ton-domaine.fr/connexion` et connecte-toi une fois avec ton compte Google.
+1. Ouvre `https://ton-domaine.fr/connexion` et connecte-toi une fois, avec Google ou avec un
+   code reçu par e-mail.
 2. Ouvre Supabase Studio sur `https://api.ton-domaine.fr` (identifiants du tableau de bord
    choisis à l'étape 2), SQL Editor, et exécute en remplaçant les valeurs :
 

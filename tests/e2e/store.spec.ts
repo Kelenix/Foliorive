@@ -1,5 +1,15 @@
 import { expect, test } from "@playwright/test";
-import { cleanup, createPaidOrder, createReader, deleteEbookByTitle, DEMO_SELLER, service, signInBrowser } from "./helpers";
+import {
+  cleanup,
+  createPaidOrder,
+  createReader,
+  deleteEbookByTitle,
+  deleteUserByEmail,
+  DEMO_SELLER,
+  latestLoginCode,
+  service,
+  signInBrowser,
+} from "./helpers";
 
 const PNG_1PX = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
@@ -55,6 +65,34 @@ test.describe("vitrine", () => {
   });
 });
 
+test.describe("connexion par code", () => {
+  test("un lecteur se connecte avec le code reçu par e-mail et retrouve son achat", async ({ page }) => {
+    const email = `code-${Date.now()}@foliorive.test`;
+    const order = await createPaidOrder("les-jardins-de-minuit", { email });
+    try {
+      await page.goto("/");
+      await page.getByRole("link", { name: "Se connecter" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Connecte-toi pour retrouver tes ebooks");
+
+      await page.getByLabel("Adresse e-mail").fill(email);
+      await page.getByRole("button", { name: "Recevoir un code" }).click();
+      await expect(page.getByText(`Code envoyé à ${email}.`)).toBeVisible();
+
+      await page.getByLabel("Code à 6 chiffres").fill("000000");
+      await page.getByRole("button", { name: "Se connecter" }).click();
+      await expect(page.getByText("Code incorrect ou expiré.")).toBeVisible();
+
+      await page.getByLabel("Code à 6 chiffres").fill(await latestLoginCode(email));
+      await page.getByRole("button", { name: "Se connecter" }).click();
+      await expect(page).toHaveURL(/\/bibliotheque$/);
+      await expect(page.getByRole("heading", { name: order.title })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Se connecter" })).toHaveCount(0);
+    } finally {
+      await deleteUserByEmail(email);
+    }
+  });
+});
+
 test.describe("connexion Google", () => {
   test("propose « Continuer avec Google » dans un navigateur normal", async ({ page }) => {
     await page.goto("/connexion");
@@ -65,10 +103,10 @@ test.describe("connexion Google", () => {
     const context = await browser.newContext({ userAgent: TIKTOK_UA });
     const page = await context.newPage();
     await page.goto("/connexion");
-    await expect(page.getByText("Ouvre cette page dans ton navigateur pour te connecter.")).toBeVisible();
-    await expect(page.getByText(/Google bloque la connexion dans l'application TikTok/)).toBeVisible();
+    await expect(page.getByText("Google ne fonctionne pas dans l'application TikTok.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Continuer avec Google" })).toHaveCount(0);
-    await expect(page.getByText("Pour acheter, pas besoin de compte : ça marche ici directement.")).toBeVisible();
+    // La connexion par code reste disponible dans le navigateur de TikTok.
+    await expect(page.getByRole("button", { name: "Recevoir un code" })).toBeVisible();
     await context.close();
   });
 });

@@ -22,7 +22,7 @@ Mis à jour le 1er décembre 2026.
 | ✅ | 4. Administration : vue d'ensemble, ebooks, utilisateurs, revenus, provenance, état du système, journal, profil | `██████████` 100 % | rien |
 | ✅ | 5. Promotions (prix promo, dates, ancien prix barré) | `██████████` 100 % | rien |
 | 🟡 | 6. Assistant d'écriture IA | `████████░░` 80 % | ajouter ta clé Anthropic pour l'essayer |
-| 🟡 | 7. Connexion Google et « Ma bibliothèque » | `█████████░` 90 % | tester la vraie connexion Google |
+| 🟡 | 7. Connexion (Google ou code par e-mail) et « Ma bibliothèque » | `█████████░` 95 % | tester la vraie connexion Google ; le code par e-mail marche déjà |
 | 🟡 | 8. Pages légales | `█████████░` 90 % | ajouter ton médiateur de la consommation |
 | ✅ | 9. Tests automatiques | `██████████` 100 % | rien |
 | 🟡 | 10. Préparer la mise en ligne sur ton VPS Hostinger | `██████░░░░` 60 % | louer le VPS, puis installer (README, section 6) |
@@ -32,8 +32,9 @@ Mis à jour le 1er décembre 2026.
 ## À essayer tout de suite sur ton ordinateur
 
 - La boutique : http://localhost:3000
-- Ton administration : lance `npm run connexion:locale -- djouakalionel4@gmail.com` puis ouvre le lien affiché.
-  Ton compte est vendeur (« Ma boutique ») et administrateur de la plateforme.
+- Te connecter : « Se connecter » en haut de la page, ton adresse e-mail, « Recevoir un code ».
+  Le code arrive dans Mailpit : http://127.0.0.1:54324 (sur ton ordinateur, aucun vrai e-mail ne part).
+  Ton compte est vendeur (« Ma boutique ») et administrateur : le lien « Administration » apparaît en haut.
 
 ## À faire de ton côté, dans l'ordre
 
@@ -48,11 +49,12 @@ Le détail : `docs/manual-tasks.md`.
 ## Preuves de vérification (1er décembre 2026)
 
 - ✅ 87 tests automatiques réussis : règles d'accès, paiement au prix promo, webhook en double, e-mail en échec, téléchargements, compteur de visites, chiffres du tableau de bord.
-- ✅ 20 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, achat, bibliothèque, menu d'administration selon le rôle, promotion de bout en bout.
+- ✅ 21 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, achat, connexion par code, bibliothèque, menu d'administration selon le rôle, promotion de bout en bout.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
 
+- 1er déc. : vraie page de connexion (Google ou code à 6 chiffres par e-mail, y compris dans TikTok et Instagram), bouton « Se connecter » dans l'en-tête.
 - 1er déc. : nouveau design de la boutique ; administration avec menu latéral (vue d'ensemble, ebooks, utilisateurs, revenus et paiements, intelligence artificielle, provenance, état du système, journal, profil) ; promotions ; mesure des visites sans cookie ; ton compte local créé.
 - 1er déc. : hébergement passé sur un VPS Hostinger, connexion locale à l'espace vendeur.
 - 1er déc. : boutique complète construite et testée, plan validé.

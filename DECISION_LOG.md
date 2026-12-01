@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-027 Connexion par code à 6 chiffres
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur : « il n'y a même pas l'interface de connexion ») · **Rôle** : security-engineer
+- **Contexte** : seule la connexion Google existait ; elle demande une configuration et Google la refuse dans les navigateurs de TikTok et Instagram, d'où vient une bonne part des visiteurs.
+- **Décision** : page `/connexion` en deux colonnes avec « Continuer avec Google », puis une adresse e-mail et « Recevoir un code ». Supabase envoie un code à 6 chiffres valable une heure (`signInWithOtp` puis `verifyOtp`, côté serveur). Le compte est créé au premier code (compte lecteur) ; les achats faits sans compte avec la même adresse sont rattachés. E-mail aux couleurs de la boutique (`public/emails/code-connexion.html`). En local, les e-mails arrivent dans Mailpit ; en ligne, Supabase les envoie par le SMTP de Resend. Une personne déjà connectée qui ouvre `/connexion` va directement à sa bibliothèque. Bouton « Se connecter » dans l'en-tête pour les visiteurs.
+- **Alternatives écartées** : lien magique (s'ouvre souvent dans un autre navigateur que celui de TikTok, la session est alors perdue) ; mot de passe (à retenir, à réinitialiser, plus de risques).
+- **Conséquences** : la connexion fonctionne partout, même sans Google configuré. Limite Supabase de 30 e-mails par heure en local ; en ligne, la limite et l'expéditeur dépendent du SMTP configuré.
+
 ## ADR-026 Direction visuelle
 
 - **Date** : 2026-12-01 · **Statut** : Accepté (le site était jugé fade) · **Rôle** : ui-ux-designer

@@ -94,6 +94,28 @@ export async function deleteEbookByTitle(title: string) {
   }
 }
 
+/** Dernier code de connexion reçu dans Mailpit (boîte mail du Supabase local). */
+export async function latestLoginCode(email: string): Promise<string> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const search = await fetch(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
+    const { messages } = (await search.json()) as { messages?: { ID: string }[] };
+    if (messages?.length) {
+      const message = (await (await fetch(`http://127.0.0.1:54324/api/v1/message/${messages[0].ID}`)).json()) as { HTML: string };
+      const code = message.HTML.replace(/<[^>]+>/g, " ").match(/\b(\d{6})\b/)?.[1];
+      if (code) return code;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`Aucun code reçu pour ${email}`);
+}
+
+export async function deleteUserByEmail(email: string) {
+  const admin = service();
+  const { data } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+  const user = data.users.find((candidate) => candidate.email === email);
+  if (user) await admin.auth.admin.deleteUser(user.id);
+}
+
 export async function cleanup() {
   const admin = service();
   if (createdOrders.length > 0) await admin.from("orders").delete().in("id", createdOrders);

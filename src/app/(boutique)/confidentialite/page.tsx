@@ -42,7 +42,7 @@ export default function PrivacyPage() {
             <h2>Prestataires</h2>
             <p>
               Hostinger (hébergement du site, de la base de données et des fichiers), Stripe (paiement),
-              Resend (envoi des e-mails) et Google (connexion). L'assistant d'écriture du vendeur (Anthropic)
+              Resend (envoi des e-mails) et Google (connexion). L&apos;assistant d&apos;écriture du vendeur (Anthropic)
               ne reçoit que des textes sur les livres, jamais tes données. Certains sont établis hors de l&apos;Union
               européenne : les transferts sont encadrés par les garanties prévues par le RGPD.
             </p>
