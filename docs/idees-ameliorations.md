@@ -9,6 +9,6 @@ Classées par effet attendu sur les ventes.
 | 2 | Liens vers tes réseaux (TikTok, Instagram, YouTube) sur la page boutique | La boutique sert de lien en bio : on doit pouvoir revenir vers toi | ✅ fait |
 | 3 | Avis des lecteurs : étoiles et commentaires d'acheteurs vérifiés | Rassure les nouveaux visiteurs | ✅ fait |
 | 4 | Codes promo, par exemple TIKTOK10 | Mesurer et récompenser une campagne précise | à faire |
-| 5 | Bloc « Ce que tu vas apprendre » et nombre de pages sur la fiche | On sait tout de suite ce qu'on achète | à faire |
+| 5 | Bloc « Ce que tu vas apprendre » et nombre de pages sur la fiche | On sait tout de suite ce qu'on achète | ✅ fait |
 
 Déjà fait : bannière de boutique, ebook à la une, bouton Partager, promotions avec dates, assistant d'écriture IA.

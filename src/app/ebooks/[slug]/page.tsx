@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, FileText, Lock, Mail } from "lucide-react";
+import { ArrowLeft, BookOpen, CircleCheck, FileText, Lock, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -117,7 +117,9 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
             <ul className="mt-8 space-y-3 text-sm">
               <li className="flex items-center gap-3">
                 <FileText className="size-5 text-vert" aria-hidden="true" />
-                Format {formatList(ebook.formats)}, à lire sur téléphone, liseuse ou ordinateur
+                Format {formatList(ebook.formats)}
+                {ebook.pageCount ? ` de ${ebook.pageCount.toLocaleString("fr-FR")} pages` : null}, à lire sur téléphone, liseuse ou
+                ordinateur
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="size-5 text-vert" aria-hidden="true" />
@@ -130,6 +132,22 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
             </ul>
           </div>
         </div>
+
+        {ebook.learningPoints.length > 0 ? (
+          <section aria-labelledby="apprendre-titre" className="mt-12 rounded-[2rem] bg-peche-pale p-6 sm:p-10 lg:mt-16">
+            <h2 id="apprendre-titre" className="text-2xl">
+              Ce que tu vas apprendre
+            </h2>
+            <ul className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+              {ebook.learningPoints.map((point) => (
+                <li key={point} className="flex gap-3 leading-snug">
+                  <CircleCheck className="mt-0.5 size-5 shrink-0 text-vert" aria-hidden="true" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {/* Sous la couverture et l'achat, sur toute la largeur : un long résumé ne laisse plus de vide. */}
         {firstParagraph ? (
@@ -171,6 +189,7 @@ function EbookStructuredData({ ebook, reviews, summary }: { ebook: EbookDetail; 
             image: ebook.coverUrl,
             description: excerpt(ebook.description) || undefined,
             bookFormat: "https://schema.org/EBook",
+            numberOfPages: ebook.pageCount ?? undefined,
             inLanguage: "fr-FR",
             url,
             offers: {

@@ -457,6 +457,31 @@ test.describe("espace vendeur @desktop", () => {
     }
   });
 
+  test("le vendeur indique ce que le lecteur va apprendre et le nombre de pages", async ({ page, context }) => {
+    await signInBrowser(context, DEMO_SELLER);
+    const admin = service();
+    const { data: before } = await admin.from("ebooks").select("id, learning_points, page_count").eq("slug", "les-jardins-de-minuit").single();
+    try {
+      await page.goto(`/admin/ebooks/${before!.id}`);
+      const points = page.getByLabel("Ce que tu vas apprendre (facultatif)");
+      await points.fill(Array.from({ length: 9 }, (_, i) => `Point ${i + 1}`).join("\n"));
+      await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+      await expect(page.getByText("8 points au maximum, un par ligne.")).toBeVisible();
+
+      await points.fill("- Lire une scène en trois temps\n\n- Repérer les secrets de famille");
+      await page.getByLabel("Nombre de pages (facultatif)").fill("128");
+      await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+      await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
+
+      await page.goto("/ebooks/les-jardins-de-minuit");
+      const block = page.getByRole("region", { name: "Ce que tu vas apprendre" });
+      await expect(block.getByRole("listitem")).toHaveText(["Lire une scène en trois temps", "Repérer les secrets de famille"]);
+      await expect(page.getByText(/Format PDF de 128 pages/)).toBeVisible();
+    } finally {
+      await admin.from("ebooks").update({ learning_points: before!.learning_points, page_count: before!.page_count }).eq("id", before!.id);
+    }
+  });
+
   test("le vendeur gère son catalogue et voit ses ventes", async ({ page, context }) => {
     // Long parcours complet (création, fichiers, publication, deux promotions) : plus de temps.
     test.slow();

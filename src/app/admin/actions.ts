@@ -10,6 +10,7 @@ import { writeEbookCopy, type Writing } from "@/lib/ai/writer";
 import { getAdminContext, getCurrentSeller, loginPath } from "@/lib/auth";
 import { CATALOG_TAG } from "@/lib/catalog";
 import { appEnv } from "@/lib/env";
+import { parseLearningPoints, parsePageCount } from "@/lib/ebook-details";
 import { formatDayTime, parisLocalToIso, parsePriceToCents } from "@/lib/format";
 import { resendDelivery } from "@/lib/orders/fulfillment";
 import { SLUG_PATTERN, slugify } from "@/lib/slug";
@@ -79,6 +80,8 @@ const ebookSchema = z.object({
   title: z.string().trim().min(1, "Le titre est obligatoire.").max(160, "160 caractères au plus."),
   authorName: z.string().trim().max(120, "120 caractères au plus."),
   description: z.string().trim().max(5000, "5000 caractères au plus."),
+  learningPoints: z.string().default(""),
+  pageCount: z.string().default(""),
   price: z.string().trim(),
   slug: z.string().trim().optional(),
 });
@@ -106,6 +109,10 @@ export async function updateEbook(_previous: ActionState, formData: FormData): P
   }
   if (ebook.status === "published" && priceCents === null) fieldErrors.price = "Un ebook publié doit avoir un prix.";
   if (ebook.status === "published" && !input.authorName) fieldErrors.authorName = "Un ebook publié doit avoir un auteur.";
+  const learning = parseLearningPoints(input.learningPoints);
+  if ("error" in learning) fieldErrors.learningPoints = learning.error;
+  const pageCount = parsePageCount(input.pageCount);
+  if (pageCount === "invalide") fieldErrors.pageCount = "Indique un nombre entier, par exemple 124, ou laisse vide.";
 
   const slugLocked = ebook.publishedAt !== null;
   const slug = slugLocked ? ebook.slug : input.slug || ebook.slug;
@@ -123,6 +130,8 @@ export async function updateEbook(_previous: ActionState, formData: FormData): P
       title: input.title,
       author_name: input.authorName,
       description: input.description,
+      learning_points: "points" in learning ? learning.points : [],
+      page_count: pageCount === "invalide" ? null : pageCount,
       price_cents: priceCents,
       slug,
     })

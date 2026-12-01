@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { MAX_LEARNING_POINTS } from "@/lib/ebook-details";
 import { updateEbook } from "../actions";
 import { FieldError, FormMessage, initialActionState, keepValuesOnSubmit } from "./form-feedback";
 
@@ -13,6 +14,8 @@ type EbookFormValues = {
   title: string;
   authorName: string;
   description: string;
+  learningPoints: string[];
+  pageCount: number | null;
   price: string;
   slug: string;
   slugLocked: boolean;
@@ -42,6 +45,36 @@ export function EbookForm({ ebook }: { ebook: EbookFormValues }) {
         <Label htmlFor="description">Description</Label>
         <Textarea id="description" name="description" defaultValue={ebook.description} rows={8} maxLength={5000} />
         <FieldError state={state} name="description" />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="learningPoints">Ce que tu vas apprendre (facultatif)</Label>
+        <Textarea
+          id="learningPoints"
+          name="learningPoints"
+          defaultValue={ebook.learningPoints.join("\n")}
+          rows={5}
+          placeholder={"Choisir un café adapté à ta machine\nRégler la mouture sans matériel coûteux"}
+          aria-describedby="learningPoints-hint"
+          aria-invalid={Boolean(state.fieldErrors?.learningPoints)}
+        />
+        <p id="learningPoints-hint" className="text-xs text-muted-foreground">
+          Un point par ligne, {MAX_LEARNING_POINTS} au maximum. Affichés avec une coche sur la fiche. Laisse vide pour un roman.
+        </p>
+        <FieldError state={state} name="learningPoints" />
+      </div>
+
+      <div className="space-y-2 sm:max-w-xs">
+        <Label htmlFor="pageCount">Nombre de pages (facultatif)</Label>
+        <Input
+          id="pageCount"
+          name="pageCount"
+          inputMode="numeric"
+          placeholder="124"
+          defaultValue={ebook.pageCount ?? ""}
+          aria-invalid={Boolean(state.fieldErrors?.pageCount)}
+        />
+        <FieldError state={state} name="pageCount" />
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">

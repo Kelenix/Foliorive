@@ -122,6 +122,21 @@ describe("règles de publication", () => {
     const { error } = await client.from("ebooks").update({ status: "published" }).eq("id", empty.id);
     expect(error?.message).toContain("ebook_file_missing");
   });
+
+  it("accepte jusqu'à 8 points « Ce que tu vas apprendre » et un nombre de pages", async () => {
+    const client = await signIn(sellerUser);
+    const points = ["Choisir son café", "Régler la mouture"];
+    await client.from("ebooks").update({ learning_points: points, page_count: 64 }).eq("id", draft.id).throwOnError();
+    const { data } = await serviceClient().from("ebooks").select("learning_points, page_count").eq("id", draft.id).single();
+    expect(data).toEqual({ learning_points: points, page_count: 64 });
+
+    const tooMany = await client.from("ebooks").update({ learning_points: Array.from({ length: 9 }, (_, i) => `Point ${i}`) }).eq("id", draft.id);
+    expect(tooMany.error?.code).toBe("23514");
+    const empty = await client.from("ebooks").update({ learning_points: [""] }).eq("id", draft.id);
+    expect(empty.error?.code).toBe("23514");
+    const pages = await client.from("ebooks").update({ page_count: 0 }).eq("id", draft.id);
+    expect(pages.error?.code).toBe("23514");
+  });
 });
 
 describe("rattachement des achats invités", () => {

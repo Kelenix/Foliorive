@@ -31,6 +31,9 @@ export type EbookCard = {
 
 export type EbookDetail = EbookCard & {
   description: string;
+  /** « Ce que tu vas apprendre », vide pour un roman. */
+  learningPoints: string[];
+  pageCount: number | null;
   /** Format de l'extrait gratuit, s'il y en a un. */
   sampleFormat: EbookFormat | null;
   seller: { slug: string; displayName: string; avatarUrl: string | null };
@@ -130,7 +133,7 @@ export async function getPublishedEbook(slug: string): Promise<EbookDetail | nul
 
   const { data, error } = await createPublicClient()
     .from("ebooks")
-    .select(`${CARD_COLUMNS}, description, sample_path, sellers(slug, display_name, avatar_path)`)
+    .select(`${CARD_COLUMNS}, description, learning_points, page_count, sample_path, sellers(slug, display_name, avatar_path)`)
     .eq("status", "published")
     .eq("slug", slug)
     .maybeSingle();
@@ -139,6 +142,8 @@ export async function getPublishedEbook(slug: string): Promise<EbookDetail | nul
   return {
     ...toCard(data),
     description: data.description,
+    learningPoints: data.learning_points,
+    pageCount: data.page_count,
     sampleFormat: data.sample_path ? (data.sample_path.endsWith(".epub") ? "epub" : "pdf") : null,
     seller: {
       slug: data.sellers.slug,

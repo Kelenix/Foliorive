@@ -17,7 +17,7 @@ Mis à jour le 1er décembre 2026.
 | | Étape | Avancement | Ce qu'il reste |
 |---|---|---|---|
 | ✅ | 1. Comprendre ton besoin, faire le plan | `██████████` 100 % | rien |
-| ✅ | 2. Vitrine (accueil, boutique, fiches, avis des lecteurs) avec le nouveau design | `██████████` 100 % | rien |
+| ✅ | 2. Vitrine (accueil, boutique, fiches avec « Ce que tu vas apprendre », avis des lecteurs) avec le nouveau design | `██████████` 100 % | rien |
 | 🟡 | 3. Paiement Stripe et envoi du livre par e-mail | `████████░░` 80 % | tester avec tes comptes Stripe et Resend |
 | ✅ | 4. Administration : vue d'ensemble, ebooks, avis des lecteurs, utilisateurs, revenus, provenance, état du système, journal, profil | `██████████` 100 % | rien |
 | ✅ | 5. Promotions (prix promo, dates, ancien prix barré) | `██████████` 100 % | rien |
@@ -76,14 +76,15 @@ Revue chaque lundi après la mise en ligne : tâche T11.
 
 Le détail : `docs/manual-tasks.md`.
 
-## Preuves de vérification (1er décembre 2026, après les avis des lecteurs)
+## Preuves de vérification (1er décembre 2026, après « Ce que tu vas apprendre »)
 
-- ✅ 107 tests automatiques réussis : règles d'accès, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
-- ✅ 34 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, achat, connexion par code, bibliothèque, avis (publier, corriger, masquer), administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, aucun débordement sur 4 largeurs.
+- ✅ 113 tests automatiques réussis : règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
+- ✅ 36 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, « Ce que tu vas apprendre » et nombre de pages, achat, connexion par code, bibliothèque, avis (publier, corriger, masquer), administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, aucun débordement sur 4 largeurs.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
 
+- 1er déc. : bloc « Ce que tu vas apprendre » (jusqu'à 8 points avec une coche) et nombre de pages sur la fiche, à remplir dans la page de l'ebook ; la fiche à remplir (`docs/fiche-ebook.md`) les présente.
 - 1er déc. : avis des lecteurs. Seuls les acheteurs peuvent noter et commenter (« Achat vérifié »). La note moyenne s'affiche sur les cartes, la fiche et dans Google. L'administrateur peut masquer un avis pour une raison que son auteur voit. Lien « Donner mon avis » dans « Ma bibliothèque ».
 - 1er déc. : commande « npm run enregistrer » (ajout, commit et envoi sur GitHub en une fois) ; tout commit contenant une clé secrète est refusé.
 - 1er déc. : page Provenance détaillée (visites et ventes par jour, canaux d'arrivée, principales sources, pays des visiteurs et des acheteurs, en pourcentages).

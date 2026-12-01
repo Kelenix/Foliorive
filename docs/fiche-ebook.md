@@ -39,8 +39,10 @@ Ta réponse :
 - Une idée de plan :
   1. de quoi parle le livre ;
   2. pour qui il est écrit ;
-  3. ce que le lecteur y trouve ou y apprend ;
-  4. le format (nombre de pages, chapitres, bonus).
+  3. ce que le lecteur y trouve ;
+  4. les chapitres et les bonus.
+- Ce que le lecteur va apprendre et le nombre de pages ont leurs propres champs (parties 4
+  et 5) : inutile de les répéter ici.
 - Besoin d'aide pour l'écrire ? La section « Intelligence artificielle » te propose une
   description à partir de quelques phrases (dès que la clé Anthropic est ajoutée).
 
@@ -50,7 +52,33 @@ Suite :
 
 ---
 
-## 4. Le prix (obligatoire pour publier)
+## 4. Ce que le lecteur va apprendre (facultatif, conseillé pour un guide)
+
+- **Un point par ligne**, 8 au maximum, 160 caractères chacun.
+- Ils s'affichent avec une coche dans un bloc « Ce que tu vas apprendre », sous l'achat.
+- Commence chaque point par un verbe : « Régler la mouture sans matériel coûteux ».
+- Laisse vide pour un roman : le bloc n'apparaît pas.
+
+Point 1 :
+
+Point 2 :
+
+Point 3 :
+
+Point 4 :
+
+---
+
+## 5. Le nombre de pages (facultatif)
+
+- Un nombre entier, par exemple `124`.
+- Il s'affiche sur la fiche : « Format PDF de 124 pages ».
+
+Ta réponse : ______ pages
+
+---
+
+## 6. Le prix (obligatoire pour publier)
 
 - En euros, taxes comprises (TTC).
 - Entre 0,50 € et 1000 €. Écris par exemple `9,90` ou `9.90`.
@@ -59,7 +87,7 @@ Ta réponse : ______ €
 
 ---
 
-## 5. L'adresse de la fiche (facultative)
+## 7. L'adresse de la fiche (facultative)
 
 - C'est la fin du lien de ton ebook : `ton-site/ebooks/mon-ebook`.
 - Elle est créée toute seule à partir du titre. Tu peux la changer.
@@ -72,7 +100,7 @@ Ta réponse : /ebooks/
 
 ---
 
-## 6. La couverture (obligatoire pour publier)
+## 8. La couverture (obligatoire pour publier)
 
 - Image JPG, PNG ou WebP, **5 Mo au maximum**.
 - Format portrait conseillé, proportion 2:3. Par exemple 1600 × 2400 pixels.
@@ -83,7 +111,7 @@ Nom du fichier image :
 
 ---
 
-## 7. Le livre lui-même (obligatoire pour publier : au moins un des deux)
+## 9. Le livre lui-même (obligatoire pour publier : au moins un des deux)
 
 - **PDF** et/ou **EPUB**, **50 Mo au maximum** chacun.
 - Le PDF se lit partout. L'EPUB s'adapte à la taille de l'écran et convient aux liseuses.
@@ -96,7 +124,7 @@ Fichier EPUB :
 
 ---
 
-## 8. L'extrait gratuit (facultatif, conseillé)
+## 10. L'extrait gratuit (facultatif, conseillé)
 
 - Les premières pages, que tout le monde peut lire avant d'acheter. Le bouton « Lire un extrait
   gratuit » apparaît alors sous « Acheter l'ebook ».
@@ -107,7 +135,7 @@ Fichier de l'extrait :
 
 ---
 
-## 9. La promotion (facultative)
+## 11. La promotion (facultative)
 
 À remplir seulement si tu veux un prix réduit. Le prix normal doit déjà être enregistré.
 
@@ -129,8 +157,8 @@ Fin : ____ / ____ / ________ à ____ h ____
 ## Dans quel ordre faire les choses
 
 1. **Ebooks** : tape le titre dans « Nouvel ebook », puis « Créer un brouillon ».
-2. Sur la page de l'ebook, bloc **Informations** : auteur, description, prix, adresse, puis
-   « Enregistrer ».
+2. Sur la page de l'ebook, bloc **Informations** : auteur, description, ce que le lecteur va
+   apprendre, nombre de pages, prix, adresse, puis « Enregistrer ».
 3. Bloc **Couverture** : envoie l'image.
 4. Bloc **Fichiers** : envoie le PDF et/ou l'EPUB.
 5. Bloc **Promotion**, si tu en veux une, puis « Enregistrer la promotion ».

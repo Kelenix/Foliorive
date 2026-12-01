@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-034 « Ce que tu vas apprendre » et nombre de pages
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : product-owner
+- **Contexte** : comme chez Gumroad, Payhip ou Stan Store, le visiteur doit voir tout de suite ce qu'il achète.
+- **Décision** : le vendeur écrit jusqu'à 8 points (un par ligne, 160 caractères chacun) et, s'il le veut, le nombre de pages. Les points s'affichent avec une coche dans un bloc pleine largeur entre l'achat et le résumé ; le bloc n'apparaît pas s'il n'y a aucun point (roman). Le nombre de pages complète la ligne du format (« Format PDF de 64 pages ») et les données structurées (`numberOfPages`). Les limites sont vérifiées par le serveur et par la base.
+- **Alternatives écartées** : compter les pages du PDF automatiquement (peu fiable, et un EPUB n'a pas de pages) ; titre du bloc modifiable (un roman laisse simplement le champ vide).
+- **Conséquences** : les ebooks déjà en ligne n'ont pas de points tant que le vendeur ne les remplit pas.
+
 ## ADR-033 Avis des lecteurs
 
 - **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : product-owner, security-engineer

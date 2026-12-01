@@ -23,6 +23,8 @@ const BOOKS = [
     colors: ["#1F5950", "#FFC6A6"],
     description:
       "Une nuit d'été, Lila découvre que le jardin de sa grand-mère ne fleurit qu'après minuit.\n\nUn roman court et lumineux sur les secrets de famille et les promesses qu'on tient.",
+    learning: [],
+    pages: 96,
     published: true,
   },
   {
@@ -32,6 +34,13 @@ const BOOKS = [
     price: 650,
     colors: ["#FFC6A6", "#1C2928"],
     description: "Torréfaction, mouture, extraction : tout ce qu'il faut savoir pour réussir son café à la maison, sans matériel hors de prix.",
+    learning: [
+      "Choisir un café adapté à ta façon de le préparer",
+      "Régler la mouture sans matériel coûteux",
+      "Doser l'eau et le café pour une tasse équilibrée",
+      "Reconnaître et corriger un café trop amer ou trop acide",
+    ],
+    pages: 64,
     published: true,
   },
   {
@@ -41,6 +50,8 @@ const BOOKS = [
     price: null,
     colors: ["#E8DCCB", "#1F5950"],
     description: "Brouillon en cours d'écriture.",
+    learning: [],
+    pages: null,
     published: false,
   },
 ] as const;
@@ -133,6 +144,8 @@ async function main() {
         title: book.title,
         author_name: book.author,
         description: book.description,
+        learning_points: [...book.learning],
+        page_count: book.pages,
         price_cents: book.price,
         cover_path: coverPath,
       })

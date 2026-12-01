@@ -86,6 +86,8 @@ async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "para
                 title: ebook.title,
                 authorName: ebook.authorName,
                 description: ebook.description,
+                learningPoints: ebook.learningPoints,
+                pageCount: ebook.pageCount,
                 price: centsToInput(ebook.priceCents),
                 slug: ebook.slug,
                 slugLocked: ebook.publishedAt !== null,

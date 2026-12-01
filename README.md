@@ -29,7 +29,7 @@ Resend.
 |---|---|
 | `/` | Accueil « Trouve ta prochaine lecture. » et tous les ebooks publiés |
 | `/boutique/<slug>` | Ta page boutique (bannière, photo, bio, ebook à la une, bouton Partager) : le lien à mettre en bio |
-| `/ebooks/<slug>` | Fiche ebook, bouton « Acheter l'ebook » fixé en bas sur téléphone, avis des lecteurs |
+| `/ebooks/<slug>` | Fiche ebook : « Ce que tu vas apprendre », nombre de pages, bouton « Acheter l'ebook » fixé en bas sur téléphone, avis des lecteurs |
 | `/commande/<id>` | Confirmation : attente du paiement puis « Télécharger mon ebook » |
 | `/telechargement/<jeton>` | Lien reçu par e-mail, utilisable sans compte |
 | `/connexion` | « Continuer avec Google » ou code à 6 chiffres reçu par e-mail (fonctionne aussi dans TikTok et Instagram) |
@@ -42,7 +42,7 @@ L'administration, menu à gauche (tiroir sur téléphone) :
 | Section | Contenu | Visible par |
 |---|---|---|
 | Vue d'ensemble | Revenus, ventes, visites et taux d'achat sur 30 jours, graphique, meilleurs ebooks, dernières ventes, alertes | tous |
-| Ebooks | Brouillons, couverture, PDF et EPUB, prix, **promotion** (prix réduit, dates, ancien prix barré), publier, copier le lien | vendeurs |
+| Ebooks | Brouillons, couverture, PDF et EPUB, « Ce que tu vas apprendre », nombre de pages, prix, **promotion** (prix réduit, dates, ancien prix barré), publier, copier le lien | vendeurs |
 | Avis des lecteurs | Tous les avis, filtrés (affichés, masqués) ; l'administrateur masque un avis avec une raison que son auteur voit | tous (masquer : administrateur) |
 | Utilisateurs | Tous les comptes en tableau (recherche, filtre par rôle) ; un clic sur un nom ouvre sa fiche : profil, achats, boutique, rôles, blocage | administrateur |
 | Revenus et paiements | Chiffres, graphique, toutes les ventes filtrées par statut, origine et pays, renvoi du lien | tous |
