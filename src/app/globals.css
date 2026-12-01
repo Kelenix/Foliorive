@@ -1,0 +1,86 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Thème Foliorive. Couleurs et polices centralisées ici (et dans src/lib/brand.ts pour les
+ * e-mails). Ivoire pour les fonds, encre pour les textes, vert profond pour les boutons,
+ * pêche pour les accents. Fraunces SemiBold pour le logo et les titres, Inter pour le reste.
+ */
+
+@theme inline {
+  --color-ivoire: #fff8f0;
+  --color-encre: #1c2928;
+  --color-vert: #1f5950;
+  --color-peche: #ffc6a6;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), Georgia, serif;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #fff8f0;
+  --foreground: #1c2928;
+  --card: #fffdf9;
+  --card-foreground: #1c2928;
+  --popover: #fffdf9;
+  --popover-foreground: #1c2928;
+  --primary: #1f5950;
+  --primary-foreground: #ffffff;
+  --secondary: #f6ebdd;
+  --secondary-foreground: #1c2928;
+  --muted: #f3e8da;
+  --muted-foreground: #4b5a58;
+  --accent: #ffc6a6;
+  --accent-foreground: #1c2928;
+  --destructive: #b42318;
+  --border: #e8dccb;
+  --input: #d9cbb8;
+  --ring: #1f5950;
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-semibold tracking-tight text-balance;
+  }
+}

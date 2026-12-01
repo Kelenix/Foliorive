@@ -1,0 +1,64 @@
+import "server-only";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
+import { cache } from "react";
+import { createClient } from "@/lib/supabase/server";
+import type { Tables } from "@/lib/supabase/database.types";
+
+export type CurrentUser = {
+  id: string;
+  email: string | null;
+};
+
+export type SellerContext = {
+  user: CurrentUser;
+  seller: Tables<"sellers">;
+};
+
+/** Utilisateur connecté, vérifié auprès du serveur d'authentification (une fois par requête). */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  // La session se lit à chaque requête, jamais pendant un pré-rendu (elle dépend de l'heure).
+  await connection();
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error && error.name !== "AuthSessionMissingError") {
+    console.error("[auth] lecture de la session impossible", error.message);
+  }
+  if (!data.user) return null;
+  return { id: data.user.id, email: data.user.email ?? null };
+});
+
+/** Profil vendeur du compte connecté, ou null pour un lecteur ou un visiteur. */
+export const getCurrentSeller = cache(async (): Promise<SellerContext | null> => {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("sellers")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (error) throw new Error(`Profil vendeur illisible : ${error.message}`);
+  return data ? { user, seller: data } : null;
+});
+
+/** Page où revenir après la connexion Google, gardée le temps de l'aller-retour. */
+export const NEXT_PATH_COOKIE = "foliorive_suivant";
+
+export function loginPath(nextPath: string): string {
+  return `/connexion?suivant=${encodeURIComponent(nextPath)}`;
+}
+
+export async function requireUser(nextPath: string): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!user) redirect(loginPath(nextPath));
+  return user;
+}
+
+/** Garde des pages d'administration : visiteur renvoyé vers la connexion, lecteur en 404. */
+export async function requireSeller(nextPath = "/admin"): Promise<SellerContext> {
+  await requireUser(nextPath);
+  const context = await getCurrentSeller();
+  if (!context) notFound();
+  return context;
+}
