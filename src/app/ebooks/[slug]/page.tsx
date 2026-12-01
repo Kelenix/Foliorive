@@ -60,67 +60,70 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
         Tous les ebooks
       </Link>
 
-      <article className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-        <div className="rounded-[2rem] bg-peche-pale px-[14%] py-[10%] lg:sticky lg:top-24 lg:self-start">
-          <BookCover src={ebook.coverUrl} title={ebook.title} priority sizes="(min-width: 1024px) 32vw, 70vw" />
-        </div>
-
-        <div className="flex flex-col">
-          <Link href={`/boutique/${ebook.seller.slug}`} className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground hover:text-vert">
-            {ebook.seller.avatarUrl ? (
-              <span className="relative size-6 overflow-hidden rounded-full">
-                <Image src={ebook.seller.avatarUrl} alt="" fill sizes="24px" className="object-cover" />
-              </span>
-            ) : null}
-            {ebook.seller.displayName}
-          </Link>
-          <h1 className="mt-3 text-4xl leading-[1.05] sm:text-6xl">{ebook.title}</h1>
-          <p className="mt-4 text-lg text-muted-foreground">de {ebook.authorName}</p>
-
-          <div className="mt-8">
-            <PriceTag {...ebook} size="lg" />
-            {ebook.onSale && ebook.saleEndsAt ? (
-              <p className="mt-2 text-sm font-medium text-vert">Promotion jusqu&apos;au {saleEnd.format(new Date(ebook.saleEndsAt))}</p>
-            ) : null}
+      <article className="mt-6">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+          <div className="rounded-[2rem] bg-peche-pale px-[14%] py-[10%] lg:self-start">
+            <BookCover src={ebook.coverUrl} title={ebook.title} priority sizes="(min-width: 1024px) 32vw, 70vw" />
           </div>
 
-          {erreur === "paiement" ? (
-            <p role="alert" className="mt-6 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
-              Le paiement n&apos;a pas pu démarrer. Réessaie dans un instant.
-            </p>
-          ) : null}
+          <div className="flex flex-col">
+            <Link href={`/boutique/${ebook.seller.slug}`} className="inline-flex w-fit items-center gap-2 text-sm font-medium text-muted-foreground hover:text-vert">
+              {ebook.seller.avatarUrl ? (
+                <span className="relative size-6 overflow-hidden rounded-full">
+                  <Image src={ebook.seller.avatarUrl} alt="" fill sizes="24px" className="object-cover" />
+                </span>
+              ) : null}
+              {ebook.seller.displayName}
+            </Link>
+            <h1 className="mt-3 text-4xl leading-[1.05] sm:text-6xl">{ebook.title}</h1>
+            <p className="mt-4 text-lg text-muted-foreground">de {ebook.authorName}</p>
 
-          <BuyForm ebookId={ebook.id} price={price} title={ebook.title} />
+            <div className="mt-8">
+              <PriceTag {...ebook} size="lg" />
+              {ebook.onSale && ebook.saleEndsAt ? (
+                <p className="mt-2 text-sm font-medium text-vert">Promotion jusqu&apos;au {saleEnd.format(new Date(ebook.saleEndsAt))}</p>
+              ) : null}
+            </div>
 
-          <ul className="mt-8 space-y-3 text-sm">
-            <li className="flex items-center gap-3">
-              <FileText className="size-5 text-vert" aria-hidden="true" />
-              Format {formatList(ebook.formats)}, à lire sur téléphone, liseuse ou ordinateur
-            </li>
-            <li className="flex items-center gap-3">
-              <Mail className="size-5 text-vert" aria-hidden="true" />
-              Lien de téléchargement par e-mail, juste après le paiement
-            </li>
-            <li className="flex items-center gap-3">
-              <Lock className="size-5 text-vert" aria-hidden="true" />
-              Paiement sécurisé par Stripe
-            </li>
-          </ul>
+            {erreur === "paiement" ? (
+              <p role="alert" className="mt-6 rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                Le paiement n&apos;a pas pu démarrer. Réessaie dans un instant.
+              </p>
+            ) : null}
 
-          {firstParagraph ? (
-            <section className="mt-12 border-t border-encre/10 pt-10">
-              <h2 className="text-2xl">Résumé</h2>
-              <div className="mt-5 max-w-prose space-y-4 text-[1.05rem] leading-relaxed">
-                <p className="font-heading text-xl leading-snug">{firstParagraph}</p>
-                {otherParagraphs.map((paragraph, index) => (
-                  <p key={index} className="whitespace-pre-line">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
-            </section>
-          ) : null}
+            <BuyForm ebookId={ebook.id} price={price} title={ebook.title} />
+
+            <ul className="mt-8 space-y-3 text-sm">
+              <li className="flex items-center gap-3">
+                <FileText className="size-5 text-vert" aria-hidden="true" />
+                Format {formatList(ebook.formats)}, à lire sur téléphone, liseuse ou ordinateur
+              </li>
+              <li className="flex items-center gap-3">
+                <Mail className="size-5 text-vert" aria-hidden="true" />
+                Lien de téléchargement par e-mail, juste après le paiement
+              </li>
+              <li className="flex items-center gap-3">
+                <Lock className="size-5 text-vert" aria-hidden="true" />
+                Paiement sécurisé par Stripe
+              </li>
+            </ul>
+          </div>
         </div>
+
+        {/* Sous la couverture et l'achat, sur toute la largeur : un long résumé ne laisse plus de vide. */}
+        {firstParagraph ? (
+          <section className="mt-12 border-t border-encre/10 pt-10 lg:mt-16">
+            <h2 className="text-2xl">Résumé</h2>
+            <div className="mt-5 max-w-3xl space-y-4 text-[1.05rem] leading-relaxed">
+              <p className="font-heading text-xl leading-snug sm:text-2xl">{firstParagraph}</p>
+              {otherParagraphs.map((paragraph, index) => (
+                <p key={index} className="whitespace-pre-line">
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </article>
 
       <Suspense fallback={null}>
