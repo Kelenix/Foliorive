@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-029 Extrait gratuit
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : backend-engineer
+- **Contexte** : sur les plateformes concurrentes, lire les premières pages avant d'acheter est le premier levier de vente d'un ebook.
+- **Décision** : le vendeur envoie son propre extrait (PDF ou EPUB, 20 Mo au maximum) sur la page de l'ebook. Le fichier reste dans l'espace privé des livres ; `/api/extrait?ebook=<adresse>` délivre un lien de 5 minutes, seulement pour un ebook publié qui a un extrait. Le PDF s'ouvre dans le navigateur, l'EPUB se télécharge. Bouton « Lire un extrait gratuit » sous « Acheter l'ebook ».
+- **Alternatives écartées** : découper automatiquement les premières pages du livre (impossible proprement pour l'EPUB, et le vendeur choisit mieux ce qui donne envie) ; un lecteur intégré à la page (lourd sur téléphone).
+- **Conséquences** : le vendeur prépare l'extrait lui-même ; il peut le remplacer ou le retirer à tout moment.
+
 ## ADR-028 Page boutique avec bannière
 
 - **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur : page boutique jugée fade, bannière à pouvoir changer) · **Rôle** : ui-ux-designer

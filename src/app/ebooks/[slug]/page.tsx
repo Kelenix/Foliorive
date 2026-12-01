@@ -1,4 +1,4 @@
-import { ArrowLeft, FileText, Lock, Mail } from "lucide-react";
+import { ArrowLeft, BookOpen, FileText, Lock, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,7 +7,9 @@ import { Suspense } from "react";
 import { BookCover, EbookGrid, PriceTag } from "@/components/ebook-card";
 import { VisitBeacon } from "@/components/visit-beacon";
 import { getPublishedEbook, getSellerShop } from "@/lib/catalog";
-import { formatList, formatPrice } from "@/lib/format";
+import { buttonVariants } from "@/components/ui/button";
+import { formatLabel, formatList, formatPrice } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { BuyForm } from "./buy-form";
 
 const saleEnd = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
@@ -92,6 +94,19 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
             ) : null}
 
             <BuyForm ebookId={ebook.id} price={price} title={ebook.title} />
+
+            {ebook.sampleFormat ? (
+              <a
+                href={`/api/extrait?ebook=${ebook.slug}`}
+                target="_blank"
+                rel="noopener"
+                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "mt-6 h-12 w-full rounded-xl bg-papier text-base lg:mt-4 lg:max-w-sm")}
+              >
+                <BookOpen className="size-5" aria-hidden="true" />
+                Lire un extrait gratuit
+                <span className="font-normal text-muted-foreground">({formatLabel(ebook.sampleFormat)})</span>
+              </a>
+            ) : null}
 
             <ul className="mt-8 space-y-3 text-sm">
               <li className="flex items-center gap-3">

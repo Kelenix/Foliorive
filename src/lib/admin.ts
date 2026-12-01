@@ -28,6 +28,8 @@ export type AdminEbook = AdminEbookSummary & {
   description: string;
   publishedAt: string | null;
   files: { format: EbookFormat; fileName: string; sizeBytes: number }[];
+  /** Format de l'extrait gratuit, s'il y en a un. */
+  sampleFormat: EbookFormat | null;
 };
 
 export async function listSellerEbooks(sellerId: string): Promise<AdminEbookSummary[]> {
@@ -58,7 +60,7 @@ export async function getSellerEbook(sellerId: string, ebookId: string): Promise
   const { data, error } = await supabase
     .from("ebooks")
     .select(
-      "id, slug, title, author_name, description, status, price_cents, sale_price_cents, sale_starts_at, sale_ends_at, currency, cover_path, updated_at, published_at, ebook_files(format, file_name, size_bytes)",
+      "id, slug, title, author_name, description, status, price_cents, sale_price_cents, sale_starts_at, sale_ends_at, currency, cover_path, sample_path, updated_at, published_at, ebook_files(format, file_name, size_bytes)",
     )
     .eq("seller_id", sellerId)
     .eq("id", ebookId)
@@ -85,6 +87,7 @@ export async function getSellerEbook(sellerId: string, ebookId: string): Promise
       fileName: file.file_name,
       sizeBytes: file.size_bytes,
     })),
+    sampleFormat: data.sample_path ? (data.sample_path.endsWith(".epub") ? "epub" : "pdf") : null,
   };
 }
 

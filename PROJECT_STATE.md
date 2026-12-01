@@ -54,6 +54,7 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Historique
 
+- 1er déc. : extrait gratuit (« Lire un extrait gratuit » sur la fiche, envoyé depuis la page de l'ebook).
 - 1er déc. : page boutique modernisée (bannière à changer dans Profil, ebook à la une, bouton Partager) ; gestion des utilisateurs avec fiche détaillée ; promotions programmées signalées dans l'administration ; résumé de l'ebook sur toute la largeur.
 - 1er déc. : vraie page de connexion (Google ou code à 6 chiffres par e-mail, y compris dans TikTok et Instagram), bouton « Se connecter » dans l'en-tête.
 - 1er déc. : nouveau design de la boutique ; administration avec menu latéral (vue d'ensemble, ebooks, utilisateurs, revenus et paiements, intelligence artificielle, provenance, état du système, journal, profil) ; promotions ; mesure des visites sans cookie ; ton compte local créé.

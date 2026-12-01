@@ -96,7 +96,18 @@ Fichier EPUB :
 
 ---
 
-## 8. La promotion (facultative)
+## 8. L'extrait gratuit (facultatif, conseillé)
+
+- Les premières pages, que tout le monde peut lire avant d'acheter. Le bouton « Lire un extrait
+  gratuit » apparaît alors sous « Acheter l'ebook ».
+- PDF ou EPUB, **20 Mo au maximum**. Une dizaine de pages suffit, avec le sommaire.
+- Bloc **Extrait gratuit** sur la page de l'ebook. Tu peux le remplacer ou le retirer quand tu veux.
+
+Fichier de l'extrait :
+
+---
+
+## 9. La promotion (facultative)
 
 À remplir seulement si tu veux un prix réduit. Le prix normal doit déjà être enregistré.
 

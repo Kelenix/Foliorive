@@ -203,7 +203,7 @@ function uploadPrefix(kind: UploadKind, sellerId: string, ebookId: string | null
 }
 
 const uploadRequestSchema = z.object({
-  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub"]),
+  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub", "sample"]),
   ebookId: z.uuid().nullable(),
   size: z.number().int().positive(),
   type: z.string(),
@@ -233,7 +233,7 @@ export async function requestUpload(input: z.infer<typeof uploadRequestSchema>):
   }
 
   const prefix = uploadPrefix(kind, context.seller.id, ebookId);
-  const fileKey = kind === "pdf" || kind === "epub" ? `${kind}-${randomUUID()}` : randomUUID();
+  const fileKey = kind === "pdf" || kind === "epub" ? `${kind}-${randomUUID()}` : kind === "sample" ? `extrait-${randomUUID()}` : randomUUID();
   const path = `${prefix}/${fileKey}.${EXTENSIONS[type]}`;
   const { data, error } = await createAdminClient().storage.from(rules.bucket).createSignedUploadUrl(path);
   if (error) throw new Error(`Adresse d'envoi impossible : ${error.message}`);
@@ -241,7 +241,7 @@ export async function requestUpload(input: z.infer<typeof uploadRequestSchema>):
 }
 
 const attachSchema = z.object({
-  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub"]),
+  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub", "sample"]),
   ebookId: z.uuid().nullable(),
   path: z.string().regex(/^[a-z0-9/-]+\.(jpg|png|webp|pdf|epub)$/),
 });
@@ -284,6 +284,10 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
   } else if (kind === "banner") {
     previousPath = context.seller.banner_path;
     await supabase.from("sellers").update({ banner_path: path }).eq("id", sellerId).throwOnError();
+  } else if (kind === "sample") {
+    const { data: current } = await supabase.from("ebooks").select("sample_path").eq("id", ebook!.id).single().throwOnError();
+    previousPath = current.sample_path;
+    await supabase.from("ebooks").update({ sample_path: path }).eq("id", ebook!.id).throwOnError();
   } else if (kind === "cover") {
     const { data: current } = await supabase.from("ebooks").select("cover_path").eq("id", ebook!.id).single().throwOnError();
     previousPath = current.cover_path;
@@ -317,7 +321,7 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
     if (error) console.error("[stockage] ancien fichier non supprimé", { previousPath, message: error.message });
   }
 
-  const labels = { cover: "Couverture", avatar: "Photo de profil", banner: "Bannière de la boutique", pdf: "Fichier PDF", epub: "Fichier EPUB" } as const;
+  const labels = { cover: "Couverture", avatar: "Photo de profil", banner: "Bannière de la boutique", pdf: "Fichier PDF", epub: "Fichier EPUB", sample: "Extrait gratuit" } as const;
   await logActivity({
     action: "fichier.envoye",
     message: `${labels[kind]} enregistré${ebook ? ` pour « ${ebook.title} »` : ""}.`,
@@ -326,6 +330,32 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
   });
   catalogChanged();
   return { ok: true, message: "Fichier enregistré." };
+}
+
+/** Retire l'extrait gratuit d'un ebook et supprime son fichier. */
+export async function removeSample(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const context = await getCurrentSeller();
+  if (!context) return DENIED;
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return { status: "error", message: "Demande invalide." };
+  const ebook = await getSellerEbook(context.seller.id, id.data);
+  if (!ebook) return { status: "error", message: "Ebook introuvable." };
+
+  const supabase = await createClient();
+  const { data: current } = await supabase.from("ebooks").select("sample_path").eq("id", ebook.id).single().throwOnError();
+  if (!current.sample_path) return { status: "success", message: "Aucun extrait à retirer." };
+  await supabase.from("ebooks").update({ sample_path: null }).eq("id", ebook.id).throwOnError();
+  const { error } = await createAdminClient().storage.from(UPLOAD_RULES.sample.bucket).remove([current.sample_path]);
+  if (error) console.error("[stockage] extrait non supprimé", { path: current.sample_path, message: error.message });
+
+  await logActivity({
+    action: "extrait.retire",
+    message: `Extrait gratuit retiré : « ${ebook.title} ».`,
+    actorUserId: context.user.id,
+    sellerId: context.seller.id,
+  });
+  catalogChanged();
+  return { status: "success", message: "Extrait retiré." };
 }
 
 // Profil ---------------------------------------------------------------------------------------

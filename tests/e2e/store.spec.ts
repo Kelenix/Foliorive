@@ -261,6 +261,44 @@ test.describe("espace vendeur @desktop", () => {
     }
   });
 
+  test("le vendeur ajoute un extrait gratuit, lisible sans acheter", async ({ page, context, request }) => {
+    await signInBrowser(context, DEMO_SELLER);
+    const admin = service();
+    const { data: ebook } = await admin.from("ebooks").select("id").eq("slug", "les-jardins-de-minuit").single();
+    try {
+      await page.goto(`/admin/ebooks/${ebook!.id}`);
+      await page
+        .getByLabel(/^(Ajouter un extrait|Remplacer l'extrait)$/)
+        .setInputFiles({ name: "extrait.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 extrait") });
+      await expect(page.getByText("Fichier enregistré.").first()).toBeVisible();
+      await expect(page.getByText(/Extrait PDF en ligne/)).toBeVisible();
+
+      await page.goto("/ebooks/les-jardins-de-minuit");
+      await expect(page.getByRole("link", { name: /Lire un extrait gratuit/ })).toBeVisible();
+      const redirect = await request.get("/api/extrait?ebook=les-jardins-de-minuit", { maxRedirects: 0 });
+      expect(redirect.status()).toBe(303);
+      const fileUrl = redirect.headers()["location"];
+      expect(fileUrl).toContain("/storage/v1/object/sign/ebook-files/");
+      expect((await (await request.get(fileUrl)).text()).startsWith("%PDF")).toBe(true);
+
+      await page.goto(`/admin/ebooks/${ebook!.id}`);
+      await page.getByRole("button", { name: "Retirer l'extrait" }).click();
+      await expect(page.getByText("Aucun extrait pour l'instant.")).toBeVisible();
+      await page.goto("/ebooks/les-jardins-de-minuit");
+      await expect(page.getByRole("link", { name: /Lire un extrait gratuit/ })).toHaveCount(0);
+
+      // Sans extrait, ou pour un ebook inconnu, le lien ramène simplement à la fiche.
+      const none = await request.get("/api/extrait?ebook=ebook-inconnu", { maxRedirects: 0 });
+      expect(none.headers()["location"]).toMatch(/\/ebooks\/ebook-inconnu$/);
+    } finally {
+      const { data: current } = await admin.from("ebooks").select("sample_path").eq("id", ebook!.id).single();
+      if (current?.sample_path) {
+        await admin.storage.from("ebook-files").remove([current.sample_path]);
+        await admin.from("ebooks").update({ sample_path: null }).eq("id", ebook!.id);
+      }
+    }
+  });
+
   test("le vendeur gère son catalogue et voit ses ventes", async ({ page, context }) => {
     // Long parcours complet (création, fichiers, publication, deux promotions) : plus de temps.
     test.slow();
