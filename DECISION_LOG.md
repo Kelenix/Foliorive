@@ -1,0 +1,161 @@
+# Journal de décisions
+
+Chaque décision prise en autonomie : contexte, décision, alternatives écartées, conséquences.
+Statut « Proposé » tant que le plan n'est pas validé pour les choix qui touchent au produit.
+Le plus récent en haut.
+
+---
+
+## ADR-019 Page introuvable rendue en streaming
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : seo-engineer
+- **Contexte** : avec Cache Components, les données d'une fiche se chargent dans un bloc Suspense, après l'envoi des en-têtes HTTP.
+- **Décision** : une fiche inconnue, un brouillon ou une page d'administration refusée affichent la page « introuvable » avec la balise `noindex`, mais le statut HTTP reste 200.
+- **Alternatives écartées** : bloquer tout le rendu pour obtenir un vrai 404 (pages plus lentes pour tous les visiteurs venus de TikTok et Instagram).
+- **Conséquences** : les moteurs de recherche n'indexent pas ces pages. Aucune donnée n'est exposée. Les tests vérifient le contenu et la balise, pas le statut.
+
+## ADR-018 Option A pour la rétractation et les pages légales, TVA sans calcul automatique
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (réponse « Q1 » de l'utilisateur) · **Rôle** : product-owner
+- **Contexte** : questions Q1 et Q2 du plan.
+- **Décision** : case obligatoire dans Stripe Checkout (renonciation au droit de rétractation et acceptation des CGV), pages mentions légales, CGV et confidentialité alimentées par le profil vendeur. Pas de Stripe Tax : le prix saisi est le prix payé, une mention TVA facultative s'affiche dans les CGV.
+- **Alternatives écartées** : simple phrase d'information (consentement non exprès) ; Stripe Tax (coût par transaction, non demandé).
+- **Conséquences** : l'adresse des CGV doit être renseignée dans Stripe avant le premier paiement de test. Le médiateur de la consommation reste à ajouter avant la mise en ligne.
+
+## ADR-017 Renvoi du lien : nouveau jeton
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : security-engineer
+- **Contexte** : seule l'empreinte du jeton est stockée, le serveur ne peut donc pas renvoyer l'ancien lien.
+- **Décision** : « Renvoyer le lien » produit un nouveau jeton qui remplace l'ancien.
+- **Alternatives écartées** : jeton chiffré réversible (une clé de plus à protéger) ; table de jetons multiples (plus de code pour un cas rare).
+- **Conséquences** : un lien transmis par erreur peut être révoqué par un renvoi. Le client utilise le dernier e-mail reçu.
+
+## ADR-016 Next.js 16 et Cache Components
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : solution-architect
+- **Contexte** : Next.js 16.4 active Cache Components par défaut, et l'option deviendra obligatoire à la prochaine version majeure.
+- **Décision** : garder Cache Components. Les lectures publiques (catalogue, boutique, exploitant) sont mises en cache (`use cache`, étiquette `catalog`, durée « minutes ») et invalidées par chaque action vendeur (`updateTag`). Les lectures liées à la session passent par `connection()` et des blocs Suspense. `proxy.ts` remplace l'ancien middleware.
+- **Alternatives écartées** : désactiver Cache Components (migration forcée plus tard).
+- **Conséquences** : accueil et pages légales pré-rendus. Sur plusieurs serveurs, une modification peut mettre quelques minutes à apparaître partout ; le paiement relit toujours le prix et le statut en base.
+
+## ADR-015 Tests contre le Supabase local (Docker)
+
+- **Date** : 2026-12-01 · **Statut** : Accepté, remplace ADR-010 · **Rôle** : qa-engineer
+- **Contexte** : Docker est finalement disponible sur la machine.
+- **Décision** : les tests d'intégration et de bout en bout tournent contre le Supabase local complet (Postgres, Auth, Storage). Stripe et Resend sont remplacés par des doubles ; les webhooks sont signés avec la vraie bibliothèque Stripe.
+- **Alternatives écartées** : PGlite (simulation partielle d'Auth et sans Storage).
+- **Conséquences** : la CI démarre aussi Supabase. Les parcours qui dépendent de Google, Stripe et Resend réels restent à vérifier avec des clés.
+
+## ADR-014 Exploitant de la boutique
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : product-owner
+- **Contexte** : les pages légales doivent nommer l'exploitant ; un seul vendeur au lancement.
+- **Décision** : les informations légales sont saisies dans le profil vendeur, et les pages légales affichent celles du premier vendeur créé.
+- **Alternatives écartées** : table de réglages dédiée (concept de plus pour un seul vendeur).
+- **Conséquences** : à l'ouverture à d'autres vendeurs, il faudra séparer l'exploitant de la plateforme et les vendeurs.
+
+---
+
+## ADR-013 Devise et montants
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (hypothèse H6, plan validé) · **Rôle** : database-architect
+- **Contexte** : l'INTAKE demande l'EUR comme devise initiale configurable.
+- **Décision** : devise par défaut lue dans une variable d'environnement (`eur`), stockée sur chaque ebook et copiée sur chaque commande. Montants en centimes entiers. Minimum 0,50 €.
+- **Alternatives écartées** : devise globale non stockée (casse l'historique si elle change) ; montants décimaux (erreurs d'arrondi).
+- **Conséquences** : changer de devise ne modifie pas les ventes passées.
+
+## ADR-012 Un remboursement retire l'accès
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (hypothèse H4, plan validé) · **Rôle** : backend-engineer
+- **Contexte** : l'INTAKE dit d'accorder l'accès seulement après confirmation du paiement, sans parler des remboursements.
+- **Décision** : l'événement Stripe `charge.refunded` passe la commande en « remboursée » et le téléchargement est refusé.
+- **Alternatives écartées** : ignorer les remboursements (l'accès resterait ouvert sans paiement).
+- **Conséquences** : la référence du paiement Stripe est conservée sur la commande.
+
+## ADR-011 Pas de suppression d'ebook
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (hypothèse H5, plan validé) · **Rôle** : product-owner
+- **Contexte** : un ebook dépublié doit rester accessible à ses acheteurs.
+- **Décision** : aucune action de suppression, seulement dépublier. Les fichiers restent dans le stockage privé.
+- **Alternatives écartées** : suppression avec garde-fous (risque de casser un accès payé pour un gain faible).
+- **Conséquences** : un brouillon abandonné reste visible dans l'admin.
+
+## ADR-010 Tests de base de données sans Docker
+
+- **Date** : 2026-12-01 · **Statut** : Remplacé par ADR-015 (Docker disponible) · **Rôle** : qa-engineer
+- **Contexte** : Docker est absent, donc pas de Supabase local. La RLS doit pourtant être testée.
+- **Décision** : exécuter les vraies migrations dans PGlite (Postgres compilé en WebAssembly) avec un schéma `auth` minimal simulé, et tester la RLS en changeant de rôle (`anon`, `authenticated`). Tests Playwright exécutables dès qu'un environnement de test est configuré.
+- **Alternatives écartées** : installer Docker (modifie ta machine) ; ne tester que la logique applicative (RLS non prouvée).
+- **Conséquences** : le schéma `auth` simulé doit rester fidèle à celui de Supabase sur les points utilisés (`auth.uid()`, `auth.users`).
+
+## ADR-009 Slug figé à la publication
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (hypothèse H2, plan validé) · **Rôle** : product-owner
+- **Contexte** : chaque ebook doit avoir une adresse stable et partageable.
+- **Décision** : slug généré depuis le titre, modifiable en brouillon, figé dès la première publication.
+- **Alternatives écartées** : slug suivant le titre avec redirections (plus de code pour un besoin absent).
+- **Conséquences** : un lien partagé sur TikTok ou Instagram ne casse jamais.
+
+## ADR-008 Rôle vendeur par propriété
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : security-engineer
+- **Contexte** : admin réservée à ton compte Google, préparation multi-vendeurs.
+- **Décision** : un compte est vendeur s'il possède une ligne dans `sellers`. Chaque ebook et chaque commande portent un `seller_id`. Les permissions (pages, actions, RLS) se fondent sur cette propriété. Le premier vendeur est créé par une commande documentée après ta première connexion.
+- **Alternatives écartées** : e-mail admin dans une variable d'environnement (ne prépare pas le multi-vendeurs, risque de confusion entre « admin » et « propriétaire »).
+- **Conséquences** : ajouter un vendeur plus tard revient à créer une ligne `sellers`.
+
+## ADR-007 Rattachement des achats invités
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : security-engineer
+- **Contexte** : un achat invité doit apparaître dans la bibliothèque si l'e-mail Google vérifié correspond, avec vérification côté serveur.
+- **Décision** : fonction SQL appelée côté serveur qui rattache au compte connecté les commandes payées sans compte dont l'e-mail correspond, sans tenir compte des majuscules, uniquement si l'e-mail du compte est confirmé dans `auth.users`. La bibliothèque ne lit ensuite que les commandes du compte (RLS).
+- **Alternatives écartées** : comparaison faite dans le navigateur ; lecture directe par e-mail dans la RLS (plus difficile à auditer).
+- **Conséquences** : le rattachement est lancé à la connexion et à l'ouverture de la bibliothèque.
+
+## ADR-006 Envoi direct des fichiers vers le stockage
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : solution-architect
+- **Contexte** : les fonctions serverless limitent la taille des requêtes (quelques Mo), un ebook peut peser bien plus.
+- **Décision** : le serveur vérifie la propriété puis délivre une adresse d'envoi signée. Le navigateur envoie le fichier directement à Supabase Storage.
+- **Alternatives écartées** : transit par le serveur (bloqué par la limite) ; règles d'écriture Storage ouvertes aux comptes connectés (plus large que nécessaire).
+- **Conséquences** : limite fixée par Supabase (50 Mo par fichier en plan gratuit).
+
+## ADR-005 Formats de fichier
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (hypothèse H1, plan validé) · **Rôle** : database-architect
+- **Contexte** : l'INTAKE parle d'un PDF ou EPUB, et de stocker les PDF et EPUB.
+- **Décision** : table `ebook_files`, au plus un fichier par format et par ebook. Au moins un pour publier. L'acheteur accède à tous les formats présents.
+- **Alternatives écartées** : un seul fichier par ebook (bloque l'offre PDF plus EPUB, migration plus tard).
+- **Conséquences** : la fiche affiche « PDF », « EPUB » ou « PDF et EPUB ».
+
+## ADR-004 Jeton de livraison et liens temporaires
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : security-engineer
+- **Contexte** : lien utilisable sans connexion, jeton imprévisible, liens de fichier temporaires.
+- **Décision** : jeton aléatoire de 256 bits envoyé par e-mail, seule son empreinte SHA-256 est stockée. Chaque demande vérifie le jeton et le statut « payée », puis produit un lien Storage signé valable 5 minutes.
+- **Alternatives écartées** : lien Storage signé directement dans l'e-mail (expire, ne peut pas être renouvelé) ; jeton en clair en base (fuite de la base = fuite des accès).
+- **Conséquences** : le jeton n'expire pas (hypothèse H3).
+
+## ADR-003 Protection de la page de confirmation
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : security-engineer
+- **Contexte** : une autre personne ne doit pas pouvoir consulter la commande, l'identifiant de session Stripe dans l'adresse ne suffit pas.
+- **Décision** : à la création de la commande, un secret aléatoire est placé dans un cookie httpOnly du navigateur acheteur, et son empreinte en base. La page s'ouvre si le cookie correspond ou si le compte connecté est propriétaire de la commande. Sinon, elle renvoie vers l'e-mail de livraison sans rien dévoiler.
+- **Alternatives écartées** : identifiant de session seul (fuite par historique ou partage d'écran).
+- **Conséquences** : un acheteur qui change de navigateur passe par le lien de l'e-mail.
+
+## ADR-002 Commande créée avant Checkout, passage atomique à « payée »
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : backend-engineer
+- **Contexte** : webhooks répétés ou simultanés, aucune commande ni aucun e-mail en double.
+- **Décision** : la commande « en attente » est créée par le serveur avec la session Stripe (identifiant unique en base). Le webhook et la page de confirmation appellent la même finalisation, qui fait une mise à jour conditionnelle « en attente » vers « payée ». Seul le traitement qui réussit cette mise à jour envoie l'e-mail, avec une clé d'idempotence Resend.
+- **Alternatives écartées** : création de la commande dans le webhook (le compte et le secret de confirmation devraient transiter par les métadonnées Stripe) ; table d'événements seule (ne couvre pas la finalisation depuis la page de confirmation).
+- **Conséquences** : des commandes « en attente » existent pour les paiements abandonnés, elles passent en « expirée ».
+
+## ADR-001 Stack technique
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : solution-architect
+- **Contexte** : dépôt vide, stack imposée par l'INTAKE et le skill.
+- **Décision** : Next.js App Router et TypeScript, Supabase (Postgres, Auth, Storage, RLS), Stripe Checkout, Resend, Tailwind CSS et shadcn/ui, Zod, Vitest, PGlite, Playwright, GitHub Actions, Vercel. TanStack Query non retenu.
+- **Alternatives écartées** : TanStack Query (aucun cache client complexe à gérer, les Server Components et les actions serveur suffisent).
+- **Conséquences** : moins de code côté client. TanStack Query pourra être ajouté si un écran devient très interactif.
