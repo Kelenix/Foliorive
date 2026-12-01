@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.github
+.claude
+.env*
+deploy/.env
+tests
+test-results
+playwright-report
+supabase/.temp
+supabase/.branches
+*.md
+!README.md

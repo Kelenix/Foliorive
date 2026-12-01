@@ -6,6 +6,24 @@ Le plus récent en haut.
 
 ---
 
+## ADR-021 Connexion locale sans Google
+
+- **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : backend-engineer
+- **Contexte** : sans identifiants Google, impossible d'ouvrir l'espace vendeur sur l'ordinateur pour l'essayer.
+- **Décision** : `npm run connexion:locale` affiche un lien à usage unique (généré par l'API d'administration de Supabase) vers `/auth/confirm`. La route refuse toute requête en production ou si Supabase n'est pas celui de l'ordinateur.
+- **Alternatives écartées** : formulaire de connexion par e-mail visible sur le site (surface d'attaque inutile en ligne) ; mot de passe vendeur (non demandé).
+- **Conséquences** : aucun effet en ligne. La connexion réelle reste Google.
+
+## ADR-020 Hébergement sur un VPS Hostinger
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur), remplace l'hébergement Vercel prévu par la stack par défaut · **Rôle** : devops-engineer
+- **Contexte** : l'utilisateur veut tout héberger sur un VPS Hostinger.
+- **Décision** : Supabase auto-hébergé (docker compose officiel) et boutique Next.js en image Docker (sortie `standalone`), derrière Caddy qui gère le HTTPS. Deux domaines : le site et `api.` pour Supabase. Fichiers : `Dockerfile`, `deploy/compose.yaml`, `deploy/Caddyfile`, `deploy/.env.example`.
+- **Alternatives écartées** : Vercel et Supabase en ligne (refusés par l'utilisateur) ; Node lancé à la main avec PM2 (redémarrages et mises à jour moins simples que Docker).
+- **Conséquences** : un seul coût d'hébergement. Les sauvegardes, les mises à jour de Supabase et le pare-feu sont à la charge de l'exploitant (README, section 6). Les mentions légales et la politique de confidentialité nomment Hostinger.
+
+---
+
 ## ADR-019 Page introuvable rendue en streaming
 
 - **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : seo-engineer
@@ -156,6 +174,6 @@ Le plus récent en haut.
 
 - **Date** : 2026-12-01 · **Statut** : Accepté · **Rôle** : solution-architect
 - **Contexte** : dépôt vide, stack imposée par l'INTAKE et le skill.
-- **Décision** : Next.js App Router et TypeScript, Supabase (Postgres, Auth, Storage, RLS), Stripe Checkout, Resend, Tailwind CSS et shadcn/ui, Zod, Vitest, PGlite, Playwright, GitHub Actions, Vercel. TanStack Query non retenu.
+- **Décision** : Next.js App Router et TypeScript, Supabase (Postgres, Auth, Storage, RLS), Stripe Checkout, Resend, Tailwind CSS et shadcn/ui, Zod, Vitest, PGlite, Playwright, GitHub Actions. TanStack Query non retenu. Hébergement : voir ADR-020.
 - **Alternatives écartées** : TanStack Query (aucun cache client complexe à gérer, les Server Components et les actions serveur suffisent).
 - **Conséquences** : moins de code côté client. TanStack Query pourra être ajouté si un écran devient très interactif.

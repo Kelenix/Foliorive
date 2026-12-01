@@ -141,6 +141,27 @@ test.describe("après l'achat", () => {
   });
 });
 
+test.describe("connexion locale à l'espace vendeur", () => {
+  test("le lien de npm run connexion:locale ouvre l'admin une seule fois", async ({ page }) => {
+    const { data, error } = await service().auth.admin.generateLink({ type: "magiclink", email: DEMO_SELLER.email });
+    if (error) throw error;
+    const link = `/auth/confirm?token_hash=${data.properties.hashed_token}&suivant=/admin`;
+
+    await page.goto(link);
+    await expect(page.getByRole("heading", { name: "Mes ebooks" })).toBeVisible();
+
+    await page.context().clearCookies();
+    await page.goto(link);
+    await expect(page.getByText("Ce lien de connexion a déjà servi ou a expiré.")).toBeVisible();
+  });
+
+  test("le pied de page mène à l'espace vendeur", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Espace vendeur" }).click();
+    await expect(page).toHaveURL(/\/connexion\?suivant=%2Fadmin$/);
+  });
+});
+
 test.describe("espace vendeur @desktop", () => {
   test("le vendeur gère son catalogue et voit ses ventes", async ({ page, context }) => {
     await signInBrowser(context, DEMO_SELLER);

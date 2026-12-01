@@ -6,7 +6,7 @@
 
 ## Stack du projet
 Next.js (App Router, TypeScript) · Supabase (Postgres + Auth + Storage + RLS) ·
-Tailwind CSS + shadcn/ui · TanStack Query · Zod · Vitest + Playwright · GitHub Actions · Vercel.
+Tailwind CSS + shadcn/ui · TanStack Query · Zod · Vitest + Playwright · GitHub Actions · VPS Hostinger (Docker).
 
 ## Où se trouvent les skills
 Les dossiers `common/` et `web/` du système doivent être accessibles dans ce projet, de

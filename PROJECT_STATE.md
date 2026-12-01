@@ -1,76 +1,56 @@
-# État du projet
+# Où en est Foliorive ?
 
-Mis à jour à la fin de chaque phase et de chaque incrément. À lire avant toute reprise du travail.
+Mis à jour le 1er décembre 2026.
 
-## Résumé
+## En un coup d'œil
 
-- **Phase courante** : 7, documentation et passation. Code complet et vérifié en local.
-- **Dernière mise à jour** : 2026-12-01
-- **Santé** : OK. Reste à brancher les vrais services (tâches T1 à T8).
-- **Prochaine action** : tâches manuelles T3 et T4 (Stripe et Resend en mode test) pour vérifier
-  le paiement et l'e-mail réels, puis T2 et T5 (Google, compte vendeur).
+**Avancement global : 70 %**
 
-## Avancement par phase
+`██████████████░░░░░░` 70 %
 
-| Phase | État | Notes |
-|---|---|---|
-| 0 Cadrage | fait | `docs/PLAN.md`, validé (Q1 option A, pas de Stripe Tax) |
-| 1 Définition produit | fait | `docs/product/user-stories.md` |
-| 2 Planification | fait | `docs/PLAN.md`, `docs/risks.md`, `docs/manual-tasks.md` |
-| 3 Architecture et design | fait | migration `supabase/migrations`, thème `src/app/globals.css`, ADR-001 à ADR-019 |
-| 4 Implémentation | fait | incréments 1 à 8 |
-| 5 Qualité | fait | lint, types, 70 tests Vitest, 16 tests Playwright, build de production |
-| 6 Mise en production | prêt, non déployé | CI `.github/workflows/ci.yml` écrite mais pas encore exécutée sur GitHub |
-| 7 Documentation | fait | `README.md` (configuration, déploiement, liste avant vrais paiements) |
-| 8 Maintenance | à faire | après la mise en ligne |
+- ✅ **Fait** : la boutique est construite et testée sur ton ordinateur.
+- 🟡 **En attente de toi** : tes comptes Stripe, Resend et Google, et le VPS Hostinger.
+- ⬜ **Pas commencé** : la mise en ligne et les premiers vrais paiements.
 
-## Incréments
+## Les étapes
 
-| # | Incrément | Stories | État |
+| | Étape | Avancement | Ce qu'il reste |
 |---|---|---|---|
-| 1 | Socle | transverse | fait |
-| 2 | Vitrine | US-01 à US-04 | fait |
-| 3 | Achat invité | US-05 à US-08 | fait (Stripe simulé dans les tests) |
-| 4 | Livraison par e-mail | US-09, US-10 | fait (Resend simulé dans les tests) |
-| 5 | Espace vendeur | US-11 à US-15, US-22 | fait (connexion Google réelle non testée) |
-| 6 | Ventes | US-16, US-17, US-24 | fait |
-| 7 | Espace lecteur | US-18 à US-21 | fait |
-| 8 | Conformité | US-23 | fait, médiateur de la consommation à ajouter |
-| 9 | Finition | transverse | fait, sauf déploiement |
+| ✅ | 1. Comprendre ton besoin, faire le plan | `██████████` 100 % | rien |
+| ✅ | 2. Vitrine : accueil, page boutique, fiches ebook | `██████████` 100 % | rien |
+| 🟡 | 3. Paiement Stripe et envoi du livre par e-mail | `████████░░` 80 % | tester avec ton compte Stripe et ton compte Resend |
+| 🟡 | 4. Espace vendeur et « Ma bibliothèque » | `█████████░` 90 % | tester la vraie connexion Google |
+| 🟡 | 5. Pages légales (mentions, CGV, confidentialité) | `█████████░` 90 % | ajouter ton médiateur de la consommation |
+| ✅ | 6. Tests automatiques | `██████████` 100 % | rien |
+| 🟡 | 7. Préparer la mise en ligne sur ton VPS Hostinger | `██████░░░░` 60 % | louer le VPS, puis installer (README, section 6) |
+| ⬜ | 8. Mise en ligne | `░░░░░░░░░░` 0 % | après l'étape 7 |
+| ⬜ | 9. Premiers vrais paiements | `░░░░░░░░░░` 0 % | liste de contrôle du README, section 8 |
 
-## Vérifications exécutées le 2026-12-01
+## À faire de ton côté, dans l'ordre
 
-| Commande | Résultat |
-|---|---|
-| `npm run lint` | 0 erreur, 0 avertissement |
-| `npm run typecheck` | 0 erreur |
-| `npm run test` | 70 tests passés (28 unitaires, 42 d'intégration contre le Supabase local) |
-| `npm run test:e2e` | 16 tests passés (Chromium, téléphone Pixel 7 et ordinateur) |
-| `npm run build` | réussi, 23 pages |
+1. ⬜ Créer ton compte **Stripe** en mode test et mettre ta clé dans `.env.local` (README, section 3).
+   Dis-le-moi : je teste un vrai paiement de bout en bout.
+2. ⬜ Créer ton compte **Resend** (README, section 5).
+3. ⬜ Louer le **VPS Hostinger** et préparer ton domaine (README, section 6, étape 1).
+4. ⬜ Créer l'accès **Google** pour la connexion (README, section 4).
+5. ⬜ Mettre en ligne, puis créer ton compte vendeur (README, sections 6 et 7).
 
-Contrôle de la garde anti-doublon : en la retirant volontairement, 2 tests échouent (double
-webhook, webhooks simultanés). Elle est rétablie.
+Le détail de chaque tâche : `docs/manual-tasks.md`.
 
-## Reste à vérifier avec de vrais identifiants
+## À essayer tout de suite sur ton ordinateur
 
-- Paiement sur la vraie page Stripe Checkout (carte de test), case de renonciation comprise.
-- Réception du webhook envoyé par Stripe (Stripe CLI en local, puis webhook en ligne).
-- Réception de l'e-mail Resend et rendu dans Gmail, Apple Mail et Outlook.
-- Connexion Google réelle, puis rattachement d'un achat invité.
-- Message dans les vrais navigateurs de TikTok et Instagram (testé avec leurs signatures).
+- La boutique : lance `npm run dev`, puis ouvre http://localhost:3000
+- Ton espace vendeur : lance `npm run connexion:locale`, puis ouvre le lien affiché.
 
-## Décisions ouvertes
+## Preuves de vérification (1er décembre 2026)
 
-- Aucune. Points à trancher avant les vrais paiements : `README.md`, section 8.
+- ✅ 70 tests automatiques réussis (règles d'accès, paiement, webhook en double, e-mail en échec, téléchargements).
+- ✅ 18 tests dans un vrai navigateur, sur téléphone et sur ordinateur.
+- ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
-## Blocages
+## Historique
 
-- Aucun.
-
-## Journal de session
-
-- 2026-12-01 : plan validé. Supabase local sous Docker. Incréments 1 à 9 réalisés : schéma et
-  RLS, vitrine, achat, webhook idempotent, livraison e-mail, espace vendeur avec envoi direct
-  des fichiers, ventes et renvoi, bibliothèque et rattachement des achats invités, pages
-  légales, SEO, tests, CI, README.
-- 2026-12-01 : cadrage, user stories, plan, risques, tâches manuelles.
+- 1er déc. : hébergement passé sur un VPS Hostinger (fichiers Docker prêts), connexion locale à
+  l'espace vendeur, lien « Espace vendeur » en bas de page, ce tableau de bord simplifié. Image Docker testée.
+- 1er déc. : boutique complète construite et testée.
+- 1er déc. : plan validé.

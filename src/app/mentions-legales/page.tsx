@@ -23,10 +23,9 @@ export default function LegalNoticePage() {
           <section>
             <h2>Hébergement</h2>
             <p>
-              Site hébergé par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis
-              (vercel.com).
+              Site, base de données et fichiers hébergés par Hostinger International Ltd, 61 Lordou
+              Vironos Street, 6023 Larnaca, Chypre (hostinger.fr).
             </p>
-            <p>Base de données et fichiers hébergés par Supabase Inc. (supabase.com).</p>
           </section>
           <section>
             <h2>Propriété intellectuelle</h2>

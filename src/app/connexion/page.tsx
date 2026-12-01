@@ -39,6 +39,11 @@ async function LoginForm({ searchParams }: Pick<PageProps<"/connexion">, "search
           La connexion avec Google n&apos;a pas abouti. Réessaie.
         </p>
       ) : null}
+      {erreur === "lien" ? (
+        <p role="alert" className="mb-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          Ce lien de connexion a déjà servi ou a expiré. Demande-en un nouveau.
+        </p>
+      ) : null}
       <GoogleSignIn next={next} />
     </>
   );

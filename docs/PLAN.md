@@ -71,7 +71,7 @@ Tu peux en contester une. Sans retour de ta part, je les applique.
 | Interface | Tailwind CSS et shadcn/ui, thème centralisé (couleurs, Fraunces, Inter) |
 | Validation | Zod sur chaque entrée côté serveur |
 | Tests | Vitest (logique), PGlite (vrai Postgres local sans Docker, pour les migrations et la RLS), Playwright (parcours navigateur, mobile compris) |
-| Livraison | GitHub Actions (lint, types, tests, build), déploiement Vercel |
+| Livraison | GitHub Actions (lint, types, tests, build), déploiement sur un VPS Hostinger avec Docker (ADR-020) |
 
 TanStack Query n'est pas retenu : aucun état client complexe, les Server Components suffisent
 (ADR-001).
@@ -147,7 +147,7 @@ Registre complet dans `docs/risks.md`.
 ## 6. Tâches manuelles prévues
 
 Détail pas à pas dans `docs/manual-tasks.md` : Supabase, Google OAuth, Stripe et son webhook,
-Resend et domaine d'envoi, création du premier vendeur, Vercel. Aucune ne bloque l'écriture du
+Resend et domaine d'envoi, création du premier vendeur, VPS Hostinger. Aucune ne bloque l'écriture du
 code. Elles bloquent seulement la vérification réelle et la mise en ligne.
 
 ## 7. Questions
@@ -187,11 +187,8 @@ je code tout, je vérifie avec les tests locaux et je liste précisément ce qui
 
 ### À savoir sur les coûts
 
-- Le plan gratuit Hobby de Vercel est réservé à un usage personnel non commercial. Une boutique
-  qui encaisse relève du plan Pro, environ 20 $ par mois et par membre d'après la grille
-  actuelle.
-- Un projet Supabase gratuit se met en pause après 7 jours sans aucune activité, ce qui
-  couperait la boutique. Le plan Pro coûte environ 25 $ par mois.
+- Hébergement : un VPS Hostinger (décision du 2026-12-01, ADR-020) porte le site, la base et les
+  fichiers. Prévoir au moins 8 Go de mémoire. Les sauvegardes sont à ta charge.
 - Stripe prélève une commission par paiement. Resend est gratuit jusqu'à un certain volume
   d'e-mails par mois.
 

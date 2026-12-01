@@ -6,6 +6,7 @@ const LEGAL_LINKS = [
   { href: "/mentions-legales", label: "Mentions légales" },
   { href: "/cgv", label: "CGV" },
   { href: "/confidentialite", label: "Confidentialité" },
+  { href: "/admin", label: "Espace vendeur" },
 ] as const;
 
 export function SiteFooter() {

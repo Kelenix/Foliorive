@@ -41,9 +41,9 @@ export default function PrivacyPage() {
           <section>
             <h2>Prestataires</h2>
             <p>
-              Supabase (base de données, fichiers, connexion), Vercel (hébergement du site), Stripe
-              (paiement), Resend (envoi des e-mails) et Google (connexion). Certains sont établis hors de
-              l&apos;Union européenne : les transferts sont encadrés par les garanties prévues par le RGPD.
+              Hostinger (hébergement du site, de la base de données et des fichiers), Stripe (paiement),
+              Resend (envoi des e-mails) et Google (connexion). Certains sont établis hors de l&apos;Union
+              européenne : les transferts sont encadrés par les garanties prévues par le RGPD.
             </p>
           </section>
           <section>

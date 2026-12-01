@@ -1,0 +1,10 @@
+# La boutique : https://ton-domaine.fr
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+# Supabase (base, connexion, fichiers) : https://api.ton-domaine.fr
+{$API_DOMAIN} {
+	reverse_proxy kong:8000
+}
