@@ -94,10 +94,12 @@ livraison est notée « échec » dans les ventes.
 3. Paramètres, Informations publiques : renseigne l'**adresse des conditions d'utilisation**
    avec l'URL de ta page CGV (`https://ton-domaine/cgv`). Stripe l'exige pour afficher la case
    de renonciation au droit de rétractation : sans elle, la création du paiement échoue.
-4. Webhook en local, avec la [Stripe CLI](https://docs.stripe.com/stripe-cli) :
+4. Webhook en local, avec la [Stripe CLI](https://docs.stripe.com/stripe-cli) (installation :
+   `winget install --id Stripe.StripeCli -e`). Connecte-la une fois à ton compte avec
+   `stripe login`, puis, dans un terminal laissé ouvert :
 
    ```powershell
-   stripe listen --forward-to localhost:3000/api/stripe/webhook --events checkout.session.completed,checkout.session.async_payment_succeeded,checkout.session.async_payment_failed,checkout.session.expired,charge.refunded
+   npm run stripe:listen
    ```
 
    Copie le secret `whsec_...` affiché dans `STRIPE_WEBHOOK_SECRET`, puis relance `npm run dev`.
