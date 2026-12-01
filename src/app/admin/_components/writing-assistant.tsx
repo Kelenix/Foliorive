@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { applyDescription, generateWriting, type WritingState } from "../actions";
 import { CopyLinkButton } from "./copy-link-button";
-import { FieldError, FormMessage } from "./form-feedback";
+import { FieldError, FormMessage, keepValuesOnSubmit } from "./form-feedback";
 
 type EbookOption = { id: string; title: string; authorName: string; description: string };
 
@@ -49,7 +49,7 @@ export function WritingAssistant({ ebooks, initialEbookId, configured }: { ebook
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-      <form action={action} className="space-y-5 rounded-3xl bg-papier p-5 ring-1 ring-encre/10 sm:p-6" noValidate>
+      <form action={action} onSubmit={keepValuesOnSubmit(action)} className="space-y-5 rounded-3xl bg-papier p-5 ring-1 ring-encre/10 sm:p-6" noValidate>
         {ebooks.length > 0 ? (
           <div className="space-y-2">
             <Label htmlFor="ebookId">Ebook</Label>

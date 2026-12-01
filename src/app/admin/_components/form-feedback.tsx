@@ -1,4 +1,18 @@
+import { type FormEvent, startTransition } from "react";
 import type { ActionState } from "../actions";
+
+/**
+ * Envoie le formulaire sans le vider. Sinon React remet les champs à zéro après chaque envoi,
+ * et une erreur ferait perdre tout ce qui vient d'être saisi.
+ */
+export function keepValuesOnSubmit(action: (formData: FormData) => void) {
+  return (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const formData = new FormData(event.currentTarget, submitter);
+    startTransition(() => action(formData));
+  };
+}
 
 /** Message global d'un formulaire, annoncé aux lecteurs d'écran. */
 export function FormMessage({ state }: { state: ActionState }) {

@@ -261,6 +261,31 @@ test.describe("espace vendeur @desktop", () => {
     }
   });
 
+  test("le vendeur ajoute ses réseaux, affichés sur sa boutique", async ({ page, context }) => {
+    await signInBrowser(context, DEMO_SELLER);
+    const admin = service();
+    const reset = { link_tiktok: null, link_instagram: null, link_youtube: null, link_facebook: null, link_website: null };
+    try {
+      await page.goto("/admin/profil");
+      await page.getByLabel("TikTok").fill("@atelier.foliorive");
+      await page.getByLabel("Instagram").fill("https://www.instagram.com/atelierfoliorive/");
+      await page.getByLabel("YouTube").fill("https://exemple.fr/chaine");
+      await page.getByRole("button", { name: "Enregistrer le profil" }).click();
+      await expect(page.getByText("Lien YouTube non reconnu.", { exact: false })).toBeVisible();
+
+      await page.getByLabel("YouTube").fill("");
+      await page.getByRole("button", { name: "Enregistrer le profil" }).click();
+      await expect(page.getByText("Profil enregistré.")).toBeVisible();
+
+      await page.goto("/boutique/atelier-foliorive");
+      await expect(page.getByRole("link", { name: "Atelier Foliorive sur TikTok" })).toHaveAttribute("href", "https://www.tiktok.com/@atelier.foliorive");
+      await expect(page.getByRole("link", { name: "Atelier Foliorive sur Instagram" })).toHaveAttribute("href", "https://www.instagram.com/atelierfoliorive/");
+      await expect(page.getByRole("link", { name: "Atelier Foliorive sur YouTube" })).toHaveCount(0);
+    } finally {
+      await admin.from("sellers").update(reset).eq("slug", "atelier-foliorive");
+    }
+  });
+
   test("le vendeur ajoute un extrait gratuit, lisible sans acheter", async ({ page, context, request }) => {
     await signInBrowser(context, DEMO_SELLER);
     const admin = service();

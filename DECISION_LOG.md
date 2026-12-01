@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-030 Liens vers les réseaux du vendeur
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : security-engineer
+- **Contexte** : la page boutique sert de lien en bio ; les visiteurs doivent pouvoir revenir vers les comptes du vendeur.
+- **Décision** : cinq colonnes `sellers.link_*` (TikTok, Instagram, YouTube, Facebook, site web). Le vendeur écrit « @compte » ou colle le lien ; le serveur complète l'adresse et refuse un lien qui n'est pas un profil du bon réseau ; la base n'accepte que des adresses web. Icônes rondes dessinées sur place (aucun script ni image des réseaux), liens ouverts dans un nouvel onglet sans transmettre la page d'origine.
+- **Alternatives écartées** : un champ libre unique (liens non vérifiés) ; les boutons officiels des réseaux (scripts tiers et pisteurs).
+- **Conséquences** : les formulaires de l'administration gardent maintenant ce qui a été saisi quand un champ est refusé.
+
 ## ADR-029 Extrait gratuit
 
 - **Date** : 2026-12-01 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : backend-engineer

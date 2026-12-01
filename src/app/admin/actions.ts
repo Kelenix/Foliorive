@@ -13,6 +13,7 @@ import { appEnv } from "@/lib/env";
 import { formatDayTime, parisLocalToIso, parsePriceToCents } from "@/lib/format";
 import { resendDelivery } from "@/lib/orders/fulfillment";
 import { SLUG_PATTERN, slugify } from "@/lib/slug";
+import { normalizeSocialLink, SOCIAL_LABELS, SOCIAL_NETWORKS, type SocialNetwork } from "@/lib/social";
 import { UPLOAD_RULES, type UploadKind } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -374,7 +375,20 @@ const profileSchema = z.object({
   legalSiret: z.string().trim().max(40, "40 caractères au plus."),
   contactEmail: z.union([z.literal(""), z.email("Adresse e-mail invalide.")]),
   vatNotice: z.string().trim().max(160, "160 caractères au plus."),
+  linkTiktok: z.string().default(""),
+  linkInstagram: z.string().default(""),
+  linkYoutube: z.string().default(""),
+  linkFacebook: z.string().default(""),
+  linkWebsite: z.string().default(""),
 });
+
+const SOCIAL_FIELDS = {
+  tiktok: "linkTiktok",
+  instagram: "linkInstagram",
+  youtube: "linkYoutube",
+  facebook: "linkFacebook",
+  website: "linkWebsite",
+} as const satisfies Record<SocialNetwork, string>;
 
 export async function updateProfile(_previous: ActionState, formData: FormData): Promise<ActionState> {
   const context = await getCurrentSeller();
@@ -389,10 +403,31 @@ export async function updateProfile(_previous: ActionState, formData: FormData):
     };
   }
   const input = parsed.data;
+
+  // Réseaux : « @compte » ou lien du profil, complétés et vérifiés ici.
+  const links = {} as Record<`link_${SocialNetwork}`, string | null>;
+  const linkErrors: Record<string, string> = {};
+  for (const network of SOCIAL_NETWORKS) {
+    const field = SOCIAL_FIELDS[network];
+    const value = normalizeSocialLink(network, input[field]);
+    if (value === "invalide") {
+      linkErrors[field] =
+        network === "website"
+          ? "Adresse de site non reconnue, par exemple monsite.fr."
+          : `Lien ${SOCIAL_LABELS[network]} non reconnu. Écris @toncompte ou colle le lien de ton profil.`;
+    } else {
+      links[`link_${network}`] = value;
+    }
+  }
+  if (Object.keys(linkErrors).length > 0) {
+    return { status: "error", message: "Vérifie les champs signalés.", fieldErrors: linkErrors };
+  }
+
   const supabase = await createClient();
   const { error } = await supabase
     .from("sellers")
     .update({
+      ...links,
       display_name: input.displayName,
       slug: input.slug,
       bio: input.bio,

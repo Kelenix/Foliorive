@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BookCover, EbookGrid, EbookGridSkeleton, PriceTag } from "@/components/ebook-card";
 import { ShareButton } from "@/components/share-button";
+import { SocialLinks } from "@/components/social-links";
 import { buttonVariants } from "@/components/ui/button";
 import { VisitBeacon } from "@/components/visit-beacon";
 import { getSellerShop, type SellerShop } from "@/lib/catalog";
@@ -78,6 +79,11 @@ async function Shop({ params }: Pick<PageProps<"/boutique/[slug]">, "params">) {
             {ebooks.length} ebook{ebooks.length > 1 ? "s" : ""} à télécharger tout de suite
           </p>
           {seller.bio ? <p className="mt-5 max-w-2xl whitespace-pre-line text-lg leading-relaxed text-encre/80">{seller.bio}</p> : null}
+          {seller.links.length > 0 ? (
+            <div className="mt-6">
+              <SocialLinks links={seller.links} name={seller.displayName} />
+            </div>
+          ) : null}
         </div>
       </header>
 

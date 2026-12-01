@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { parsePriceToCents } from "@/lib/format";
 import type { SaleStatus } from "@/lib/pricing";
 import { updatePromotion } from "../actions";
-import { FieldError, FormMessage, initialActionState } from "./form-feedback";
+import { FieldError, FormMessage, initialActionState, keepValuesOnSubmit } from "./form-feedback";
 
 type PromotionValues = {
   ebookId: string;
@@ -62,7 +62,7 @@ export function PromotionForm({ values }: { values: PromotionValues }) {
   }
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form action={action} onSubmit={keepValuesOnSubmit(action)} className="space-y-5" noValidate>
       <input type="hidden" name="id" value={values.ebookId} />
       <PromotionStatus status={values.status} startsLabel={values.startsLabel} endsLabel={values.endsLabel} />
 

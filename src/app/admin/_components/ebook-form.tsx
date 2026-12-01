@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateEbook } from "../actions";
-import { FieldError, FormMessage, initialActionState } from "./form-feedback";
+import { FieldError, FormMessage, initialActionState, keepValuesOnSubmit } from "./form-feedback";
 
 type EbookFormValues = {
   id: string;
@@ -23,7 +23,7 @@ export function EbookForm({ ebook }: { ebook: EbookFormValues }) {
   const [state, action, pending] = useActionState(updateEbook, initialActionState);
 
   return (
-    <form action={action} className="space-y-6" noValidate>
+    <form action={action} onSubmit={keepValuesOnSubmit(action)} className="space-y-6" noValidate>
       <input type="hidden" name="id" value={ebook.id} />
 
       <div className="space-y-2">

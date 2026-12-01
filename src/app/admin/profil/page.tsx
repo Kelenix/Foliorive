@@ -40,6 +40,11 @@ async function Profile() {
             legalSiret: seller.legal_siret,
             contactEmail: seller.contact_email,
             vatNotice: seller.vat_notice,
+            linkTiktok: seller.link_tiktok ?? "",
+            linkInstagram: seller.link_instagram ?? "",
+            linkYoutube: seller.link_youtube ?? "",
+            linkFacebook: seller.link_facebook ?? "",
+            linkWebsite: seller.link_website ?? "",
           }}
         />
       </section>

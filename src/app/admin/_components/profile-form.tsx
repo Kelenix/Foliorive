@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { type ActionState, updateProfile } from "../actions";
-import { FieldError, FormMessage, initialActionState } from "./form-feedback";
+import { FieldError, FormMessage, initialActionState, keepValuesOnSubmit } from "./form-feedback";
 
 type ProfileValues = {
   displayName: string;
@@ -17,7 +17,14 @@ type ProfileValues = {
   legalSiret: string;
   contactEmail: string;
   vatNotice: string;
+  linkTiktok: string;
+  linkInstagram: string;
+  linkYoutube: string;
+  linkFacebook: string;
+  linkWebsite: string;
 };
+
+const LINK_INPUT = { autoCapitalize: "none", autoCorrect: "off", spellCheck: false, maxLength: 300 } as const;
 
 function Field({
   name,
@@ -47,7 +54,7 @@ export function ProfileForm({ profile }: { profile: ProfileValues }) {
   const [state, action, pending] = useActionState(updateProfile, initialActionState);
 
   return (
-    <form action={action} className="space-y-10" noValidate>
+    <form action={action} onSubmit={keepValuesOnSubmit(action)} className="space-y-10" noValidate>
       <fieldset className="space-y-6">
         <legend className="font-heading text-xl font-semibold">Ta boutique</legend>
         <Field name="displayName" label="Nom ou marque" defaultValue={profile.displayName} maxLength={80} state={state} />
@@ -62,6 +69,20 @@ export function ProfileForm({ profile }: { profile: ProfileValues }) {
           <Label htmlFor="bio">Bio</Label>
           <Textarea id="bio" name="bio" defaultValue={profile.bio} rows={4} maxLength={1000} />
           <FieldError state={state} name="bio" />
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-6">
+        <legend className="font-heading text-xl font-semibold">Tes réseaux</legend>
+        <p className="text-sm text-muted-foreground">
+          Écris @toncompte ou colle le lien de ton profil. Les icônes apparaissent sur ta page boutique.
+        </p>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field name="linkTiktok" label="TikTok" defaultValue={profile.linkTiktok} placeholder="@toncompte" state={state} {...LINK_INPUT} />
+          <Field name="linkInstagram" label="Instagram" defaultValue={profile.linkInstagram} placeholder="@toncompte" state={state} {...LINK_INPUT} />
+          <Field name="linkYoutube" label="YouTube" defaultValue={profile.linkYoutube} placeholder="@tachaine" state={state} {...LINK_INPUT} />
+          <Field name="linkFacebook" label="Facebook" defaultValue={profile.linkFacebook} placeholder="tapage" state={state} {...LINK_INPUT} />
+          <Field name="linkWebsite" label="Site web" defaultValue={profile.linkWebsite} placeholder="monsite.fr" state={state} {...LINK_INPUT} />
         </div>
       </fieldset>
 

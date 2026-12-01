@@ -107,14 +107,14 @@ isOneToOne: false
                   ]
                 },"sellers": {
                   Row: {
-                    "avatar_path": string | null,"banner_path": string | null,"bio": string,"contact_email": string,"created_at": string,"display_name": string,"id": string,"legal_address": string,"legal_name": string,"legal_siret": string,"slug": string,"updated_at": string,"user_id": string,"vat_notice": string
+                    "avatar_path": string | null,"banner_path": string | null,"bio": string,"contact_email": string,"created_at": string,"display_name": string,"id": string,"legal_address": string,"legal_name": string,"legal_siret": string,"link_facebook": string | null,"link_instagram": string | null,"link_tiktok": string | null,"link_website": string | null,"link_youtube": string | null,"slug": string,"updated_at": string,"user_id": string,"vat_notice": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"banner_path"?: string | null,"bio"?: string,"contact_email"?: string,"created_at"?: string,"display_name": string,"id"?: string,"legal_address"?: string,"legal_name"?: string,"legal_siret"?: string,"slug": string,"updated_at"?: string,"user_id": string,"vat_notice"?: string
+                    "avatar_path"?: string | null,"banner_path"?: string | null,"bio"?: string,"contact_email"?: string,"created_at"?: string,"display_name": string,"id"?: string,"legal_address"?: string,"legal_name"?: string,"legal_siret"?: string,"link_facebook"?: string | null,"link_instagram"?: string | null,"link_tiktok"?: string | null,"link_website"?: string | null,"link_youtube"?: string | null,"slug": string,"updated_at"?: string,"user_id": string,"vat_notice"?: string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"banner_path"?: string | null,"bio"?: string,"contact_email"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"legal_address"?: string,"legal_name"?: string,"legal_siret"?: string,"slug"?: string,"updated_at"?: string,"user_id"?: string,"vat_notice"?: string
+                    "avatar_path"?: string | null,"banner_path"?: string | null,"bio"?: string,"contact_email"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"legal_address"?: string,"legal_name"?: string,"legal_siret"?: string,"link_facebook"?: string | null,"link_instagram"?: string | null,"link_tiktok"?: string | null,"link_website"?: string | null,"link_youtube"?: string | null,"slug"?: string,"updated_at"?: string,"user_id"?: string,"vat_notice"?: string
                   }
                   Relationships: [
                     

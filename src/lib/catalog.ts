@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { EbookFormat } from "@/lib/format";
 import { effectivePrice } from "@/lib/pricing";
+import { SOCIAL_NETWORKS, type SocialNetwork } from "@/lib/social";
 import { publicMediaUrl } from "@/lib/storage";
 import { createPublicClient } from "@/lib/supabase/public";
 
@@ -139,7 +140,7 @@ export async function getPublishedEbook(slug: string): Promise<EbookDetail | nul
 }
 
 export type SellerShop = {
-  seller: PublicSeller & { bannerUrl: string | null };
+  seller: PublicSeller & { bannerUrl: string | null; links: { network: SocialNetwork; url: string }[] };
   ebooks: (EbookCard & { description: string })[];
 };
 
@@ -151,7 +152,7 @@ export async function getSellerShop(slug: string): Promise<SellerShop | null> {
   const supabase = createPublicClient();
   const { data: seller, error } = await supabase
     .from("sellers")
-    .select("id, slug, display_name, bio, avatar_path, banner_path")
+    .select("id, slug, display_name, bio, avatar_path, banner_path, link_tiktok, link_instagram, link_youtube, link_facebook, link_website")
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw new Error(`Boutique illisible : ${error.message}`);
@@ -173,6 +174,10 @@ export async function getSellerShop(slug: string): Promise<SellerShop | null> {
       bio: seller.bio,
       avatarUrl: publicMediaUrl(seller.avatar_path),
       bannerUrl: publicMediaUrl(seller.banner_path),
+      links: SOCIAL_NETWORKS.flatMap((network) => {
+        const url = seller[`link_${network}`];
+        return url ? [{ network, url }] : [];
+      }),
     },
     ebooks: ebooks.map((row) => ({ ...toCard(row), description: row.description })),
   };

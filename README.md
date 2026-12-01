@@ -49,7 +49,7 @@ L'administration, menu à gauche (tiroir sur téléphone) :
 | Provenance | Visites et ventes par source (TikTok, Instagram, Google, direct) et pays des acheteurs, sans cookie | tous |
 | État du système | Base, fichiers, Stripe, webhook, e-mails, assistant IA : fonctionne, à surveiller, en panne | administrateur |
 | Journal | Ventes, publications, promotions, livraisons, actions sur les comptes | tous |
-| Profil | Nom, bannière, photo, bio, adresse de la boutique, informations légales | vendeurs |
+| Profil | Nom, bannière, photo, bio, réseaux (TikTok, Instagram, YouTube, Facebook, site), adresse de la boutique, informations légales | vendeurs |
 
 Un vendeur ne voit que les chiffres de sa boutique ; l'administrateur voit toute la plateforme.
 
