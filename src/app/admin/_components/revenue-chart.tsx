@@ -83,25 +83,28 @@ export function RevenueChart({ data }: { data: Point[] }) {
           </div>
         ) : null}
       </div>
-      <table className="sr-only">
-        <caption>Revenus par jour</caption>
-        <thead>
-          <tr>
-            <th scope="col">Jour</th>
-            <th scope="col">Revenus</th>
-            <th scope="col">Ventes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((point) => (
-            <tr key={point.day}>
-              <td>{longDay.format(new Date(`${point.day}T00:00:00Z`))}</td>
-              <td>{money.format(point.cents / 100)}</td>
-              <td>{point.sales}</td>
+      {/* Masqué dans un bloc : un tableau ignore la hauteur de 1 px et agrandirait la page. */}
+      <div className="sr-only">
+        <table>
+          <caption>Revenus par jour</caption>
+          <thead>
+            <tr>
+              <th scope="col">Jour</th>
+              <th scope="col">Revenus</th>
+              <th scope="col">Ventes</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.map((point) => (
+              <tr key={point.day}>
+                <td>{longDay.format(new Date(`${point.day}T00:00:00Z`))}</td>
+                <td>{money.format(point.cents / 100)}</td>
+                <td>{point.sales}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

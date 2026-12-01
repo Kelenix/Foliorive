@@ -101,7 +101,7 @@ export function AdminNav({ access }: { access: NavAccess }) {
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-8 border-r border-encre/10 bg-papier px-4 py-6 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col gap-8 overflow-y-auto border-r border-encre/10 bg-papier px-4 py-6 lg:flex">
         <Title />
         <NavLinks access={access} />
       </aside>
@@ -125,7 +125,7 @@ export function AdminNav({ access }: { access: NavAccess }) {
       {open ? (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu d'administration">
           <button type="button" aria-label="Fermer le menu" className="absolute inset-0 bg-encre/40" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-xs flex-col gap-8 bg-papier px-4 py-6 shadow-xl motion-safe:animate-in motion-safe:slide-in-from-left motion-safe:duration-200">
+          <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-xs flex-col gap-8 overflow-y-auto bg-papier px-4 py-6 shadow-xl motion-safe:animate-in motion-safe:slide-in-from-left motion-safe:duration-200">
             <div className="flex items-center justify-between">
               <Title />
               <button type="button" onClick={() => setOpen(false)} aria-label="Fermer le menu" className="flex size-10 items-center justify-center rounded-xl hover:bg-secondary">

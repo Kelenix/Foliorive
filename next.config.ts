@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Bouton des outils Next.js (ordinateur uniquement) : à droite, pour ne pas cacher le menu de l'administration.
+  devIndicators: { position: "bottom-right" },
   images: {
     remotePatterns: [new URL(`${supabaseUrl.origin}/storage/v1/object/public/**`)],
     // Uniquement quand Supabase tourne en local (Docker) : jamais en production.
