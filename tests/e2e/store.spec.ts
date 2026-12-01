@@ -45,7 +45,8 @@ test.describe("vitrine", () => {
   test("la fiche porte les métadonnées de partage", async ({ page }) => {
     await page.goto("/ebooks/les-jardins-de-minuit");
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "Les Jardins de minuit");
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /les-jardins-de-minuit\.png$/);
+    // Image de partage générée en 1200 × 630 (couverture, titre, prix).
+    await expect(page.locator('meta[property="og:image"]').first()).toHaveAttribute("content", /\/ebooks\/les-jardins-de-minuit\/opengraph-image/);
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /Lila/);
   });
 

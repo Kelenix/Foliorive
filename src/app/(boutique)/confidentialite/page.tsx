@@ -54,10 +54,12 @@ export default function PrivacyPage() {
               l&apos;accès à ta page de confirmation de commande. Aucun cookie de publicité.
             </p>
             <p>
-              Pour savoir d&apos;où viennent les lecteurs, Foliorive compte les visites par jour et par origine
-              (TikTok, Instagram, Google, accès direct), sans cookie, sans adresse IP et sans identifiant.
-              L&apos;origine de ta visite est gardée dans ton navigateur le temps de l&apos;onglet, puis jointe à ta
-              commande si tu achètes.
+              Pour savoir d&apos;où viennent les lecteurs, Foliorive compte les visites par jour, par origine
+              (TikTok, Instagram, Google, accès direct…) et par pays, sans cookie, sans adresse IP et sans
+              identifiant. Le pays est estimé d&apos;après le fuseau horaire réglé sur ton appareil. Ces totaux sont
+              effacés au bout de 25 mois. L&apos;origine de ta visite est gardée dans ton navigateur le temps de
+              l&apos;onglet, puis jointe à ta commande si tu achètes. Si ton navigateur demande à ne pas être pisté
+              (« Do Not Track » ou « Global Privacy Control »), ta visite n&apos;est pas comptée.
             </p>
           </section>
           <section>

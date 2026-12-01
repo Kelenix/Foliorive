@@ -7,6 +7,8 @@ const visitSchema = z.object({
   page: z.enum(["accueil", "boutique", "ebook"]),
   sellerId: z.uuid().nullable().default(null),
   ebookId: z.uuid().nullable().default(null),
+  // Pays estimé d'après le fuseau horaire de l'appareil (aucune adresse IP n'est lue).
+  country: z.string().regex(/^[A-Z]{2}$/).nullable().default(null),
 });
 
 const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse/i;
@@ -32,6 +34,7 @@ export async function POST(request: Request) {
     p_page: visit.data.page,
     p_seller_id: visit.data.sellerId ?? undefined,
     p_ebook_id: visit.data.ebookId ?? undefined,
+    p_country: visit.data.country ?? undefined,
   });
   if (error) console.error("[visites] compteur non mis à jour", error.message);
   return new Response(null, { status: 204 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifySource, isTrafficSource, sourceLabel } from "./traffic";
+import { classifySource, isTrafficSource, sourceChannel, sourceLabel } from "./traffic";
 
 describe("classifySource", () => {
   it("lit d'abord le paramètre utm_source", () => {
@@ -27,6 +27,20 @@ describe("classifySource", () => {
     expect(classifySource({})).toBe("direct");
     expect(classifySource({ referrer: "pas une adresse" })).toBe("direct");
     expect(classifySource({ referrer: "https://foliorive.fr/ebooks/x", ownHost: "www.foliorive.fr" })).toBe("direct");
+  });
+
+  it("range les sources par canal d'arrivée", () => {
+    expect(classifySource({ referrer: "https://gemini.google.com/app" })).toBe("gemini.google.com");
+    expect(classifySource({ referrer: "https://checkout.stripe.com/c/pay" })).toBe("direct");
+    expect(sourceChannel("direct")).toBe("direct");
+    expect(sourceChannel("google")).toBe("moteurs");
+    expect(sourceChannel("duckduckgo.com")).toBe("moteurs");
+    expect(sourceChannel("tiktok")).toBe("reseaux");
+    expect(sourceChannel("t.co")).toBe("reseaux");
+    expect(sourceChannel("chatgpt.com")).toBe("assistants");
+    expect(sourceChannel("gemini.google.com")).toBe("assistants");
+    expect(sourceChannel("unblog.fr")).toBe("sites");
+    expect(sourceChannel("producthunt")).toBe("campagnes");
   });
 
   it("valide et nomme les sources comme la base", () => {

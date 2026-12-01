@@ -2,7 +2,7 @@ import "server-only";
 import { publicMediaUrl } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Enums } from "@/lib/supabase/database.types";
-import { sourceLabel, type TrafficSource } from "@/lib/traffic";
+import { CHANNEL_LABELS, type Channel, sourceChannel, sourceLabel, type TrafficSource } from "@/lib/traffic";
 
 /*
  * Chiffres de l'administration. Chaque fonction reçoit un périmètre déjà vérifié par la page :
@@ -272,7 +272,7 @@ export async function getRevenueSummary(scope: Scope, now = new Date()): Promise
 
 // Provenance -----------------------------------------------------------------------------------
 
-export type SourceStats = { source: TrafficSource; label: string; visits: number; sales: number; cents: number };
+export type SourceStats = { source: TrafficSource; label: string; channel: Channel; visits: number; sales: number; cents: number };
 export type CountryStats = { code: string; name: string; flag: string; sales: number; cents: number };
 
 const regionNames = new Intl.DisplayNames(["fr"], { type: "region" });
@@ -289,45 +289,107 @@ export const PROVENANCE_PERIODS = [
   { days: 365, label: "12 mois" },
 ] as const;
 
+type TrafficTotals = {
+  by_day: { day: string; views: number }[];
+  by_source: { source: TrafficSource; views: number }[];
+  by_country: { country: string | null; views: number }[];
+};
+
+export type ProvenanceDay = { day: string; visits: number; sales: number; cents: number };
+export type ChannelStats = { channel: Channel; label: string; visits: number; sales: number; cents: number };
+export type VisitorCountry = { code: string; name: string; flag: string; visits: number };
+
+function countryName(code: string) {
+  return { code, name: regionNames.of(code) ?? code, flag: flagOf(code) };
+}
+
 export async function getProvenance(scope: Scope, days: number = PERIOD_DAYS, now = new Date()) {
+  const dayList = Array.from({ length: days }, (_, index) => dayKey(new Date(now.getTime() - (days - 1 - index) * DAY_MS)));
   const since = new Date(now.getTime() - days * DAY_MS);
-  const [visits, orders] = await Promise.all([visitsSince(scope, since), settledOrdersSince(scope, since)]);
+  const [{ data, error }, orders] = await Promise.all([
+    createAdminClient().rpc("traffic_totals", { p_since: dayList[0], p_seller_id: scope ?? undefined }),
+    settledOrdersSince(scope, since),
+  ]);
+  if (error) throw new Error(`Visites illisibles : ${error.message}`);
+  const traffic = data as unknown as TrafficTotals;
   const paid = orders.filter((order) => order.status === "paid");
 
+  // Visites et ventes jour par jour, jours sans activité compris.
+  const byDay = new Map(dayList.map((day) => [day, { day, visits: 0, sales: 0, cents: 0 }]));
+  for (const row of traffic.by_day) {
+    const entry = byDay.get(row.day);
+    if (entry) entry.visits = row.views;
+  }
+  for (const order of paid) {
+    const entry = order.paid_at ? byDay.get(dayKey(new Date(order.paid_at))) : undefined;
+    if (entry) {
+      entry.sales += 1;
+      entry.cents += order.amount_cents;
+    }
+  }
+
   // Toutes les sources vues sur la période : réseaux connus, annuaires, campagnes, autres sites.
-  const seen = new Set<TrafficSource>([...visits.map((visit) => visit.source), ...paid.map((order) => order.source)]);
-  const sources: SourceStats[] = [...seen].map((source) => ({
-    source,
-    label: sourceLabel(source),
-    visits: visits.filter((visit) => visit.source === source).reduce((total, visit) => total + visit.views, 0),
-    sales: paid.filter((order) => order.source === source).length,
-    cents: paid.filter((order) => order.source === source).reduce((total, order) => total + order.amount_cents, 0),
-  }))
+  const visitsBySource = new Map(traffic.by_source.map((row) => [row.source, row.views]));
+  const seen = new Set<TrafficSource>([...visitsBySource.keys(), ...paid.map((order) => order.source)]);
+  const sources: SourceStats[] = [...seen]
+    .map((source) => {
+      const sold = paid.filter((order) => order.source === source);
+      return {
+        source,
+        label: sourceLabel(source),
+        channel: sourceChannel(source),
+        visits: visitsBySource.get(source) ?? 0,
+        sales: sold.length,
+        cents: sold.reduce((total, order) => total + order.amount_cents, 0),
+      };
+    })
     .filter((row) => row.visits > 0 || row.sales > 0)
     .sort((a, b) => b.visits - a.visits || b.sales - a.sales);
+
+  const channels: ChannelStats[] = (Object.keys(CHANNEL_LABELS) as Channel[])
+    .map((channel) => {
+      const rows = sources.filter((row) => row.channel === channel);
+      return {
+        channel,
+        label: CHANNEL_LABELS[channel],
+        visits: rows.reduce((total, row) => total + row.visits, 0),
+        sales: rows.reduce((total, row) => total + row.sales, 0),
+        cents: rows.reduce((total, row) => total + row.cents, 0),
+      };
+    })
+    .filter((row) => row.visits > 0 || row.sales > 0)
+    .sort((a, b) => b.visits - a.visits || b.sales - a.sales);
+
+  const visitorCountries: VisitorCountry[] = traffic.by_country
+    .map((row) => (row.country ? { ...countryName(row.country), visits: row.views } : { code: "??", name: "Pays inconnu", flag: "", visits: row.views }))
+    .sort((a, b) => b.visits - a.visits);
 
   const countries = new Map<string, CountryStats>();
   for (const order of paid) {
     const code = order.customer_country ?? "??";
     const entry =
-      countries.get(code) ??
-      (code === "??"
-        ? { code, name: "Pays inconnu", flag: "", sales: 0, cents: 0 }
-        : { code, name: regionNames.of(code) ?? code, flag: flagOf(code), sales: 0, cents: 0 });
+      countries.get(code) ?? (code === "??" ? { code, name: "Pays inconnu", flag: "", sales: 0, cents: 0 } : { ...countryName(code), sales: 0, cents: 0 });
     entry.sales += 1;
     entry.cents += order.amount_cents;
     countries.set(code, entry);
   }
 
+  const visits = traffic.by_day.reduce((total, row) => total + row.views, 0);
   return {
+    daily: [...byDay.values()] as ProvenanceDay[],
+    channels,
     sources,
+    visitorCountries,
     countries: [...countries.values()].sort((a, b) => b.sales - a.sales),
     totals: {
-      visits: visits.reduce((total, visit) => total + visit.views, 0),
+      visits,
       sales: paid.length,
+      cents: paid.reduce((total, order) => total + order.amount_cents, 0),
+      conversion: visits > 0 ? paid.length / visits : 0,
     },
   };
 }
+
 
 // Journal --------------------------------------------------------------------------------------
 

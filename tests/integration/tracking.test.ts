@@ -57,10 +57,15 @@ describe("mesure des visites", () => {
   });
 
   it("garde un annuaire ou une campagne sous son nom, sur la période choisie", async () => {
-    const body = { source: "producthunt", page: "ebook", sellerId: seller.id, ebookId: ebook.id };
+    const body = { source: "producthunt", page: "ebook", sellerId: seller.id, ebookId: ebook.id, country: "BE" };
     expect((await visit(body)).status).toBe(204);
+    expect((await visit({ ...body, country: "Belgique" })).status).toBe(400);
     const week = await getProvenance(seller.id, 7);
-    expect(week.sources.find((row) => row.source === "producthunt")).toMatchObject({ label: "producthunt", visits: 1 });
+    expect(week.sources.find((row) => row.source === "producthunt")).toMatchObject({ label: "producthunt", channel: "campagnes", visits: 1 });
+    expect(week.channels.find((row) => row.channel === "reseaux")).toMatchObject({ label: "Réseaux sociaux", visits: 3 });
+    expect(week.visitorCountries.find((row) => row.code === "BE")).toMatchObject({ name: "Belgique", visits: 1 });
+    expect(week.daily).toHaveLength(7);
+    expect(week.daily.at(-1)?.visits).toBe(4);
   });
 
   it("efface les compteurs de plus de 25 mois", async () => {

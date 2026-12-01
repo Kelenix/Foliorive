@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { countryFromTimeZone } from "@/lib/timezone-country";
 import { classifySource, isTrafficSource, type TrafficSource } from "@/lib/traffic";
 
 const SOURCE_KEY = "foliorive_origine";
@@ -52,7 +53,8 @@ export function VisitBeacon({
 }) {
   useEffect(() => {
     if (declinesTracking()) return;
-    const body = JSON.stringify({ source: resolveSource(), page, sellerId, ebookId });
+    const country = countryFromTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    const body = JSON.stringify({ source: resolveSource(), page, sellerId, ebookId, country });
     const sent = navigator.sendBeacon?.("/api/visite", new Blob([body], { type: "application/json" }));
     if (!sent) {
       // Mesure d'audience facultative : un échec ne doit jamais gêner la visite.

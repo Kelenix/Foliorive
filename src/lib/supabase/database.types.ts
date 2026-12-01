@@ -121,14 +121,14 @@ isOneToOne: false
                   ]
                 },"traffic_daily": {
                   Row: {
-                    "day": string,"ebook_id": string | null,"page": string,"seller_id": string | null,"source": string,"views": number
+                    "country": string | null,"day": string,"ebook_id": string | null,"page": string,"seller_id": string | null,"source": string,"views": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "day"?: string,"ebook_id"?: string | null,"page": string,"seller_id"?: string | null,"source": string,"views"?: number
+                    "country"?: string | null,"day"?: string,"ebook_id"?: string | null,"page": string,"seller_id"?: string | null,"source": string,"views"?: number
                   }
                   Update: {
-                    "day"?: string,"ebook_id"?: string | null,"page"?: string,"seller_id"?: string | null,"source"?: string,"views"?: number
+                    "country"?: string | null,"day"?: string,"ebook_id"?: string | null,"page"?: string,"seller_id"?: string | null,"source"?: string,"views"?: number
                   }
                   Relationships: [
                     {
@@ -164,7 +164,10 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "record_visit":
-{ Args: { "p_ebook_id"?: string,"p_page": string,"p_seller_id"?: string,"p_source": unknown }; Returns: undefined
+{ Args: { "p_country"?: string,"p_ebook_id"?: string,"p_page": string,"p_seller_id"?: string,"p_source": unknown }; Returns: undefined
+                           },
+"traffic_totals":
+{ Args: { "p_seller_id"?: string,"p_since": string }; Returns: Json
                            }
           }
           Enums: {

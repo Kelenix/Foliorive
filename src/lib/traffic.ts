@@ -59,5 +59,38 @@ export function classifySource(input: { utm?: string | null; referrer?: string |
     return "direct";
   }
   if (input.ownHost && host === input.ownHost.replace(/^www\./, "")) return "direct";
+  // Retour depuis la page de paiement : ce n'est pas une nouvelle origine.
+  if (/(^|\.)stripe\.com$/.test(host)) return "direct";
+  // Assistants IA gardés sous leur nom (Gemini n'est pas « Google »).
+  if (ASSISTANTS.test(host)) return host;
   return known(host) ?? (isTrafficSource(host) ? host : "autre");
+}
+
+// Canaux d'arrivée ------------------------------------------------------------------------------
+
+export type Channel = "direct" | "moteurs" | "reseaux" | "assistants" | "sites" | "campagnes" | "autre";
+
+export const CHANNEL_LABELS: Record<Channel, string> = {
+  direct: "Accès direct",
+  moteurs: "Moteurs de recherche",
+  reseaux: "Réseaux sociaux",
+  assistants: "Assistants IA",
+  sites: "Sites référents",
+  campagnes: "Campagnes et annuaires",
+  autre: "Autres",
+};
+
+const ENGINES = /^(google|bing)$|(^|\.)(duckduckgo\.com|qwant\.com|ecosia\.org|yahoo\.com|yandex\.[a-z]+|baidu\.com|search\.brave\.com|startpage\.com)$/;
+const SOCIAL =
+  /^(tiktok|instagram|facebook|youtube)$|(^|\.)(x\.com|t\.co|twitter\.com|linkedin\.com|lnkd\.in|pinterest\.[a-z.]+|pin\.it|snapchat\.com|reddit\.com|whatsapp\.com|wa\.me|t\.me|threads\.net)$/;
+export const ASSISTANTS = /(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|chat\.mistral\.ai)$/;
+
+/** Famille d'une source : un nom sans point vient d'un lien utm_source (campagne, annuaire). */
+export function sourceChannel(source: TrafficSource): Channel {
+  if (source === "direct") return "direct";
+  if (source === "autre") return "autre";
+  if (ASSISTANTS.test(source)) return "assistants";
+  if (ENGINES.test(source)) return "moteurs";
+  if (SOCIAL.test(source)) return "reseaux";
+  return source.includes(".") ? "sites" : "campagnes";
 }

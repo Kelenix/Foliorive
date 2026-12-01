@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-032 Page Provenance détaillée et pays des visiteurs
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (modèle fourni par l'utilisateur) · **Rôle** : ui-ux-designer
+- **Contexte** : l'utilisateur veut, comme sur son autre projet, des courbes par jour, les canaux d'arrivée, les principales sources et les pays des visiteurs, avec des pourcentages.
+- **Décision** : visites et ventes par jour en courbes lissées ; sources regroupées en canaux (accès direct, moteurs, réseaux sociaux, assistants IA, sites, campagnes) ; totaux calculés en base (`traffic_totals`) pour tenir sur 12 mois. Pays des visiteurs estimé dans le navigateur d'après le fuseau horaire de l'appareil, envoyé avec le signal de visite : ni adresse IP, ni cookie, ni base de géolocalisation à télécharger. Retour depuis Stripe compté en accès direct.
+- **Alternatives écartées** : géolocalisation par adresse IP (base à télécharger et à mettre à jour, donnée plus sensible) ; drapeaux (mal affichés sous Windows).
+- **Conséquences** : un fuseau peut couvrir plusieurs pays ; la page le dit (« estimé ») et la politique de confidentialité aussi.
+
 ## ADR-031 Kit d'acquisition
 
 - **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : seo-specialist

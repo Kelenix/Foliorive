@@ -35,7 +35,7 @@ D'après `docs/kit-acquisition-reutilisable.md`. États : ✅ en place · 🔧 e
 
 | # | Canal | État | Ce qui est fait ou reste à faire |
 |---|---|---|---|
-| 4.1 | Mesure par canal et liens `utm_source` | ✅ | visites sans cookie, source gardée jusqu'à l'achat, pays de l'acheteur ; toute valeur `utm_source` (annuaire, campagne) et tout site d'origine gardés sous leur nom ; période 7 jours, 30 jours, 90 jours ou 12 mois ; « Ne pas me pister » respecté ; compteurs effacés après 25 mois |
+| 4.1 | Mesure par canal et liens `utm_source` | ✅ | visites sans cookie, source gardée jusqu'à l'achat, pays des visiteurs (estimé par le fuseau horaire) et des acheteurs ; page Provenance avec courbes par jour, canaux d'arrivée et pourcentages ; toute valeur `utm_source` (annuaire, campagne) et tout site d'origine gardés sous leur nom ; période 7 jours, 30 jours, 90 jours ou 12 mois ; « Ne pas me pister » respecté ; compteurs effacés après 25 mois |
 | 4.2 | Google Search Console | ⏳ | le jour de la mise en ligne (tâche T10) |
 | 4.3 | Bing Webmaster Tools | ⏳ | le jour de la mise en ligne (tâche T10) |
 | 4.4 | Plan du site | ✅ | accueil, ebooks, toutes les boutiques, pages d'information ; vérifié par un test |
@@ -84,6 +84,7 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Historique
 
+- 1er déc. : page Provenance détaillée (visites et ventes par jour, canaux d'arrivée, principales sources, pays des visiteurs et des acheteurs, en pourcentages).
 - 1er déc. : kit d'acquisition mis en place (plan du site, robots.txt, données structurées, images de partage, questions fréquentes, à propos, llms.txt, mesure par canal ouverte aux annuaires et campagnes, période au choix, effacement après 25 mois).
 - 1er déc. : liens vers tes réseaux sur la page boutique (Profil, « Tes réseaux ») ; les formulaires gardent la saisie en cas d'erreur.
 - 1er déc. : extrait gratuit (« Lire un extrait gratuit » sur la fiche, envoyé depuis la page de l'ebook).
