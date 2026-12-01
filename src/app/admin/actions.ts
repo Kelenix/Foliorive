@@ -192,14 +192,18 @@ const EXTENSIONS: Record<string, string> = {
   "application/epub+zip": "epub",
 };
 
+/** Fichiers rattachés à la boutique plutôt qu'à un ebook. */
+const SELLER_LEVEL = new Set<UploadKind>(["avatar", "banner"]);
+
 function uploadPrefix(kind: UploadKind, sellerId: string, ebookId: string | null): string {
   if (kind === "avatar") return `avatars/${sellerId}`;
+  if (kind === "banner") return `banners/${sellerId}`;
   if (kind === "cover") return `covers/${sellerId}/${ebookId}`;
   return `${sellerId}/${ebookId}`;
 }
 
 const uploadRequestSchema = z.object({
-  kind: z.enum(["cover", "avatar", "pdf", "epub"]),
+  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub"]),
   ebookId: z.uuid().nullable(),
   size: z.number().int().positive(),
   type: z.string(),
@@ -224,7 +228,7 @@ export async function requestUpload(input: z.infer<typeof uploadRequestSchema>):
   if (size > rules.maxBytes) {
     return { ok: false, message: `Fichier trop lourd : ${rules.maxBytes / 1024 / 1024} Mo au maximum.` };
   }
-  if (kind !== "avatar" && (!ebookId || !(await getSellerEbook(context.seller.id, ebookId)))) {
+  if (!SELLER_LEVEL.has(kind) && (!ebookId || !(await getSellerEbook(context.seller.id, ebookId)))) {
     return { ok: false, message: "Ebook introuvable." };
   }
 
@@ -237,7 +241,7 @@ export async function requestUpload(input: z.infer<typeof uploadRequestSchema>):
 }
 
 const attachSchema = z.object({
-  kind: z.enum(["cover", "avatar", "pdf", "epub"]),
+  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub"]),
   ebookId: z.uuid().nullable(),
   path: z.string().regex(/^[a-z0-9/-]+\.(jpg|png|webp|pdf|epub)$/),
 });
@@ -253,12 +257,12 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
   const { kind, ebookId, path } = parsed.data;
   const sellerId = context.seller.id;
 
-  if (kind !== "avatar" && !ebookId) return { ok: false, message: "Ebook introuvable." };
+  if (!SELLER_LEVEL.has(kind) && !ebookId) return { ok: false, message: "Ebook introuvable." };
   if (!path.startsWith(`${uploadPrefix(kind, sellerId, ebookId)}/`)) {
     return { ok: false, message: "Fichier invalide." };
   }
-  const ebook = kind === "avatar" || !ebookId ? null : await getSellerEbook(sellerId, ebookId);
-  if (kind !== "avatar" && !ebook) return { ok: false, message: "Ebook introuvable." };
+  const ebook = SELLER_LEVEL.has(kind) || !ebookId ? null : await getSellerEbook(sellerId, ebookId);
+  if (!SELLER_LEVEL.has(kind) && !ebook) return { ok: false, message: "Ebook introuvable." };
 
   const rules = UPLOAD_RULES[kind];
   const admin = createAdminClient();
@@ -277,6 +281,9 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
   if (kind === "avatar") {
     previousPath = context.seller.avatar_path;
     await supabase.from("sellers").update({ avatar_path: path }).eq("id", sellerId).throwOnError();
+  } else if (kind === "banner") {
+    previousPath = context.seller.banner_path;
+    await supabase.from("sellers").update({ banner_path: path }).eq("id", sellerId).throwOnError();
   } else if (kind === "cover") {
     const { data: current } = await supabase.from("ebooks").select("cover_path").eq("id", ebook!.id).single().throwOnError();
     previousPath = current.cover_path;
@@ -310,7 +317,7 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
     if (error) console.error("[stockage] ancien fichier non supprimé", { previousPath, message: error.message });
   }
 
-  const labels = { cover: "Couverture", avatar: "Photo de profil", pdf: "Fichier PDF", epub: "Fichier EPUB" } as const;
+  const labels = { cover: "Couverture", avatar: "Photo de profil", banner: "Bannière de la boutique", pdf: "Fichier PDF", epub: "Fichier EPUB" } as const;
   await logActivity({
     action: "fichier.envoye",
     message: `${labels[kind]} enregistré${ebook ? ` pour « ${ebook.title} »` : ""}.`,

@@ -135,9 +135,12 @@ export async function getPublishedEbook(slug: string): Promise<EbookDetail | nul
   };
 }
 
-export async function getSellerShop(
-  slug: string,
-): Promise<{ seller: PublicSeller; ebooks: EbookCard[] } | null> {
+export type SellerShop = {
+  seller: PublicSeller & { bannerUrl: string | null };
+  ebooks: (EbookCard & { description: string })[];
+};
+
+export async function getSellerShop(slug: string): Promise<SellerShop | null> {
   "use cache";
   cacheTag(CATALOG_TAG);
   cacheLife("minutes");
@@ -145,7 +148,7 @@ export async function getSellerShop(
   const supabase = createPublicClient();
   const { data: seller, error } = await supabase
     .from("sellers")
-    .select("id, slug, display_name, bio, avatar_path")
+    .select("id, slug, display_name, bio, avatar_path, banner_path")
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw new Error(`Boutique illisible : ${error.message}`);
@@ -153,7 +156,7 @@ export async function getSellerShop(
 
   const { data: ebooks, error: ebooksError } = await supabase
     .from("ebooks")
-    .select(CARD_COLUMNS)
+    .select(`${CARD_COLUMNS}, description`)
     .eq("status", "published")
     .eq("seller_id", seller.id)
     .order("published_at", { ascending: false });
@@ -166,8 +169,9 @@ export async function getSellerShop(
       displayName: seller.display_name,
       bio: seller.bio,
       avatarUrl: publicMediaUrl(seller.avatar_path),
+      bannerUrl: publicMediaUrl(seller.banner_path),
     },
-    ebooks: ebooks.map(toCard),
+    ebooks: ebooks.map((row) => ({ ...toCard(row), description: row.description })),
   };
 }
 

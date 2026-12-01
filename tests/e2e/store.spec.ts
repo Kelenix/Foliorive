@@ -238,6 +238,29 @@ test.describe("menu d'administration", () => {
 });
 
 test.describe("espace vendeur @desktop", () => {
+  test("le vendeur change la bannière de sa boutique", async ({ page, context }) => {
+    await signInBrowser(context, DEMO_SELLER);
+    const admin = service();
+    const { data: before } = await admin.from("sellers").select("id, banner_path").eq("slug", "atelier-foliorive").single();
+    try {
+      await page.goto("/admin/profil");
+      await page.getByLabel(/(Ajouter|Remplacer) (une|la) bannière/).setInputFiles({ name: "banniere.png", mimeType: "image/png", buffer: PNG_1PX });
+      await expect(page.getByText("Fichier enregistré.").first()).toBeVisible();
+      const { data: after } = await admin.from("sellers").select("banner_path").eq("id", before!.id).single();
+      expect(after!.banner_path).toMatch(new RegExp(`^banners/${before!.id}/`));
+
+      await page.goto("/boutique/atelier-foliorive");
+      await expect(page.locator('img[src*="banners"]').first()).toBeVisible();
+    } finally {
+      // Remet la boutique de démo dans son état d'origine.
+      const { data: current } = await admin.from("sellers").select("banner_path").eq("id", before!.id).single();
+      if (current?.banner_path && current.banner_path !== before!.banner_path) {
+        await admin.storage.from("public-media").remove([current.banner_path]);
+      }
+      await admin.from("sellers").update({ banner_path: before!.banner_path }).eq("id", before!.id);
+    }
+  });
+
   test("le vendeur gère son catalogue et voit ses ventes", async ({ page, context }) => {
     // Long parcours complet (création, fichiers, publication, deux promotions) : plus de temps.
     test.slow();

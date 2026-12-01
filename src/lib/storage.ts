@@ -12,6 +12,7 @@ export const DOWNLOAD_LINK_TTL_SECONDS = 5 * 60;
 export const UPLOAD_RULES = {
   cover: { bucket: MEDIA_BUCKET, maxBytes: 5 * 1024 * 1024, types: ["image/jpeg", "image/png", "image/webp"] },
   avatar: { bucket: MEDIA_BUCKET, maxBytes: 5 * 1024 * 1024, types: ["image/jpeg", "image/png", "image/webp"] },
+  banner: { bucket: MEDIA_BUCKET, maxBytes: 5 * 1024 * 1024, types: ["image/jpeg", "image/png", "image/webp"] },
   pdf: { bucket: FILES_BUCKET, maxBytes: 50 * 1024 * 1024, types: ["application/pdf"] },
   epub: { bucket: FILES_BUCKET, maxBytes: 50 * 1024 * 1024, types: ["application/epub+zip"] },
 } as const;

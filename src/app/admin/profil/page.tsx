@@ -23,6 +23,7 @@ export default function ProfilePage() {
 async function Profile() {
   const { seller } = await requireSeller("/admin/profil");
   const avatarUrl = publicMediaUrl(seller.avatar_path);
+  const bannerUrl = publicMediaUrl(seller.banner_path);
 
   return (
     <>
@@ -44,6 +45,23 @@ async function Profile() {
       </section>
 
       <aside className="space-y-6">
+        <section className="space-y-4 rounded-3xl bg-papier p-5 ring-1 ring-encre/10 sm:p-6">
+          <h2 className="text-xl">Bannière de la boutique</h2>
+          <div className="relative aspect-[3/1] overflow-hidden rounded-2xl bg-vert">
+            {bannerUrl ? (
+              <Image src={bannerUrl} alt="Bannière actuelle" fill sizes="(min-width: 1280px) 30vw, 90vw" className="object-cover" />
+            ) : (
+              <p className="flex size-full items-center justify-center px-4 text-center text-sm text-ivoire/85">
+                Sans bannière, la boutique reprend les couleurs de ta dernière couverture.
+              </p>
+            )}
+          </div>
+          <UploadField
+            kind="banner"
+            label={bannerUrl ? "Remplacer la bannière" : "Ajouter une bannière"}
+            hint="JPG, PNG ou WebP, 5 Mo au maximum. Format large conseillé : 1500 × 500 pixels. Garde l'essentiel au centre : sur téléphone, les côtés sont un peu coupés."
+          />
+        </section>
         <section className="space-y-4 rounded-3xl bg-papier p-5 ring-1 ring-encre/10 sm:p-6">
           <h2 className="text-xl">Photo ou logo</h2>
           {avatarUrl ? (

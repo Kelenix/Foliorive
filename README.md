@@ -28,7 +28,7 @@ Resend.
 | Page | Rôle |
 |---|---|
 | `/` | Accueil « Trouve ta prochaine lecture. » et tous les ebooks publiés |
-| `/boutique/<slug>` | Ta page boutique (photo, bio, ebooks) : le lien à mettre en bio |
+| `/boutique/<slug>` | Ta page boutique (bannière, photo, bio, ebook à la une, bouton Partager) : le lien à mettre en bio |
 | `/ebooks/<slug>` | Fiche ebook, bouton « Acheter l'ebook » fixé en bas sur téléphone |
 | `/commande/<id>` | Confirmation : attente du paiement puis « Télécharger mon ebook » |
 | `/telechargement/<jeton>` | Lien reçu par e-mail, utilisable sans compte |
@@ -43,13 +43,13 @@ L'administration, menu à gauche (tiroir sur téléphone) :
 |---|---|---|
 | Vue d'ensemble | Revenus, ventes, visites et taux d'achat sur 30 jours, graphique, meilleurs ebooks, dernières ventes, alertes | tous |
 | Ebooks | Brouillons, couverture, PDF et EPUB, prix, **promotion** (prix réduit, dates, ancien prix barré), publier, copier le lien | vendeurs |
-| Utilisateurs | Tous les comptes, rôles, achats ; autoriser à vendre, nommer administrateur, bloquer | administrateur |
+| Utilisateurs | Tous les comptes en tableau (recherche, filtre par rôle) ; un clic sur un nom ouvre sa fiche : profil, achats, boutique, rôles, blocage | administrateur |
 | Revenus et paiements | Chiffres, graphique, toutes les ventes filtrées par statut, origine et pays, renvoi du lien | tous |
 | Intelligence artificielle | Assistant d'écriture : description, accroches TikTok et Instagram, texte de promotion, hashtags | vendeurs |
 | Provenance | Visites et ventes par source (TikTok, Instagram, Google, direct) et pays des acheteurs, sans cookie | tous |
 | État du système | Base, fichiers, Stripe, webhook, e-mails, assistant IA : fonctionne, à surveiller, en panne | administrateur |
 | Journal | Ventes, publications, promotions, livraisons, actions sur les comptes | tous |
-| Profil | Nom, photo, bio, adresse de la boutique, informations légales | vendeurs |
+| Profil | Nom, bannière, photo, bio, adresse de la boutique, informations légales | vendeurs |
 
 Un vendeur ne voit que les chiffres de sa boutique ; l'administrateur voit toute la plateforme.
 

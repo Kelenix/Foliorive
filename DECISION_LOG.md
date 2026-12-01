@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-028 Page boutique avec bannière
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur : page boutique jugée fade, bannière à pouvoir changer) · **Rôle** : ui-ux-designer
+- **Contexte** : les plateformes de vente d'ebooks des créateurs (Gumroad, Payhip, Stan Store) ouvrent toutes la page boutique sur une grande image, la photo du vendeur posée dessus, une courte bio, puis les produits en grandes cartes.
+- **Décision** : colonne `sellers.banner_path` (lecture publique, modification par le vendeur), envoi depuis Profil comme la photo (5 Mo, JPG, PNG ou WebP, format 3:1). Sans bannière, le fond reprend les couleurs de la dernière couverture, floutée, avec les couvertures au premier plan. En-tête : photo qui chevauche la bannière, nom, nombre d'ebooks, bouton « Partager » (partage natif sur téléphone). Le dernier ebook est mis « à la une » dans une grande carte avec le début du résumé, le prix et « Découvrir l'ebook ».
+- **Alternatives écartées** : un thème de couleurs par boutique (plus de réglages pour peu de gain) ; un carrousel (lent sur téléphone, peu lu).
+- **Conséquences** : la bannière sert aussi d'image de partage du lien de la boutique.
+
 ## ADR-027 Connexion par code à 6 chiffres
 
 - **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur : « il n'y a même pas l'interface de connexion ») · **Rôle** : security-engineer

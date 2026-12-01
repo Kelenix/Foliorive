@@ -5,11 +5,12 @@ import { Label } from "@/components/ui/label";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { attachUpload, requestUpload } from "../actions";
 
-type Kind = "cover" | "avatar" | "pdf" | "epub";
+type Kind = "cover" | "avatar" | "banner" | "pdf" | "epub";
 
 const ACCEPT: Record<Kind, string> = {
   cover: "image/jpeg,image/png,image/webp",
   avatar: "image/jpeg,image/png,image/webp",
+  banner: "image/jpeg,image/png,image/webp",
   pdf: "application/pdf,.pdf",
   epub: "application/epub+zip,.epub",
 };
