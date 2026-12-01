@@ -1,0 +1,3 @@
+#!/bin/sh
+# Bloque un commit qui contiendrait une clé secrète (voir scripts/verifier-secrets.mjs).
+exec node scripts/verifier-secrets.mjs

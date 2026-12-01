@@ -129,6 +129,23 @@ La commande affiche un lien d'accès direct à l'espace vendeur du compte de dé
 dont tu donnes l'adresse après `--`). Chaque lien ne sert qu'une fois. Ce raccourci est refusé
 en ligne.
 
+### Enregistrer ton travail et l'envoyer sur GitHub
+
+Une seule commande ajoute tous les fichiers, vérifie qu'aucune clé secrète ne part, crée le commit
+et l'envoie sur GitHub :
+
+```powershell
+npm run enregistrer -- "Ce que tu as changé"
+```
+
+Si une clé (Anthropic, Stripe, Supabase, Resend, Google) se trouve ailleurs que dans `.env.local`,
+la commande s'arrête et dit dans quel fichier. Le même contrôle protège aussi un `git commit` fait
+à la main. Après avoir cloné le projet sur un autre ordinateur, active-le une fois :
+
+```powershell
+git config core.hooksPath .githooks
+```
+
 ### Repartir de zéro
 
 `npm run db:reset` **efface toutes les données de ton ordinateur** (ebooks, ventes, comptes).

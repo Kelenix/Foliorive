@@ -84,6 +84,7 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Historique
 
+- 1er déc. : commande « npm run enregistrer » (ajout, commit et envoi sur GitHub en une fois) ; tout commit contenant une clé secrète est refusé.
 - 1er déc. : page Provenance détaillée (visites et ventes par jour, canaux d'arrivée, principales sources, pays des visiteurs et des acheteurs, en pourcentages).
 - 1er déc. : kit d'acquisition mis en place (plan du site, robots.txt, données structurées, images de partage, questions fréquentes, à propos, llms.txt, mesure par canal ouverte aux annuaires et campagnes, période au choix, effacement après 25 mois).
 - 1er déc. : liens vers tes réseaux sur la page boutique (Profil, « Tes réseaux ») ; les formulaires gardent la saisie en cas d'erreur.
