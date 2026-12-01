@@ -105,6 +105,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"reviews": {
+                  Row: {
+                    "author_name": string,"body": string,"created_at": string,"ebook_id": string,"id": string,"moderation_reason": string | null,"rating": number,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_name": string,"body"?: string,"created_at"?: string,"ebook_id": string,"id"?: string,"moderation_reason"?: string | null,"rating": number,"status"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "author_name"?: string,"body"?: string,"created_at"?: string,"ebook_id"?: string,"id"?: string,"moderation_reason"?: string | null,"rating"?: number,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_ebook_id_fkey"
+      columns: ["ebook_id"]
+isOneToOne: false
+      referencedRelation: "ebooks"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"sellers": {
                   Row: {
                     "avatar_path": string | null,"banner_path": string | null,"bio": string,"contact_email": string,"created_at": string,"display_name": string,"id": string,"legal_address": string,"legal_name": string,"legal_siret": string,"link_facebook": string | null,"link_instagram": string | null,"link_tiktok": string | null,"link_website": string | null,"link_youtube": string | null,"slug": string,"updated_at": string,"user_id": string,"vat_notice": string
@@ -148,7 +168,21 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "ebook_ratings": {
+                  Row: {
+                    "ebook_id": string | null,"rating_avg": number | null,"review_count": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_ebook_id_fkey"
+      columns: ["ebook_id"]
+isOneToOne: false
+      referencedRelation: "ebooks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "claim_guest_orders":

@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-033 Avis des lecteurs
+
+- **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : product-owner, security-engineer
+- **Contexte** : rassurer les nouveaux visiteurs avec les avis d'autres lecteurs, en respectant les règles françaises sur les avis en ligne (article L111-7-2 du Code de la consommation) : dire si les avis sont vérifiés, comment ils sont classés et modérés, ne pas écarter un avis parce qu'il est négatif, prévenir l'auteur d'un avis retiré et lui en donner la raison.
+- **Décision** : une note de 1 à 5 et un texte facultatif, un seul avis par acheteur et par ebook, signé d'un prénom ou pseudo choisi par l'auteur. Seul un compte qui a payé l'ebook peut écrire : la règle est en base (RLS), pas seulement dans l'écran. L'avis paraît tout de suite. Seul l'administrateur de la plateforme peut le masquer, pour une raison choisie dans une liste fermée ; l'auteur la voit sur la fiche. S'il corrige son avis, l'avis reparaît. Le vendeur voit les avis de ses ebooks mais ne peut pas les masquer. Le compte de l'auteur n'est jamais lisible publiquement. Note moyenne sur les cartes et dans les données structurées (étoiles possibles dans Google). Règles affichées sous les avis et dans les questions fréquentes.
+- **Alternatives écartées** : relecture avant publication (retard, travail pour l'administrateur) ; modération par le vendeur (conflit d'intérêts) ; avis ouverts à tous (faux avis) ; avis de démonstration dans les données de test (de faux avis ne doivent jamais pouvoir partir en ligne).
+- **Conséquences** : un avis publié ou masqué met à jour la vitrine aussitôt ; une ligne ajoutée à la main dans la base n'apparaît qu'au bout de quelques minutes (cache).
+
 ## ADR-032 Page Provenance détaillée et pays des visiteurs
 
 - **Date** : 2026-12-01 · **Statut** : Accepté (modèle fourni par l'utilisateur) · **Rôle** : ui-ux-designer

@@ -11,8 +11,10 @@ import { VisitBeacon } from "@/components/visit-beacon";
 import { type EbookDetail, getPublishedEbook, getSellerShop } from "@/lib/catalog";
 import { siteUrl } from "@/lib/env";
 import { formatLabel, formatList, formatPrice } from "@/lib/format";
+import { getEbookReviews, type Review, type ReviewSummary } from "@/lib/reviews";
 import { cn } from "@/lib/utils";
 import { BuyForm } from "./buy-form";
+import { RatingLink, ReviewsSection } from "./reviews-section";
 
 const saleEnd = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", timeZone: "Europe/Paris" });
 
@@ -51,14 +53,14 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
   const { slug } = await params;
   const ebook = await getPublishedEbook(slug);
   if (!ebook) notFound();
-  const { erreur } = await searchParams;
+  const [{ erreur }, { reviews, summary }] = await Promise.all([searchParams, getEbookReviews(ebook.id)]);
   const price = formatPrice(ebook.priceCents, ebook.currency);
 
   const [firstParagraph, ...otherParagraphs] = ebook.description.split(/\n\s*\n/).filter(Boolean);
 
   return (
     <>
-      <EbookStructuredData ebook={ebook} />
+      <EbookStructuredData ebook={ebook} reviews={reviews} summary={summary} />
       <VisitBeacon page="ebook" sellerId={ebook.sellerId} ebookId={ebook.id} />
       <Link href="/#catalogue" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-vert">
         <ArrowLeft className="size-4" aria-hidden="true" />
@@ -82,6 +84,7 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
             </Link>
             <h1 className="mt-3 text-4xl leading-[1.05] sm:text-6xl">{ebook.title}</h1>
             <p className="mt-4 text-lg text-muted-foreground">de {ebook.authorName}</p>
+            <RatingLink summary={summary} />
 
             <div className="mt-8">
               <PriceTag {...ebook} size="lg" />
@@ -142,6 +145,8 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
             </div>
           </section>
         ) : null}
+
+        <ReviewsSection ebook={ebook} reviews={reviews} summary={summary} />
       </article>
 
       <Suspense fallback={null}>
@@ -151,8 +156,8 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
   );
 }
 
-/** Livre en vente (prix du jour, disponibilité) et fil d'Ariane, pour les résultats enrichis. */
-function EbookStructuredData({ ebook }: { ebook: EbookDetail }) {
+/** Livre en vente (prix du jour, disponibilité, note des lecteurs) et fil d'Ariane, pour les résultats enrichis. */
+function EbookStructuredData({ ebook, reviews, summary }: { ebook: EbookDetail; reviews: Review[]; summary: ReviewSummary }) {
   const url = siteUrl(`/ebooks/${ebook.slug}`);
   const shopUrl = siteUrl(`/boutique/${ebook.seller.slug}`);
   return (
@@ -176,6 +181,24 @@ function EbookStructuredData({ ebook }: { ebook: EbookDetail }) {
               url,
               seller: { "@type": "Organization", name: ebook.seller.displayName, url: shopUrl },
             },
+            ...(summary.count > 0
+              ? {
+                  aggregateRating: {
+                    "@type": "AggregateRating",
+                    ratingValue: summary.average,
+                    reviewCount: summary.count,
+                    bestRating: 5,
+                    worstRating: 1,
+                  },
+                  review: reviews.slice(0, 5).map((review) => ({
+                    "@type": "Review",
+                    author: { "@type": "Person", name: review.authorName },
+                    datePublished: review.createdAt.slice(0, 10),
+                    reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5, worstRating: 1 },
+                    reviewBody: review.body || undefined,
+                  })),
+                }
+              : {}),
           },
           {
             "@type": "BreadcrumbList",

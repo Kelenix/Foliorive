@@ -7,7 +7,7 @@ Classées par effet attendu sur les ventes.
 |---|---|---|---|
 | 1 | Extrait gratuit : les premières pages à télécharger avant d'acheter | C'est ce qui convainc le plus d'acheter un ebook | ✅ fait |
 | 2 | Liens vers tes réseaux (TikTok, Instagram, YouTube) sur la page boutique | La boutique sert de lien en bio : on doit pouvoir revenir vers toi | ✅ fait |
-| 3 | Avis des lecteurs : étoiles et commentaires d'acheteurs vérifiés | Rassure les nouveaux visiteurs | à faire |
+| 3 | Avis des lecteurs : étoiles et commentaires d'acheteurs vérifiés | Rassure les nouveaux visiteurs | ✅ fait |
 | 4 | Codes promo, par exemple TIKTOK10 | Mesurer et récompenser une campagne précise | à faire |
 | 5 | Bloc « Ce que tu vas apprendre » et nombre de pages sur la fiche | On sait tout de suite ce qu'on achète | à faire |
 

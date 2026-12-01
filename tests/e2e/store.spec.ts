@@ -229,6 +229,90 @@ test.describe("après l'achat", () => {
   });
 });
 
+test.describe("avis des lecteurs", () => {
+  test("un visiteur est invité à se connecter, un lecteur sans achat ne peut pas écrire", async ({ page, context }) => {
+    await page.goto("/ebooks/petit-traite-du-cafe#avis");
+    await expect(page.getByRole("heading", { name: "Avis des lecteurs" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Me connecter pour donner mon avis" })).toBeVisible();
+
+    await signInBrowser(context, await createReader());
+    await page.reload();
+    await expect(page.getByText("Seuls les lecteurs qui ont acheté cet ebook peuvent donner un avis.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Publier mon avis" })).toHaveCount(0);
+  });
+
+  test("un acheteur publie son avis, visible sur la fiche et sur la carte", async ({ page, context }) => {
+    test.slow();
+    const reader = await createReader();
+    await createPaidOrder("petit-traite-du-cafe", { email: reader.email, userId: reader.id });
+    await signInBrowser(context, reader);
+
+    await page.goto("/ebooks/petit-traite-du-cafe#avis");
+    await page.getByRole("button", { name: "Publier mon avis" }).click();
+    await expect(page.getByText("Choisis une note.")).toBeVisible();
+
+    await page.getByRole("radio", { name: /^4 sur 5/ }).check({ force: true });
+    await page.getByLabel("Ton prénom ou un pseudo").fill("Camille");
+    await page.getByLabel("Ton avis (facultatif)").fill("Des recettes claires, je le relis souvent.");
+    await page.getByRole("button", { name: "Publier mon avis" }).click();
+    await expect(page.getByText("Merci ! Ton avis est publié.")).toBeVisible();
+
+    const review = page.locator("#avis").getByRole("article").filter({ hasText: "Des recettes claires" });
+    await expect(review).toContainText("Camille");
+    await expect(review).toContainText("Achat vérifié");
+    await expect(page.getByRole("link", { name: /avis vérifié/ })).toBeVisible();
+
+    // Correction : la note change, le texte reste.
+    await page.getByRole("radio", { name: /^5 sur 5/ }).check({ force: true });
+    await page.getByRole("button", { name: "Mettre à jour mon avis" }).click();
+    await expect(page.getByText("Ton avis est mis à jour.")).toBeVisible();
+    await expect(review.getByRole("img", { name: "5,0 sur 5" })).toBeVisible();
+
+    await page.goto("/");
+    await expect(page.getByRole("img", { name: "5,0 sur 5" }).first()).toBeVisible();
+
+    await page.goto("/bibliotheque");
+    await page.getByRole("link", { name: "Donner mon avis" }).click();
+    await expect(page).toHaveURL(/\/ebooks\/petit-traite-du-cafe#avis$/);
+    await expect(page.getByRole("heading", { name: "Ton avis" })).toBeVisible();
+  });
+
+  test("l'administrateur masque un avis : il disparaît et son auteur voit la raison", async ({ page, context, browser }) => {
+    test.slow();
+    const reader = await createReader();
+    await createPaidOrder("les-jardins-de-minuit", { email: reader.email, userId: reader.id });
+    const { data: ebook } = await service().from("ebooks").select("id").eq("slug", "les-jardins-de-minuit").single();
+    await service()
+      .from("reviews")
+      .insert({ ebook_id: ebook!.id, user_id: reader.id, author_name: "Promo", rating: 5, body: "Achetez aussi sur mon-site.example !" })
+      .throwOnError();
+
+    const admin = await createReader();
+    await service().from("platform_admins").insert({ user_id: admin.id });
+    await signInBrowser(context, admin);
+    await page.goto("/admin/avis");
+    const row = page.getByRole("listitem").filter({ hasText: "mon-site.example" });
+    await row.getByLabel("Raison").selectOption("publicite");
+    await row.getByRole("button", { name: "Masquer" }).click();
+    await expect(row.getByText("Avis masqué. Son auteur voit la raison sur la fiche.")).toBeVisible();
+    await expect(row).toContainText("Masqué : publicité ou lien vers un autre site");
+    await expect(row.getByRole("button", { name: "Afficher à nouveau" })).toBeVisible();
+
+    const visitor = await browser.newPage();
+    await visitor.goto("/ebooks/les-jardins-de-minuit#avis");
+    await expect(visitor.getByRole("heading", { name: "Avis des lecteurs" })).toBeVisible();
+    await expect(visitor.getByText("mon-site.example")).toHaveCount(0);
+    await visitor.close();
+
+    const authorContext = await browser.newContext();
+    await signInBrowser(authorContext, reader);
+    const author = await authorContext.newPage();
+    await author.goto("/ebooks/les-jardins-de-minuit#avis");
+    await expect(author.getByRole("alert")).toContainText("publicité ou lien vers un autre site");
+    await authorContext.close();
+  });
+});
+
 test.describe("connexion locale à l'espace vendeur", () => {
   test("le lien de npm run connexion:locale ouvre l'admin une seule fois", async ({ page }) => {
     const { data, error } = await service().auth.admin.generateLink({ type: "magiclink", email: DEMO_SELLER.email });

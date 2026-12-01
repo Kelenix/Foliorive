@@ -25,6 +25,8 @@ export type EbookCard = {
   coverUrl: string;
   formats: EbookFormat[];
   sellerId: string;
+  /** Note moyenne des avis publiés, ou null s'il n'y en a pas encore. */
+  rating: { average: number; count: number } | null;
 };
 
 export type EbookDetail = EbookCard & {
@@ -52,7 +54,7 @@ export type StoreOperator = {
 };
 
 const CARD_COLUMNS =
-  "id, slug, title, author_name, price_cents, sale_price_cents, sale_starts_at, sale_ends_at, currency, cover_path, seller_id, ebook_files(format)";
+  "id, slug, title, author_name, price_cents, sale_price_cents, sale_starts_at, sale_ends_at, currency, cover_path, seller_id, ebook_files(format), ebook_ratings(review_count, rating_avg)";
 
 type CardRow = {
   id: string;
@@ -67,6 +69,7 @@ type CardRow = {
   cover_path: string | null;
   seller_id: string;
   ebook_files: { format: EbookFormat }[];
+  ebook_ratings: { review_count: number | null; rating_avg: number | null }[];
 };
 
 function toCard(row: CardRow): EbookCard {
@@ -91,7 +94,13 @@ function toCard(row: CardRow): EbookCard {
     coverUrl: publicMediaUrl(row.cover_path) ?? "",
     formats: row.ebook_files.map((file) => file.format),
     sellerId: row.seller_id,
+    rating: ratingOf(row.ebook_ratings),
   };
+}
+
+function ratingOf(rows: CardRow["ebook_ratings"]): EbookCard["rating"] {
+  const [row] = rows;
+  return row?.review_count && row.rating_avg ? { average: row.rating_avg, count: row.review_count } : null;
 }
 
 /*

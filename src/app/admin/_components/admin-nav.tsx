@@ -9,6 +9,7 @@ import {
   LayoutGrid,
   LogOut,
   Menu,
+  MessageSquareText,
   ScrollText,
   ShieldCheck,
   Sparkles,
@@ -25,6 +26,7 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/admin", label: "Vue d'ensemble", icon: LayoutGrid, scope: "tous" },
   { href: "/admin/ebooks", label: "Ebooks", icon: BookOpen, scope: "vendeur" },
+  { href: "/admin/avis", label: "Avis des lecteurs", icon: MessageSquareText, scope: "tous" },
   { href: "/admin/utilisateurs", label: "Utilisateurs", icon: Users, scope: "admin" },
   { href: "/admin/revenus", label: "Revenus et paiements", icon: Euro, scope: "tous" },
   { href: "/admin/ia", label: "Intelligence artificielle", icon: Sparkles, scope: "vendeur" },

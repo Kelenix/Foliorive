@@ -8,7 +8,14 @@ import type { Tables } from "@/lib/supabase/database.types";
 export type CurrentUser = {
   id: string;
   email: string | null;
+  /** Prénom donné par Google, s'il y en a un (proposé comme nom sous un avis). */
+  firstName: string | null;
 };
+
+function firstNameFrom(metadata: Record<string, unknown>): string | null {
+  const full = [metadata.full_name, metadata.name].find((value) => typeof value === "string" && value.trim());
+  return typeof full === "string" ? (full.trim().split(/\s+/)[0] ?? null) : null;
+}
 
 export type SellerContext = {
   user: CurrentUser;
@@ -25,7 +32,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     console.error("[auth] lecture de la session impossible", error.message);
   }
   if (!data.user) return null;
-  return { id: data.user.id, email: data.user.email ?? null };
+  return { id: data.user.id, email: data.user.email ?? null, firstName: firstNameFrom(data.user.user_metadata ?? {}) };
 });
 
 /** Profil vendeur du compte connecté, ou null pour un lecteur ou un visiteur. */

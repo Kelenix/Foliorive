@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { formatRating, Stars } from "@/components/stars";
 import type { EbookCard as EbookCardData } from "@/lib/catalog";
 import { formatList, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -79,6 +80,16 @@ export function EbookCard({ ebook, priority }: { ebook: EbookCardData; priority?
           {ebook.title}
         </h3>
         <p className="text-sm text-muted-foreground">{ebook.authorName}</p>
+        {ebook.rating ? (
+          <p className="flex items-center gap-1.5 text-sm">
+            <Stars rating={ebook.rating.average} className="text-[0.8rem]" />
+            <span className="font-medium">{formatRating(ebook.rating.average)}</span>
+            <span className="text-muted-foreground">
+              ({ebook.rating.count}
+              <span className="sr-only"> avis</span>)
+            </span>
+          </p>
+        ) : null}
         <p className="flex flex-wrap items-baseline gap-x-2 pt-1">
           <PriceTag {...ebook} />
           <span className="text-xs text-muted-foreground">{formatList(ebook.formats)}</span>

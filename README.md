@@ -29,11 +29,11 @@ Resend.
 |---|---|
 | `/` | Accueil « Trouve ta prochaine lecture. » et tous les ebooks publiés |
 | `/boutique/<slug>` | Ta page boutique (bannière, photo, bio, ebook à la une, bouton Partager) : le lien à mettre en bio |
-| `/ebooks/<slug>` | Fiche ebook, bouton « Acheter l'ebook » fixé en bas sur téléphone |
+| `/ebooks/<slug>` | Fiche ebook, bouton « Acheter l'ebook » fixé en bas sur téléphone, avis des lecteurs |
 | `/commande/<id>` | Confirmation : attente du paiement puis « Télécharger mon ebook » |
 | `/telechargement/<jeton>` | Lien reçu par e-mail, utilisable sans compte |
 | `/connexion` | « Continuer avec Google » ou code à 6 chiffres reçu par e-mail (fonctionne aussi dans TikTok et Instagram) |
-| `/bibliotheque` | « Ma bibliothèque » du lecteur connecté |
+| `/bibliotheque` | « Ma bibliothèque » du lecteur connecté, avec « Donner mon avis » |
 | `/admin` | Administration (lien « Espace vendeur » en bas de chaque page), détaillée ci-dessous |
 | `/mentions-legales`, `/cgv`, `/confidentialite` | Pages légales remplies depuis ton profil |
 
@@ -43,6 +43,7 @@ L'administration, menu à gauche (tiroir sur téléphone) :
 |---|---|---|
 | Vue d'ensemble | Revenus, ventes, visites et taux d'achat sur 30 jours, graphique, meilleurs ebooks, dernières ventes, alertes | tous |
 | Ebooks | Brouillons, couverture, PDF et EPUB, prix, **promotion** (prix réduit, dates, ancien prix barré), publier, copier le lien | vendeurs |
+| Avis des lecteurs | Tous les avis, filtrés (affichés, masqués) ; l'administrateur masque un avis avec une raison que son auteur voit | tous (masquer : administrateur) |
 | Utilisateurs | Tous les comptes en tableau (recherche, filtre par rôle) ; un clic sur un nom ouvre sa fiche : profil, achats, boutique, rôles, blocage | administrateur |
 | Revenus et paiements | Chiffres, graphique, toutes les ventes filtrées par statut, origine et pays, renvoi du lien | tous |
 | Intelligence artificielle | Assistant d'écriture : description, accroches TikTok et Instagram, texte de promotion, hashtags | vendeurs |
@@ -408,7 +409,7 @@ dans le code : tout autre compte reste un compte lecteur.
 | `npm run lint` | ESLint (règles Next.js) |
 | `npm run typecheck` | TypeScript strict, routes typées |
 | `npm run test:unit` | Prix, adresses, jetons, détection TikTok et Instagram, gabarit e-mail |
-| `npm run test:integration` | Contre le Supabase local : règles d'accès, achat, webhook (signature, doublons, simultanés, paiement différé, remboursement), e-mail en échec et renvoi, téléchargements |
+| `npm run test:integration` | Contre le Supabase local : règles d'accès, avis réservés aux acheteurs, achat, webhook (signature, doublons, simultanés, paiement différé, remboursement), e-mail en échec et renvoi, téléchargements |
 | `npm run test:e2e` | Navigateur réel (téléphone et ordinateur) : vitrine, partage, connexion dans TikTok, accès protégés, confirmation, lien e-mail, bibliothèque, espace vendeur avec envoi de fichiers |
 | `npm run build` | Build de production |
 

@@ -20,6 +20,10 @@ export default function PrivacyPage() {
               <li>Ton adresse e-mail, saisie au paiement, pour t&apos;envoyer ton ebook.</li>
               <li>Le détail de tes commandes (ebook, montant, date, statut).</li>
               <li>Si tu te connectes avec Google : ton adresse e-mail Google et un identifiant de compte.</li>
+              <li>
+                Si tu donnes un avis : le prénom ou pseudo que tu choisis, ta note et ton texte, affichés
+                publiquement sur la fiche de l&apos;ebook. Ton adresse e-mail n&apos;y apparaît jamais.
+              </li>
             </ul>
             <p>Tes données bancaires sont traitées par Stripe et ne nous parviennent jamais.</p>
           </section>
@@ -35,7 +39,8 @@ export default function PrivacyPage() {
             <h2>Durée de conservation</h2>
             <p>
               Les commandes sont conservées 10 ans, durée imposée pour les pièces comptables. Ton compte est
-              conservé tant que tu ne demandes pas sa suppression.
+              conservé tant que tu ne demandes pas sa suppression. Un avis reste publié jusqu&apos;à ce que tu le
+              supprimes depuis la fiche de l&apos;ebook, ou que ton compte soit supprimé.
             </p>
           </section>
           <section>

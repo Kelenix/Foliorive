@@ -1,3 +1,4 @@
+import { Star } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -68,6 +69,12 @@ async function Library() {
                 <div className="[&_a]:max-w-xs [&>div]:items-start">
                   <DownloadButtons formats={item.formats} query={{ commande: item.orderId }} />
                 </div>
+                {item.slug ? (
+                  <Link href={`/ebooks/${item.slug}#avis`} className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-vert underline underline-offset-4">
+                    <Star className="size-4" aria-hidden="true" />
+                    Donner mon avis
+                  </Link>
+                ) : null}
               </div>
             </li>
           ))}

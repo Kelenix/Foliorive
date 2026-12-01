@@ -17,9 +17,9 @@ Mis à jour le 1er décembre 2026.
 | | Étape | Avancement | Ce qu'il reste |
 |---|---|---|---|
 | ✅ | 1. Comprendre ton besoin, faire le plan | `██████████` 100 % | rien |
-| ✅ | 2. Vitrine (accueil, boutique, fiches) avec le nouveau design | `██████████` 100 % | rien |
+| ✅ | 2. Vitrine (accueil, boutique, fiches, avis des lecteurs) avec le nouveau design | `██████████` 100 % | rien |
 | 🟡 | 3. Paiement Stripe et envoi du livre par e-mail | `████████░░` 80 % | tester avec tes comptes Stripe et Resend |
-| ✅ | 4. Administration : vue d'ensemble, ebooks, utilisateurs, revenus, provenance, état du système, journal, profil | `██████████` 100 % | rien |
+| ✅ | 4. Administration : vue d'ensemble, ebooks, avis des lecteurs, utilisateurs, revenus, provenance, état du système, journal, profil | `██████████` 100 % | rien |
 | ✅ | 5. Promotions (prix promo, dates, ancien prix barré) | `██████████` 100 % | rien |
 | 🟡 | 6. Assistant d'écriture IA | `████████░░` 80 % | ajouter ta clé Anthropic pour l'essayer |
 | 🟡 | 7. Connexion (Google ou code par e-mail) et « Ma bibliothèque » | `█████████░` 95 % | tester la vraie connexion Google ; le code par e-mail marche déjà |
@@ -41,7 +41,7 @@ D'après `docs/kit-acquisition-reutilisable.md`. États : ✅ en place · 🔧 e
 | 4.4 | Plan du site | ✅ | accueil, ebooks, toutes les boutiques, pages d'information ; vérifié par un test |
 | 4.5 | `robots.txt` et `noindex` | ✅ | seules les routes techniques sont bloquées ; pages privées en `noindex` |
 | 4.6 | Adresses canoniques | ✅ | sur toutes les pages publiques ; pas de `hreflang` (site en français seulement) |
-| 4.7 | Données structurées et nom du site | ✅ | accueil (Foliorive, site, éditeur), fiche ebook (livre, prix du jour, fil d'Ariane), questions fréquentes ; domaine écrit dans le pied de page |
+| 4.7 | Données structurées et nom du site | ✅ | accueil (Foliorive, site, éditeur), fiche ebook (livre, prix du jour, note des lecteurs, fil d'Ariane), questions fréquentes ; domaine écrit dans le pied de page |
 | 4.8 | Aperçu de partage | ✅ | image 1200 × 630 : Foliorive pour l'accueil, couverture, titre et prix pour chaque ebook |
 | 4.9 | Performance et accessibilité | ✅ | test sur 4 largeurs (375 à 1440 px), aucun débordement ; ⏳ Lighthouse sur le vrai domaine après la mise en ligne |
 | 4.10 | Articles de conseils | 📅 | semaines 1 à 4, après une étude de mots-clés |
@@ -76,14 +76,15 @@ Revue chaque lundi après la mise en ligne : tâche T11.
 
 Le détail : `docs/manual-tasks.md`.
 
-## Preuves de vérification (1er décembre 2026, après le kit d'acquisition)
+## Preuves de vérification (1er décembre 2026, après les avis des lecteurs)
 
-- ✅ 96 tests automatiques réussis : règles d'accès, paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites par source et effacement après 25 mois, liens vers les réseaux.
-- ✅ 29 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, achat, connexion par code, bibliothèque, administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, image de partage, aucun débordement sur 4 largeurs.
+- ✅ 107 tests automatiques réussis : règles d'accès, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
+- ✅ 34 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, achat, connexion par code, bibliothèque, avis (publier, corriger, masquer), administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, aucun débordement sur 4 largeurs.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
 
+- 1er déc. : avis des lecteurs. Seuls les acheteurs peuvent noter et commenter (« Achat vérifié »). La note moyenne s'affiche sur les cartes, la fiche et dans Google. L'administrateur peut masquer un avis pour une raison que son auteur voit. Lien « Donner mon avis » dans « Ma bibliothèque ».
 - 1er déc. : commande « npm run enregistrer » (ajout, commit et envoi sur GitHub en une fois) ; tout commit contenant une clé secrète est refusé.
 - 1er déc. : page Provenance détaillée (visites et ventes par jour, canaux d'arrivée, principales sources, pays des visiteurs et des acheteurs, en pourcentages).
 - 1er déc. : kit d'acquisition mis en place (plan du site, robots.txt, données structurées, images de partage, questions fréquentes, à propos, llms.txt, mesure par canal ouverte aux annuaires et campagnes, période au choix, effacement après 25 mois).

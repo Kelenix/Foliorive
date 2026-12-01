@@ -60,7 +60,7 @@ describe("création de la session de paiement", () => {
   it("préremplit l'e-mail et associe la commande au compte connecté", async () => {
     const create = mockStripeSession();
     const buyer = await createUser();
-    const result = await startCheckout(published.id, { id: buyer.id, email: buyer.email });
+    const result = await startCheckout(published.id, { id: buyer.id, email: buyer.email, firstName: null });
     if (!result.ok) throw new Error("paiement refusé");
 
     expect(create.mock.calls[0][0]?.customer_email).toBe(buyer.email);
