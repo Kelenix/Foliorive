@@ -6,6 +6,7 @@ import { requireSeller } from "@/lib/auth";
 import { AdminSkeleton } from "../_components/admin-skeleton";
 import { PageHeader } from "../_components/dashboard";
 import { WritingAssistant } from "../_components/writing-assistant";
+import { COMPILER_INDEXES } from "next/dist/shared/lib/constants";
 
 export const metadata: Metadata = { title: "Intelligence artificielle" };
 
@@ -44,3 +45,4 @@ async function Ai({ searchParams }: Pick<PageProps<"/admin/ia">, "searchParams">
     </>
   );
 }
+
