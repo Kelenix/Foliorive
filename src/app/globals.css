@@ -108,3 +108,25 @@
     }
   }
 }
+
+/*
+ * Apparition au défilement : chaque bloc marqué « apparait » glisse et se dévoile en entrant
+ * dans l'écran. Uniquement en CSS, sans JavaScript ; ignoré par les navigateurs qui ne le gèrent
+ * pas et quand l'appareil demande moins d'animations : le contenu reste alors simplement affiché.
+ */
+@keyframes apparait {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .apparait {
+      animation: apparait linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}

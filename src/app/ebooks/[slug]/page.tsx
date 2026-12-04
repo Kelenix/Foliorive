@@ -147,7 +147,7 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
         </div>
 
         {ebook.learningPoints.length > 0 ? (
-          <section aria-labelledby="apprendre-titre" className="mt-10 rounded-[2rem] bg-peche-pale p-6 sm:p-8">
+          <section aria-labelledby="apprendre-titre" className="apparait mt-10 rounded-[2rem] bg-peche-pale p-6 sm:p-8">
             <h2 id="apprendre-titre" className="text-2xl">
               Ce que tu vas apprendre
             </h2>
@@ -165,7 +165,7 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
         {/* Résumé sur toute la largeur utile, avec l'essentiel à côté : plus de colonne étroite ni de vide à droite. */}
         <div className="mt-10 grid gap-8 border-t border-encre/10 pt-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12">
           {firstParagraph ? (
-            <section aria-labelledby="resume-titre">
+            <section aria-labelledby="resume-titre" className="apparait">
               <h2 id="resume-titre" className="text-2xl">
                 Résumé
               </h2>
@@ -300,7 +300,7 @@ async function MoreFromSeller({ sellerSlug, sellerName, currentId }: { sellerSlu
   if (others.length === 0) return null;
   return (
     <section className="mt-14">
-      <h2 className="text-3xl">Aussi chez {sellerName}</h2>
+      <h2 className="apparait text-3xl">Aussi chez {sellerName}</h2>
       <div className="mt-6">
         <EbookGrid ebooks={others} priorityCount={0} />
       </div>

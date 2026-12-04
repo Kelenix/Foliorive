@@ -84,6 +84,8 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Historique
 
+- 4 déc. : plus d'animations. Au survol, un livre se soulève, s'incline, sa couverture grossit légèrement avec un reflet ; boutiques et catégories se soulèvent aussi. Les sections et les cartes glissent en douceur en entrant dans l'écran (CSS seul, coupé si l'appareil demande moins de mouvement). Bouton de connexion : icône ronde sur téléphone, bouton vert « Se connecter » sur ordinateur.
+
 - 4 déc. : accueil avec ton image de fond (coin de lecture) sur toute la largeur de l'écran, couvertures posées directement sur la scène, plus grandes. Image convertie de 3,4 Mo à 68 Ko.
 
 - 4 déc. : extrait gratuit protégé. Il ne contient plus que les 3 premières pages du PDF, découpées par le site (« Créer l'extrait » dans l'administration, plus d'envoi de fichier). Le PDF est envoyé directement par le site, sans lien vers le fichier stocké, et recoupé à 3 pages à chaque envoi : les extraits déjà en ligne sont donc protégés eux aussi. Les extraits EPUB sont retirés.

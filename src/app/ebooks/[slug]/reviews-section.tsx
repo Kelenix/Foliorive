@@ -38,7 +38,7 @@ export function ReviewsSection({
   summary: ReviewSummary;
 }) {
   return (
-    <section id="avis" aria-labelledby="avis-titre" className="mt-10 scroll-mt-24 border-t border-encre/10 pt-8">
+    <section id="avis" aria-labelledby="avis-titre" className="apparait mt-10 scroll-mt-24 border-t border-encre/10 pt-8">
       <h2 id="avis-titre" className="text-2xl">
         Avis des lecteurs
       </h2>

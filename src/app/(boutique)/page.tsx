@@ -181,7 +181,7 @@ async function Promotions() {
   if (onSale.length === 0) return null;
   return (
     <section className="mt-14 bg-peche-pale">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="apparait mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <h2 className="text-3xl sm:text-4xl">En promotion</h2>
         <p className="mt-2 text-muted-foreground">Prix réduit pour quelques jours. Le prix affiché est celui que tu paies.</p>
         <div className="mt-8">
@@ -217,8 +217,8 @@ function Promises() {
     <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6 lg:px-8">
       <ul className="grid gap-8 border-y border-encre/10 py-8 sm:grid-cols-3">
         {PROMISES.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex gap-4">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-peche-pale text-vert">
+          <li key={title} className="apparait group flex gap-4">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-peche-pale text-vert transition-transform duration-300 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110">
               <Icon className="size-5" aria-hidden="true" />
             </span>
             <div>
@@ -237,12 +237,15 @@ async function Shops() {
   if (sellers.length === 0) return null;
   return (
     <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6 lg:px-8">
-      <h2 className="text-3xl sm:text-4xl">{sellers.length > 1 ? "Les boutiques" : "La boutique"}</h2>
+      <h2 className="apparait text-3xl sm:text-4xl">{sellers.length > 1 ? "Les boutiques" : "La boutique"}</h2>
       <ul className={cn("mt-6 grid gap-5", sellers.length > 1 && "md:grid-cols-2")}>
         {sellers.slice(0, 4).map((seller) => (
-          <li key={seller.id}>
-            <Link href={`/boutique/${seller.slug}`} className="flex items-center gap-5 rounded-3xl bg-papier p-5 ring-1 ring-encre/10 hover:ring-vert sm:p-6">
-              <span className="relative size-20 shrink-0 overflow-hidden rounded-full bg-peche">
+          <li key={seller.id} className="apparait">
+            <Link
+              href={`/boutique/${seller.slug}`}
+              className="group flex items-center gap-5 rounded-3xl bg-papier p-5 ring-1 ring-encre/10 transition duration-300 hover:shadow-[0_18px_40px_-20px_rgba(28,41,40,0.35)] hover:ring-vert motion-safe:hover:-translate-y-1 sm:p-6"
+            >
+              <span className="relative size-20 shrink-0 overflow-hidden rounded-full bg-peche transition-transform duration-300 motion-safe:group-hover:scale-105">
                 {seller.avatarUrl ? (
                   <Image src={seller.avatarUrl} alt="" fill sizes="80px" className="object-cover" />
                 ) : (

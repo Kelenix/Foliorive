@@ -1,4 +1,4 @@
-import { LibraryBig, LogIn, ShieldCheck } from "lucide-react";
+import { LibraryBig, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/logo";
@@ -12,9 +12,13 @@ async function AccountLinks() {
   const user = await getCurrentUser();
   if (!user) {
     return (
-      <Link href="/connexion" className={pill}>
-        <LogIn className="size-4" aria-hidden="true" />
-        Se connecter
+      // Téléphone : une icône ronde. Ordinateur : un bouton « Se connecter », sans icône.
+      <Link
+        href="/connexion"
+        className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-encre/15 bg-papier text-encre transition duration-200 hover:border-vert hover:text-vert sm:size-auto sm:h-10 sm:border-transparent sm:bg-vert sm:px-5 sm:text-sm sm:font-semibold sm:text-ivoire sm:hover:bg-vert-nuit sm:hover:text-ivoire motion-safe:sm:hover:-translate-y-0.5"
+      >
+        <UserRound className="size-5 sm:hidden" aria-hidden="true" />
+        <span className="max-sm:sr-only">Se connecter</span>
       </Link>
     );
   }

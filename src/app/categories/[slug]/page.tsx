@@ -100,7 +100,7 @@ async function Shelf({ params }: Pick<PageProps<"/categories/[slug]">, "params">
           </p>
         )}
       </div>
-      <section className="mt-20">
+      <section className="apparait mt-14">
         <h2 className="text-2xl">Toutes les catégories</h2>
         <Suspense fallback={null}>
           <CategoryLinks current={category.slug} className="mt-6" />

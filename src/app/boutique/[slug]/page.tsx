@@ -88,13 +88,13 @@ async function Shop({ params }: Pick<PageProps<"/boutique/[slug]">, "params">) {
       </header>
 
       {featured ? (
-        <section aria-labelledby="a-la-une" className="mt-10">
+        <section aria-labelledby="a-la-une" className="apparait mt-10">
           <h2 id="a-la-une" className="sr-only">
             À la une
           </h2>
           <Link
             href={`/ebooks/${featured.slug}`}
-            className="group grid items-center gap-8 rounded-[2rem] bg-peche-pale p-6 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-12 sm:p-10"
+            className="group grid items-center gap-8 rounded-[2rem] bg-peche-pale p-6 transition-shadow duration-300 hover:shadow-[0_24px_50px_-28px_rgba(28,41,40,0.4)] sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:gap-12 sm:p-10"
           >
             <div className="mx-auto w-44 transition-transform duration-300 motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-1 sm:w-full">
               <BookCover src={featured.coverUrl} title={featured.title} sizes="240px" priority />
@@ -120,7 +120,7 @@ async function Shop({ params }: Pick<PageProps<"/boutique/[slug]">, "params">) {
 
       {others.length > 0 ? (
         <section aria-labelledby="tous" className="mt-12">
-          <h2 id="tous" className="text-3xl">
+          <h2 id="tous" className="apparait text-3xl">
             Ses autres ebooks
           </h2>
           <div className="mt-6">

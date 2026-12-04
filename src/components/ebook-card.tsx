@@ -29,7 +29,19 @@ export function BookCover({
         className,
       )}
     >
-      <Image src={src} alt={`Couverture de ${title}`} fill sizes={sizes} priority={priority} className="object-cover" />
+      <Image
+        src={src}
+        alt={`Couverture de ${title}`}
+        fill
+        sizes={sizes}
+        priority={priority}
+        className="object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
+      />
+      {/* Reflet qui balaie la couverture au survol d'un lien parent (classe group). */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 -left-full w-2/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent motion-safe:transition-[left] motion-safe:duration-700 motion-safe:ease-out motion-safe:group-hover:left-[130%]"
+      />
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[7%] bg-gradient-to-r from-encre/30 via-white/15 to-transparent" />
       <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-encre/10" />
     </div>
@@ -69,14 +81,18 @@ export function PriceTag({
 export function EbookCard({ ebook, priority }: { ebook: EbookCardData; priority?: boolean }) {
   return (
     <Link href={`/ebooks/${ebook.slug}`} className="group block rounded-lg">
-      <BookCover
-        src={ebook.coverUrl}
-        title={ebook.title}
-        priority={priority}
-        sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
-      />
+      {/* Au survol, le livre se soulève et s'incline légèrement, son ombre s'allonge. */}
+      <div className="transition-transform duration-300 ease-out motion-safe:group-hover:-translate-y-2 motion-safe:group-hover:-rotate-1 motion-safe:group-focus-visible:-translate-y-2">
+        <BookCover
+          src={ebook.coverUrl}
+          title={ebook.title}
+          priority={priority}
+          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 46vw"
+          className="transition-shadow duration-300 group-hover:shadow-[0_2px_4px_rgba(28,41,40,0.14),0_30px_48px_-16px_rgba(28,41,40,0.55)]"
+        />
+      </div>
       <div className="mt-4 space-y-1">
-        <h3 className="text-lg leading-snug group-hover:underline group-hover:decoration-peche group-hover:decoration-2 group-hover:underline-offset-4">
+        <h3 className="text-lg leading-snug transition-colors group-hover:text-vert group-hover:underline group-hover:decoration-peche group-hover:decoration-2 group-hover:underline-offset-4">
           {ebook.title}
         </h3>
         <p className="text-sm text-muted-foreground">{ebook.authorName}</p>
@@ -103,7 +119,7 @@ export function EbookGrid({ ebooks, priorityCount = 2 }: { ebooks: EbookCardData
   return (
     <ul className="grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 sm:gap-x-8 lg:grid-cols-4">
       {ebooks.map((ebook, index) => (
-        <li key={ebook.id}>
+        <li key={ebook.id} className="apparait">
           <EbookCard ebook={ebook} priority={index < priorityCount} />
         </li>
       ))}
