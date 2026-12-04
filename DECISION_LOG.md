@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-039 Visites comptées au premier geste, sans robots ni équipe
+
+- **Date** : 2026-12-04 · **Statut** : Accepté (« Oui, filtre-les ») · **Rôle** : backend-engineer
+- **Contexte** : le jour de la mise en ligne, 13 visites comptées dont environ 7 robots au navigateur réaliste (le filtre par nom de navigateur ne les voyait pas) et plusieurs passages du propriétaire.
+- **Décision** : la visite part au premier geste (souris, toucher, clavier, défilement), une seule fois par page ; les navigateurs pilotés (`navigator.webdriver`) ne comptent pas ; `/api/visite` ignore un vendeur ou un administrateur connecté (session vérifiée seulement si un cookie de connexion existe). Toujours aucun cookie de mesure ni adresse IP. Visites du 4 déc. remises à zéro en production.
+- **Alternatives écartées** : liste d'adresses IP de robots (donnée personnelle, à tenir à jour) ; outil de mesure externe (cookies, bannière).
+- **Conséquences** : un visiteur qui repart sans aucun geste n'est plus compté (chiffres un peu plus bas, mais fiables). Un robot qui simule des gestes reste possible, mais rare.
+
 ## ADR-038 E-mails envoyés depuis foliorive@kelenix.com
 
 - **Date** : 2026-12-04 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : devops-engineer

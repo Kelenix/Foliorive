@@ -1,6 +1,9 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getOverview, getProvenance } from "@/lib/admin-stats";
 import { anonClient, cleanup, createEbook, createPendingOrder, createSeller, createUser, serviceClient, signIn, type TestUser } from "./fixtures";
+
+const auth = vi.hoisted(() => ({ staff: false }));
+vi.mock("@/lib/auth", () => ({ getAdminContext: async () => (auth.staff ? { isPlatformAdmin: true } : null) }));
 
 const { POST } = await import("@/app/api/visite/route");
 
@@ -20,12 +23,12 @@ afterAll(async () => {
   await cleanup();
 });
 
-function visit(body: unknown, userAgent = "Mozilla/5.0 (iPhone)") {
+function visit(body: unknown, userAgent = "Mozilla/5.0 (iPhone)", cookie = "") {
   return POST(
     new Request("http://localhost:3000/api/visite", {
       method: "POST",
       body: JSON.stringify(body),
-      headers: { "user-agent": userAgent, "content-type": "application/json" },
+      headers: { "user-agent": userAgent, "content-type": "application/json", cookie },
     }),
   );
 }
@@ -54,6 +57,20 @@ describe("mesure des visites", () => {
     expect(await views("instagram")).toBe(0);
     expect((await visit({ source: "PAS VALIDE", page: "ebook" })).status).toBe(400);
     expect((await visit("pas du json")).status).toBe(400);
+  });
+
+  it("ne compte pas les passages du vendeur ou de l'administrateur connecté", async () => {
+    const body = { source: "pinterest", page: "ebook", sellerId: seller.id, ebookId: ebook.id };
+    const session = "sb-127-auth-token=base64-xyz";
+    auth.staff = true;
+    expect((await visit(body, undefined, session)).status).toBe(204);
+    expect(await views("pinterest")).toBe(0);
+    auth.staff = false;
+    // Un lecteur connecté (ni vendeur ni administrateur) reste compté.
+    await visit(body, undefined, session);
+    expect(await views("pinterest")).toBe(1);
+    // Les totaux vérifiés plus bas ne comptent pas ce passage de test.
+    await serviceClient().from("traffic_daily").delete().eq("seller_id", seller.id).eq("source", "pinterest").throwOnError();
   });
 
   it("garde un annuaire ou une campagne sous son nom, sur la période choisie", async () => {

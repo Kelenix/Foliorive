@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getAdminContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isTrafficSource } from "@/lib/traffic";
 
@@ -14,11 +15,22 @@ const visitSchema = z.object({
 const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse/i;
 
 /**
- * Compte une visite (jour, origine, page). Aucun cookie, aucune adresse IP, aucun identifiant :
- * seuls des totaux par jour sont conservés.
+ * Vendeur ou administrateur connecté : ses propres passages faussaient les chiffres.
+ * La session n'est vérifiée que si un cookie de connexion existe (cas rare côté visiteurs).
+ */
+async function isStaff(request: Request): Promise<boolean> {
+  if (!/sb-[^=]*-auth-token/.test(request.headers.get("cookie") ?? "")) return false;
+  return Boolean(await getAdminContext().catch(() => null));
+}
+
+/**
+ * Compte une visite (jour, origine, page). Aucun cookie de mesure, aucune adresse IP,
+ * aucun identifiant : seuls des totaux par jour sont conservés.
  */
 export async function POST(request: Request) {
-  if (BOTS.test(request.headers.get("user-agent") ?? "")) return new Response(null, { status: 204 });
+  if (BOTS.test(request.headers.get("user-agent") ?? "") || (await isStaff(request))) {
+    return new Response(null, { status: 204 });
+  }
 
   let body: unknown;
   try {

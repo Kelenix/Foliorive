@@ -35,7 +35,7 @@ D'après `docs/kit-acquisition-reutilisable.md`. États : ✅ en place · 🔧 e
 
 | # | Canal | État | Ce qui est fait ou reste à faire |
 |---|---|---|---|
-| 4.1 | Mesure par canal et liens `utm_source` | ✅ | visites sans cookie, source gardée jusqu'à l'achat, pays des visiteurs (estimé par le fuseau horaire) et des acheteurs ; page Provenance avec courbes par jour, canaux d'arrivée et pourcentages ; toute valeur `utm_source` (annuaire, campagne) et tout site d'origine gardés sous leur nom ; période 7 jours, 30 jours, 90 jours ou 12 mois ; « Ne pas me pister » respecté ; compteurs effacés après 25 mois |
+| 4.1 | Mesure par canal et liens `utm_source` | ✅ | visites sans cookie, comptées au premier geste (robots, navigateurs pilotés et passages de l'équipe connectée écartés), source gardée jusqu'à l'achat, pays des visiteurs (estimé par le fuseau horaire) et des acheteurs ; page Provenance avec courbes par jour, canaux d'arrivée et pourcentages ; toute valeur `utm_source` (annuaire, campagne) et tout site d'origine gardés sous leur nom ; période 7 jours, 30 jours, 90 jours ou 12 mois ; « Ne pas me pister » respecté ; compteurs effacés après 25 mois |
 | 4.2 | Google Search Console | ⏳ | le jour de la mise en ligne (tâche T10) |
 | 4.3 | Bing Webmaster Tools | ⏳ | le jour de la mise en ligne (tâche T10) |
 | 4.4 | Plan du site | ✅ | accueil, ebooks, toutes les boutiques, pages d'information ; vérifié par un test |
@@ -78,12 +78,13 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Preuves de vérification (1er décembre 2026, après « Ce que tu vas apprendre »)
 
-- ✅ 113 tests automatiques réussis : règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
+- ✅ 114 tests automatiques réussis (4 déc.) : règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
 - ✅ 36 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, « Ce que tu vas apprendre » et nombre de pages, achat, connexion par code, bibliothèque, avis (publier, corriger, masquer), administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, aucun débordement sur 4 largeurs.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
 
+- 4 déc. : visites filtrées : une visite compte au premier geste (souris, toucher, clavier, défilement), les navigateurs pilotés par un programme et tes passages connecté en vendeur ou administrateur ne comptent plus. Les 14 visites du 4 déc. (surtout des robots et toi) remises à zéro.
 - 4 déc. : mise en ligne sur https://foliorive.com, sur le VPS Hostinger, à côté de Mon CV en 30 Secondes et OCD Live sans les toucher. Supabase séparé, HTTPS Let's Encrypt (foliorive.com, www, api), webhook Stripe du bac à sable vers le site, sauvegarde de la base et des fichiers chaque nuit. E-mails envoyés depuis foliorive@kelenix.com. Compte lionelkelenix@gmail.com vendeur (boutique « Foliorive ») et administrateur.
 - 4 déc. : Resend branché en local (clé dédiée « Foliorive (local) », expéditeur de test `onboarding@resend.dev`) ; nouvel achat de test : commande payée, e-mail de livraison « envoyé » et reçu par Resend comme « délivré ».
 - 4 déc. : Stripe branché en mode test dans un bac à sable « Foliorive » séparé de ton autre projet ; achat de bout en bout vérifié (paiement par carte de test, webhook reçu, commande payée, ebook téléchargeable). Sans clé Resend, l'e-mail est noté « échec » comme prévu.

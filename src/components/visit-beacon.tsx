@@ -41,7 +41,13 @@ function resolveSource(): TrafficSource {
   }
 }
 
-/** Signale une visite (page, origine) au serveur, une fois par affichage de page. */
+/** Gestes d'une vraie personne ; un robot charge la page sans en faire aucun. */
+const GESTURES = ["pointermove", "pointerdown", "touchstart", "keydown", "scroll", "wheel"] as const;
+
+/**
+ * Signale une visite (page, origine) au serveur, une fois par affichage de page,
+ * au premier geste du visiteur. Les navigateurs pilotés par un programme ne comptent pas.
+ */
 export function VisitBeacon({
   page,
   sellerId = null,
@@ -52,14 +58,22 @@ export function VisitBeacon({
   ebookId?: string | null;
 }) {
   useEffect(() => {
-    if (declinesTracking()) return;
-    const country = countryFromTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
-    const body = JSON.stringify({ source: resolveSource(), page, sellerId, ebookId, country });
-    const sent = navigator.sendBeacon?.("/api/visite", new Blob([body], { type: "application/json" }));
-    if (!sent) {
-      // Mesure d'audience facultative : un échec ne doit jamais gêner la visite.
-      fetch("/api/visite", { method: "POST", body, keepalive: true }).catch(() => undefined);
+    if (declinesTracking() || navigator.webdriver) return;
+    // L'origine est lue tout de suite : elle doit suivre l'achat même sans geste mesuré.
+    const source = resolveSource();
+    const stop = () => GESTURES.forEach((event) => window.removeEventListener(event, send));
+    function send() {
+      stop();
+      const country = countryFromTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+      const body = JSON.stringify({ source, page, sellerId, ebookId, country });
+      const sent = navigator.sendBeacon?.("/api/visite", new Blob([body], { type: "application/json" }));
+      if (!sent) {
+        // Mesure d'audience facultative : un échec ne doit jamais gêner la visite.
+        fetch("/api/visite", { method: "POST", body, keepalive: true }).catch(() => undefined);
+      }
     }
+    GESTURES.forEach((event) => window.addEventListener(event, send, { passive: true }));
+    return stop;
   }, [page, sellerId, ebookId]);
   return null;
 }
