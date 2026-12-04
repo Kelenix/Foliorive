@@ -80,8 +80,11 @@ const PLEIN_ECRAN = "min-h-[calc(100svh-4rem)]";
 async function Hero() {
   const ebooks = await getPublishedEbooks();
   return (
-    <section className={cn("relative isolate flex flex-col overflow-hidden bg-gradient-to-br from-ivoire via-ivoire to-peche-pale", PLEIN_ECRAN)}>
-      <div aria-hidden="true" className="absolute -left-48 top-1/4 -z-10 size-[30rem] rounded-full bg-peche/25 blur-3xl" />
+    <section className={cn("relative isolate flex flex-col overflow-hidden bg-peche-pale", PLEIN_ECRAN)}>
+      {/* Fond : un coin de lecture (mur ensoleillé, table en bois), sur toute la largeur de l'écran. */}
+      <Image src="/brand/hero-fond.webp" alt="" fill priority unoptimized sizes="100vw" className="-z-20 object-cover object-bottom" />
+      {/* Voile clair côté texte, pour que le titre reste lisible sur toutes les tailles d'écran. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-ivoire/80 via-ivoire/35 to-transparent lg:bg-gradient-to-r lg:from-ivoire/75 lg:via-ivoire/20" />
       <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:px-8">
         <div>
           {ebooks.length > 0 ? (
@@ -107,7 +110,7 @@ async function Hero() {
       </div>
       <Link
         href="#catalogue"
-        className={cn(ENTREE, "mx-auto mb-5 flex flex-col items-center gap-1 rounded-md px-3 py-1 text-sm font-medium text-muted-foreground delay-700 hover:text-vert")}
+        className={cn(ENTREE, "mx-auto mb-5 flex flex-col items-center gap-1 rounded-full bg-ivoire/70 px-4 py-1.5 text-sm font-medium text-encre/80 backdrop-blur-sm delay-700 hover:text-vert")}
       >
         Découvrir le catalogue
         <ChevronDown className="size-5 motion-safe:animate-bounce" aria-hidden="true" />
@@ -117,9 +120,9 @@ async function Hero() {
 }
 
 const STACK_POSITIONS = [
-  "left-[8%] top-[16%] w-[34%] -rotate-[9deg] delay-300",
-  "right-[7%] top-[13%] w-[34%] rotate-[8deg] delay-500",
-  "left-[30%] top-[9%] w-[40%] delay-150",
+  "left-[3%] top-[12%] w-[40%] -rotate-[7deg] delay-300",
+  "right-[3%] top-[8%] w-[40%] rotate-[6deg] delay-500",
+  "left-[27%] top-[3%] w-[46%] delay-150",
 ];
 
 function CoverStack({ ebooks }: { ebooks: EbookCard[] }) {
@@ -128,19 +131,12 @@ function CoverStack({ ebooks }: { ebooks: EbookCard[] }) {
   const positions = ebooks.length === 3 ? STACK_POSITIONS : ebooks.length === 2 ? STACK_POSITIONS.slice(0, 2) : STACK_POSITIONS.slice(2);
 
   return (
-    <div className="relative mx-auto aspect-[6/5] w-full max-w-2xl overflow-hidden rounded-[2.5rem] lg:aspect-[8/7] bg-vert shadow-2xl shadow-vert/20">
-      {/* Décor : halo de lumière, trame de points, soleil pêche qui dérive lentement. */}
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(circle_at_28%_18%,rgb(255_248_240/0.18),transparent_55%)]" />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(rgb(255_248_240/0.10)_1px,transparent_1px)] bg-[size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_70%)]"
-      />
-      <div aria-hidden="true" className="absolute -bottom-[38%] -right-[18%] aspect-square w-[85%] rounded-full bg-peche/90 motion-safe:animate-derive" />
-      <div aria-hidden="true" className="absolute -left-[12%] -top-[22%] aspect-square w-[45%] rounded-full border-[18px] border-ivoire/10" />
-      <div aria-hidden="true" className="absolute inset-x-[18%] bottom-[9%] h-[8%] rounded-[50%] bg-vert-nuit/40 blur-2xl" />
+    <div className="relative mx-auto aspect-[6/5] w-full max-w-2xl lg:aspect-[8/7]">
+      {/* Ombre portée sur la table, sous les couvertures. */}
+      <div aria-hidden="true" className="absolute inset-x-[8%] bottom-[4%] h-[10%] rounded-[50%] bg-encre/25 blur-2xl" />
       {ordered.length === 0 ? (
         <div className="absolute inset-0 flex items-center justify-center">
-          <PageIcon tone="clair" className="size-28" />
+          <PageIcon className="size-28" />
         </div>
       ) : (
         ordered.map((ebook, index) => (
@@ -156,7 +152,7 @@ function CoverStack({ ebooks }: { ebooks: EbookCard[] }) {
             {/* Chaque couverture flotte à son rythme ; elle se soulève au survol. */}
             <div className="motion-safe:animate-flotte" style={{ animationDelay: `${index * -2.3}s` }}>
               <div className="transition-transform duration-300 motion-safe:group-hover:-translate-y-3 motion-safe:group-hover:scale-[1.03]">
-                <BookCover src={ebook.coverUrl} title={ebook.title} priority sizes="(min-width: 1024px) 260px, 40vw" />
+                <BookCover src={ebook.coverUrl} title={ebook.title} priority sizes="(min-width: 1024px) 300px, 45vw" />
               </div>
             </div>
           </Link>
@@ -173,7 +169,7 @@ function HeroSkeleton() {
         <div className="h-16 w-4/5 animate-pulse rounded bg-muted" />
         <div className="h-16 w-3/5 animate-pulse rounded bg-muted" />
       </div>
-      <div className="aspect-[6/5] animate-pulse rounded-[2.5rem] bg-muted lg:aspect-[8/7]" />
+      <div className="aspect-[6/5] lg:aspect-[8/7]" />
     </div>
   );
 }

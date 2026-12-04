@@ -84,6 +84,8 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Historique
 
+- 4 déc. : accueil avec ton image de fond (coin de lecture) sur toute la largeur de l'écran, couvertures posées directement sur la scène, plus grandes. Image convertie de 3,4 Mo à 68 Ko.
+
 - 4 déc. : extrait gratuit protégé. Il ne contient plus que les 3 premières pages du PDF, découpées par le site (« Créer l'extrait » dans l'administration, plus d'envoi de fichier). Le PDF est envoyé directement par le site, sans lien vers le fichier stocké, et recoupé à 3 pages à chaque envoi : les extraits déjà en ligne sont donc protégés eux aussi. Les extraits EPUB sont retirés.
 
 - 4 déc. : ouverture de l'accueil en plein écran (fond sur toute la largeur, nombre d'ebooks disponibles, texte qui apparaît en douceur, couvertures qui flottent et se soulèvent au survol, lien « Découvrir le catalogue »). Animations coupées si l'appareil demande moins de mouvement.
