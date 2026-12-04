@@ -81,8 +81,16 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
 
       <article className="mt-6">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-          <div className="mx-auto w-full max-w-md rounded-[2rem] bg-peche-pale px-[14%] py-[10%] lg:max-w-none lg:self-start">
-            <BookCover src={ebook.coverUrl} title={ebook.title} priority sizes="(min-width: 1024px) 32vw, (min-width: 640px) 320px, 70vw" />
+          {/* Sur PC, le panneau prend la hauteur du texte d'à côté et la couverture s'y ajuste : plus de grand bloc vide. */}
+          <div className="relative isolate mx-auto w-full max-w-sm overflow-hidden rounded-[2rem] bg-peche-pale px-[20%] pb-[14%] pt-[10%] lg:min-h-[28rem] lg:max-w-none lg:p-0">
+            <Image src="/brand/hero-fond.webp" alt="" fill unoptimized sizes="(min-width: 1024px) 40vw, 24rem" className="-z-10 object-cover object-bottom" />
+            <BookCover
+              src={ebook.coverUrl}
+              title={ebook.title}
+              priority
+              sizes="(min-width: 1024px) 320px, 260px"
+              className="lg:absolute lg:bottom-[9%] lg:left-1/2 lg:h-[80%] lg:w-auto lg:-translate-x-1/2"
+            />
           </div>
 
           <div className="flex flex-col">
@@ -311,7 +319,7 @@ async function MoreFromSeller({ sellerSlug, sellerName, currentId }: { sellerSlu
 function EbookSkeleton() {
   return (
     <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16" aria-hidden="true">
-      <div className="mx-auto aspect-[4/5] w-full max-w-md animate-pulse rounded-[2rem] bg-muted lg:max-w-none" />
+      <div className="mx-auto aspect-[4/5] w-full max-w-sm animate-pulse rounded-[2rem] bg-muted lg:aspect-auto lg:h-[28rem] lg:max-w-none" />
       <div className="space-y-4">
         <div className="h-12 w-4/5 animate-pulse rounded bg-muted" />
         <div className="h-5 w-1/3 animate-pulse rounded bg-muted" />
