@@ -6,6 +6,30 @@ Le plus récent en haut.
 
 ---
 
+## ADR-037 Mise en ligne sur le VPS partagé, derrière son nginx
+
+- **Date** : 2026-12-04 · **Statut** : Accepté (demande de l'utilisateur : « ne rien toucher des autres sites ») · **Rôle** : devops-engineer
+- **Contexte** : le VPS Hostinger (2 processeurs, 8 Go) fait déjà tourner Mon CV en 30 Secondes et OCD Live. nginx occupe les ports 80 et 443 et gère le HTTPS avec Certbot ; chaque projet a son dossier dans `/opt`, son Supabase et des ports sur 127.0.0.1.
+- **Décision** : suivre la même organisation. Supabase de Foliorive séparé (`/opt/supabase-foliorive`, projet Docker `supabase-foliorive`, services db, auth, rest, storage, imgproxy et passerelle seulement), boutique dans `/opt/foliorive` sur 127.0.0.1:3030, nouveau fichier nginx et certificat Certbot pour foliorive.com, www et api. Paiements avec le bac à sable Stripe (webhook dédié vers foliorive.com) tant que le vrai compte n'est pas activé. Sauvegarde quotidienne de la base et des fichiers, 14 jours.
+- **Alternatives écartées** : Caddy de `deploy/compose.yaml` (ports 80 et 443 déjà pris) ; partager le Supabase d'un autre projet (données mélangées) ; Supabase complet avec Studio, Realtime et Functions (mémoire, inutile à la boutique).
+- **Conséquences** : aucune modification des fichiers des autres projets. Tant que le domaine n'est pas vérifié chez Resend, codes de connexion et liens de téléchargement ne partent que vers l'adresse du compte Resend. Les sauvegardes restent sur le même serveur : les instantanés Hostinger complètent.
+
+## ADR-036 Resend en local : clé dédiée sur le compte existant, expéditeur de test
+
+- **Date** : 2026-12-04 · **Statut** : Accepté · **Rôle** : devops-engineer
+- **Contexte** : le compte Resend de l'utilisateur sert déjà à d'autres projets (domaines cv30secondes.com, ponctio.com, kelenix.com, six clés). Foliorive n'a pas encore de domaine.
+- **Décision** : une clé « Foliorive (local) » limitée à l'envoi ; expéditeur `Foliorive <onboarding@resend.dev>` en local. Resend n'envoie alors qu'à l'adresse du compte, ce qui suffit pour tester la livraison.
+- **Alternatives écartées** : envoyer depuis un domaine d'un autre projet (marque et réputation d'envoi mélangées) ; réutiliser une clé existante (impossible de couper Foliorive sans toucher l'autre projet).
+- **Conséquences** : avant la mise en ligne, ajouter le domaine de Foliorive chez Resend (SPF, DKIM), créer une clé limitée à ce domaine pour le VPS et régler `EMAIL_FROM` sur ce domaine. La clé locale pourra alors être supprimée.
+
+## ADR-035 Bac à sable Stripe dédié à Foliorive
+
+- **Date** : 2026-12-04 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : devops-engineer
+- **Contexte** : le compte Stripe de l'utilisateur sert déjà au projet « Mon CV en 30 Secondes », dont la clé de test est en service.
+- **Décision** : un bac à sable « Foliorive » vide (rien copié du compte) porte la clé de test et les paiements de test de Foliorive. En local, le relais des webhooks utilise la clé du bac à sable (`stripe listen --api-key`), sans `stripe login`.
+- **Alternatives écartées** : réutiliser la clé de test de l'autre projet (paiements mélangés, réglages publics partagés).
+- **Conséquences** : le nom affiché sur la page de paiement de test est celui donné par Stripe au bac à sable. Pour les vrais paiements, Foliorive aura son propre compte Stripe activé, avec l'adresse des CGV dans ses informations publiques.
+
 ## ADR-034 « Ce que tu vas apprendre » et nombre de pages
 
 - **Date** : 2026-12-01 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : product-owner

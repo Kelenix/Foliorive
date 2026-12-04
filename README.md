@@ -231,6 +231,31 @@ Internet ──> Caddy (ports 80, 443)
                └── api.ton-domaine.fr  ──> Supabase (Docker)
 ```
 
+### Installation actuelle : VPS partagé (foliorive.com)
+
+Le VPS 2.24.51.140 héberge aussi Mon CV en 30 Secondes et OCD Live. Le nginx du serveur reçoit
+tout le trafic (HTTPS par Certbot) ; Foliorive a ses propres dossiers et ports, sans Caddy :
+
+| Élément | Où |
+|---|---|
+| Boutique | `/opt/foliorive`, `deploy/compose.vps-partage.yaml`, port `127.0.0.1:3030` |
+| Configuration (secrets) | `/opt/foliorive/deploy/.env` (droits 600) |
+| Supabase de Foliorive | `/opt/supabase-foliorive` (db, auth, rest, storage, imgproxy, passerelle), port `127.0.0.1:8200` |
+| nginx | `/etc/nginx/sites-available/foliorive` (copie de `deploy/nginx-foliorive.conf` + Certbot) |
+| Sauvegardes | `/usr/local/bin/foliorive-backup`, chaque nuit à 3 h 45, `/opt/backups/foliorive`, 14 jours |
+
+Mettre à jour la boutique, depuis le dossier du projet sur ton ordinateur :
+
+```bash
+git ls-files | tar -cf foliorive.tar -T -
+scp -i ~/.ssh/foliorive_deploy foliorive.tar root@2.24.51.140:/opt/foliorive/
+ssh -i ~/.ssh/foliorive_deploy root@2.24.51.140 "cd /opt/foliorive && tar -xf foliorive.tar && rm foliorive.tar && docker compose --env-file deploy/.env -f deploy/compose.vps-partage.yaml up -d --build"
+```
+
+Une nouvelle migration s'applique avec `docker exec -i foliorive-supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/<fichier>.sql`.
+
+Les étapes ci-dessous décrivent l'installation sur un VPS vide, avec Caddy.
+
 ### Étape 1. Le VPS et le domaine
 
 1. Chez Hostinger, prends un VPS avec **au moins 8 Go de mémoire** (Supabase en demande une
