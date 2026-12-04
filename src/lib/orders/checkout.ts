@@ -12,6 +12,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const ORDER_COOKIE_PREFIX = "foliorive_commande_";
 export const ORDER_COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+/** Durée de vie de la page de paiement Stripe (30 min au minimum chez Stripe, 24 h par défaut). */
+export const CHECKOUT_TTL_MINUTES = 35;
 
 export function orderCookieName(orderId: string): string {
   return `${ORDER_COOKIE_PREFIX}${orderId}`;
@@ -41,6 +43,8 @@ export function buildCheckoutParams(
     mode: "payment",
     locale: "fr",
     client_reference_id: orderId,
+    // Un paiement abandonné expire vite : la commande ne reste pas « en attente » une journée.
+    expires_at: Math.floor(Date.now() / 1000) + CHECKOUT_TTL_MINUTES * 60,
     metadata: { order_id: orderId, ebook_id: ebook.id, seller_id: ebook.sellerId },
     payment_intent_data: { metadata: { order_id: orderId } },
     ...(customerEmail ? { customer_email: customerEmail } : {}),

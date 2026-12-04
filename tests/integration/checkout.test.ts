@@ -44,6 +44,9 @@ describe("création de la session de paiement", () => {
     expect(params.line_items?.[0].price_data?.currency).toBe("eur");
     expect(params.consent_collection?.terms_of_service).toBe("required");
     expect(params.customer_email).toBeUndefined();
+    const expiresIn = params.expires_at! - Date.now() / 1000;
+    expect(expiresIn).toBeGreaterThan(30 * 60);
+    expect(expiresIn).toBeLessThanOrEqual(35 * 60);
     expect(params.success_url).toBe(`http://localhost:3000/commande/${result.orderId}`);
 
     const { data: order } = await serviceClient().from("orders").select("*").eq("id", result.orderId).single();

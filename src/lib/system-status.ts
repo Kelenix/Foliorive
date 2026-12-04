@@ -1,5 +1,6 @@
 import "server-only";
 import { isWriterConfigured } from "@/lib/ai/writer";
+import { closeAbandonedCheckouts } from "@/lib/orders/fulfillment";
 import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import packageJson from "../../package.json";
@@ -93,6 +94,7 @@ async function deliveries(): Promise<SystemCheck[]> {
 }
 
 export async function getSystemStatus() {
+  await closeAbandonedCheckouts();
   const [db, files, pay, delivery] = await Promise.all([database(), storage(), payments(), deliveries()]);
   const checks: SystemCheck[] = [
     db,

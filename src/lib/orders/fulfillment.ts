@@ -4,7 +4,9 @@ import { logActivity } from "@/lib/activity";
 import { sendDeliveryEmail } from "@/lib/email/delivery";
 import { siteUrl } from "@/lib/env";
 import { hashToken, randomToken } from "@/lib/security";
+import { stripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { CHECKOUT_TTL_MINUTES } from "./checkout";
 
 export type FulfillmentOutcome =
   | "fulfilled"
@@ -188,6 +190,41 @@ export async function markCheckoutClosed(
     .eq("stripe_checkout_session_id", sessionId)
     .eq("status", "pending")
     .throwOnError();
+}
+
+/**
+ * Ferme les paiements abandonnés, même si Stripe n'a pas prévenu le site. Chaque commande encore
+ * « en attente » après la durée de vie de sa page de paiement est vérifiée auprès de Stripe :
+ * session expirée ou inconnue (une session de test après le passage en mode réel) → « expirée » ;
+ * session payée → commande finalisée (rattrape un webhook perdu) ; encore ouverte → inchangée.
+ * Ne bloque jamais la page qui l'appelle.
+ */
+export async function closeAbandonedCheckouts(now = new Date()): Promise<void> {
+  try {
+    const cutoff = new Date(now.getTime() - CHECKOUT_TTL_MINUTES * 60_000).toISOString();
+    const { data } = await createAdminClient()
+      .from("orders")
+      .select("stripe_checkout_session_id")
+      .eq("status", "pending")
+      .lt("created_at", cutoff)
+      .order("created_at")
+      .limit(20)
+      .throwOnError();
+    await Promise.all(
+      (data ?? []).map(async ({ stripe_checkout_session_id: sessionId }) => {
+        try {
+          const session = await stripe().checkout.sessions.retrieve(sessionId);
+          if (session.status === "expired") await markCheckoutClosed(sessionId, "expired");
+          else if (session.payment_status === "paid") await fulfillCheckoutSession(session);
+        } catch (error) {
+          if ((error as { code?: string }).code === "resource_missing") await markCheckoutClosed(sessionId, "expired");
+          else throw error;
+        }
+      }),
+    );
+  } catch (error) {
+    console.error("[commande] fermeture des paiements abandonnés impossible", { error });
+  }
 }
 
 /** Un remboursement total retire l'accès au fichier. */

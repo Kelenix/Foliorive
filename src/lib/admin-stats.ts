@@ -1,4 +1,5 @@
 import "server-only";
+import { closeAbandonedCheckouts } from "@/lib/orders/fulfillment";
 import { publicMediaUrl } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Enums } from "@/lib/supabase/database.types";
@@ -107,6 +108,7 @@ export type Overview = {
 };
 
 export async function getOverview(scope: Scope, now = new Date()): Promise<Overview> {
+  await closeAbandonedCheckouts(now);
   const admin = createAdminClient();
   const periodStart = new Date(now.getTime() - PERIOD_DAYS * DAY_MS);
   const previousStart = new Date(now.getTime() - 2 * PERIOD_DAYS * DAY_MS);
@@ -196,7 +198,8 @@ export type Sale = {
 };
 
 export const SALE_FILTERS = {
-  toutes: { label: "Toutes", statuses: ["paid", "pending", "failed", "refunded"] },
+  // Un paiement en cours n'est pas encore une vente : il n'apparaît que sous « En attente ».
+  toutes: { label: "Toutes", statuses: ["paid", "failed", "refunded"] },
   payees: { label: "Payées", statuses: ["paid"] },
   attente: { label: "En attente", statuses: ["pending"] },
   echouees: { label: "Échouées", statuses: ["failed"] },

@@ -78,13 +78,14 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Preuves de vérification (1er décembre 2026, après « Ce que tu vas apprendre »)
 
-- ✅ 129 tests automatiques réussis (4 déc.) : liens courts (chacun ne gère que les siens, compteur protégé), extrait limité aux 3 premières pages, règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
+- ✅ 131 tests automatiques réussis (4 déc.) : paiements abandonnés (fermés, rattrapés s'ils sont payés, intacts si Stripe ne répond pas), liens courts (chacun ne gère que les siens, compteur protégé), extrait limité aux 3 premières pages, règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
 - ✅ 39 tests dans un vrai navigateur, sur téléphone et sur ordinateur : liens courts, vitrine, « Ce que tu vas apprendre » et nombre de pages, achat, connexion par code, bibliothèque, avis (publier, corriger, masquer), administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, aucun débordement sur 4 largeurs.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
 
 - 4 déc. : Stripe en mode réel. Clé secrète live et webhook live (5 événements, vers https://foliorive.com/api/stripe/webhook) placés dans `deploy/.env` du VPS ; « État du système » indique « Mode réel ». Premier achat réel réussi : « 28 jours pour bien manger sans se priver » à 1,00 €, page de confirmation et téléchargement, vente visible dans Revenus.
+- 4 déc. : paiements abandonnés fermés au bout de 35 minutes (page Stripe qui expire, plus vérification auprès de Stripe à l'ouverture de l'Espace vendeur). Les paiements en cours n'apparaissent plus dans « Toutes » ni dans les dernières ventes, et l'alerte ne signale plus que les vrais blocages.
 
 - 4 déc. : liens courts. Dans l'Espace vendeur, la page « Liens courts » crée des liens comme foliorive.com/ig, vers la boutique ou un ebook, pour un réseau choisi (Instagram, TikTok…). Chaque lien compte ses clics (sans les robots ni les aperçus de liens), et les visites apparaissent sous le nom du réseau dans Provenance. Fiche ebook : couverture à la hauteur du texte, posée sur l'image de fond, animée au survol. Textes sur toute la largeur de l'écran dans tout le site.
 

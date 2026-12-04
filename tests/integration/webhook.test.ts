@@ -1,6 +1,7 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveDownload } from "@/lib/orders/access";
-import { resendDelivery } from "@/lib/orders/fulfillment";
+import { closeAbandonedCheckouts, resendDelivery } from "@/lib/orders/fulfillment";
+import { stripe } from "@/lib/stripe";
 import {
   checkoutSession,
   cleanup,
@@ -9,6 +10,7 @@ import {
   createSeller,
   createUser,
   getOrder,
+  serviceClient,
   webhookRequest,
 } from "./fixtures";
 
@@ -175,5 +177,52 @@ describe("webhook Stripe", () => {
     );
     expect(response.status).toBe(200);
     expect(email.send).not.toHaveBeenCalled();
+  });
+});
+
+describe("paiements abandonnés", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function abandonedOrder(minutesAgo: number) {
+    const order = await createPendingOrder(ebook);
+    await serviceClient()
+      .from("orders")
+      .update({ created_at: new Date(Date.now() - minutesAgo * 60_000).toISOString() })
+      .eq("id", order.orderId)
+      .throwOnError();
+    return order;
+  }
+
+  it("ferme les sessions expirées ou inconnues de Stripe, finalise les payées, garde les ouvertes", async () => {
+    const expired = await abandonedOrder(60);
+    const unknown = await abandonedOrder(60 * 30);
+    const paid = await abandonedOrder(60);
+    const open = await abandonedOrder(60);
+    const recent = await abandonedOrder(5);
+    const retrieve = vi.spyOn(stripe().checkout.sessions, "retrieve").mockImplementation((async (id: string) => {
+      if (id === unknown.sessionId) throw Object.assign(new Error("No such checkout.session"), { code: "resource_missing" });
+      if (id === expired.sessionId) return checkoutSession(expired, { status: "expired", payment_status: "unpaid" });
+      if (id === paid.sessionId) return checkoutSession(paid);
+      return checkoutSession(open, { id, status: "open", payment_status: "unpaid" });
+    }) as never);
+
+    await closeAbandonedCheckouts();
+
+    expect((await getOrder(expired.orderId)).status).toBe("expired");
+    expect((await getOrder(unknown.orderId)).status).toBe("expired");
+    expect((await getOrder(paid.orderId)).status).toBe("paid");
+    expect(email.send).toHaveBeenCalledTimes(1);
+    expect((await getOrder(open.orderId)).status).toBe("pending");
+    expect((await getOrder(recent.orderId)).status).toBe("pending");
+    expect(retrieve.mock.calls.map(([id]) => id)).not.toContain(recent.sessionId);
+  });
+
+  it("ne bloque pas la page si Stripe est injoignable", async () => {
+    const order = await abandonedOrder(60);
+    vi.spyOn(stripe().checkout.sessions, "retrieve").mockRejectedValue(new Error("réseau"));
+    await expect(closeAbandonedCheckouts()).resolves.toBeUndefined();
+    expect((await getOrder(order.orderId)).status).toBe("pending");
   });
 });

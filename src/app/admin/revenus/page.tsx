@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { closeAbandonedCheckouts } from "@/lib/orders/fulfillment";
 import { getRevenueSummary, listSales, SALE_FILTERS, type SaleFilter } from "@/lib/admin-stats";
 import { dataScope, requireAdminArea } from "@/lib/auth";
 import { formatDate, formatPrice } from "@/lib/format";
@@ -35,6 +36,7 @@ async function Revenue({ searchParams }: Pick<PageProps<"/admin/revenus">, "sear
   const filter: SaleFilter = typeof params.filtre === "string" && params.filtre in SALE_FILTERS ? (params.filtre as SaleFilter) : "toutes";
   const page = Math.max(1, Number.parseInt(typeof params.page === "string" ? params.page : "1", 10) || 1);
 
+  await closeAbandonedCheckouts();
   const [summary, { sales, total }] = await Promise.all([getRevenueSummary(scope), listSales(scope, filter, page, PAGE_SIZE)]);
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const pageHref = (target: number) => `/admin/revenus?filtre=${filter}&page=${target}`;

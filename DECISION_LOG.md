@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-044 Paiements abandonnés fermés au bout de 35 minutes
+
+- **Date** : 2026-12-04 · **Statut** : Accepté · **Rôle** : backend-engineer
+- **Contexte** : chaque clic sur « Acheter » crée une commande « en attente ». Si l'acheteur quitte la page Stripe, la commande restait « en attente » 24 h (durée par défaut chez Stripe), et pour toujours si Stripe ne prévenait pas le site (sessions de test après le passage en mode réel). Ces lignes encombraient les ventes et déclenchaient l'alerte « paiements sans confirmation ».
+- **Décision** : la page de paiement Stripe expire après 35 minutes (`expires_at`, minimum Stripe 30 min). Le webhook `checkout.session.expired` passe la commande en « expirée ». En plus, à l'ouverture du tableau de bord, de Revenus et d'État du système, `closeAbandonedCheckouts` interroge Stripe pour les commandes encore « en attente » après 35 min (20 au plus par passage) : session expirée ou inconnue → « expirée » ; payée → commande finalisée, ce qui rattrape un webhook perdu ; encore ouverte → inchangée. Une erreur Stripe ne bloque jamais la page. Le filtre « Toutes » et les dernières ventes du tableau de bord ne montrent plus les paiements en cours, visibles seulement sous « En attente ».
+- **Alternatives écartées** : supprimer les commandes abandonnées (on perd la trace des tentatives) ; les passer en « expirée » à l'aveugle après un délai (une commande payée dont le webhook est en retard serait fermée à tort) ; tâche planifiée sur le VPS (plus de pièces à maintenir pour un besoin qui ne compte qu'à l'affichage).
+- **Conséquences** : l'alerte « paiements sans confirmation » ne signale plus que de vrais problèmes (Stripe injoignable ou webhook en panne). Les commandes expirées restent en base, invisibles dans les listes.
+
 ## ADR-043 Liens courts foliorive.com/<mot>, gérés par chaque vendeur
 
 - **Date** : 2026-12-04 · **Statut** : Accepté · **Rôle** : backend-engineer
