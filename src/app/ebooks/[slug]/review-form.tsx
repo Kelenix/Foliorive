@@ -57,7 +57,7 @@ export function ReviewForm({
         <div className="mt-2 flex items-center gap-3">
           <div className="flex" onMouseLeave={() => setHovered(0)}>
             {[1, 2, 3, 4, 5].map((value) => (
-              <label key={value} className="cursor-pointer p-1" onMouseEnter={() => setHovered(value)}>
+              <label key={value} className="relative cursor-pointer p-1" onMouseEnter={() => setHovered(value)}>
                 <input
                   type="radio"
                   name="rating"

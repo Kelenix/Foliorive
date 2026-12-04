@@ -371,6 +371,33 @@ test.describe("menu d'administration", () => {
     const menu = page.getByRole("navigation", { name: "Administration" }).first();
     await expect(menu.getByRole("link", { name: "Ebooks" })).toHaveCount(0);
   });
+
+  test("le rond du compte, en haut à droite, donne l'adresse, le retour au site et la déconnexion", async ({ page, context }) => {
+    const admin = await createReader();
+    await service().from("platform_admins").insert({ user_id: admin.id });
+    await signInBrowser(context, admin);
+    await page.goto("/admin/systeme");
+
+    const account = page.getByRole("button", { name: "Mon compte" });
+    await expect(account).toHaveText(admin.email[0].toUpperCase());
+    const box = (await account.boundingBox())!;
+    expect(box.x + box.width).toBeGreaterThan(page.viewportSize()!.width - 80);
+    expect(box.y).toBeLessThan(80);
+    await expect(page.getByRole("link", { name: "Retour au site" })).toHaveCount(0);
+
+    await account.click();
+    await expect(page.getByText(admin.email)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Retour au site" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("link", { name: "Retour au site" })).toHaveCount(0);
+    await expect(account).toBeFocused();
+
+    await account.click();
+    await page.getByRole("button", { name: "Se déconnecter" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.goto("/admin");
+    await expect(page).toHaveURL(/\/connexion/);
+  });
 });
 
 test.describe("espace vendeur @desktop", () => {

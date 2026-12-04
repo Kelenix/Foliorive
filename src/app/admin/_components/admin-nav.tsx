@@ -2,13 +2,11 @@
 
 import {
   Activity,
-  ArrowLeft,
   BookOpen,
   Euro,
   Globe,
   LayoutGrid,
   Link2,
-  LogOut,
   Menu,
   MessageSquareText,
   ScrollText,
@@ -21,8 +19,8 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { signOut } from "@/app/(boutique)/connexion/actions";
 import { cn } from "@/lib/utils";
+import { AccountMenu } from "./account-menu";
 
 const ITEMS = [
   { href: "/admin", label: "Vue d'ensemble", icon: LayoutGrid, scope: "tous" },
@@ -50,7 +48,7 @@ function NavLinks({ access, onNavigate }: { access: NavAccess; onNavigate?: () =
   );
 
   return (
-    <nav aria-label="Administration" className="flex flex-1 flex-col">
+    <nav aria-label="Administration">
       <ul className="space-y-1">
         {items.map(({ href, label, icon: Icon }) => {
           const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
@@ -72,20 +70,6 @@ function NavLinks({ access, onNavigate }: { access: NavAccess; onNavigate?: () =
           );
         })}
       </ul>
-
-      <div className="mt-auto border-t border-encre/10 pt-4">
-        {access.email ? <p className="truncate px-3 pb-3 text-xs text-muted-foreground">{access.email}</p> : null}
-        <Link href="/" onClick={onNavigate} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.95rem] text-encre/80 hover:bg-secondary hover:text-encre">
-          <ArrowLeft className="size-5" aria-hidden="true" />
-          Retour au site
-        </Link>
-        <form action={signOut}>
-          <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.95rem] text-encre/80 hover:bg-secondary hover:text-encre">
-            <LogOut className="size-5" aria-hidden="true" />
-            Se déconnecter
-          </button>
-        </form>
-      </div>
     </nav>
   );
 }
@@ -99,7 +83,7 @@ function Title() {
   );
 }
 
-/** Menu latéral fixe sur ordinateur, tiroir sur téléphone. */
+/** Menu latéral fixe sur ordinateur, tiroir sur téléphone. Le compte est dans le rond en haut à droite. */
 export function AdminNav({ access }: { access: NavAccess }) {
   const [open, setOpen] = useState(false);
 
@@ -115,15 +99,18 @@ export function AdminNav({ access }: { access: NavAccess }) {
           <ShieldCheck className="size-6 text-vert" aria-hidden="true" />
           Administration
         </p>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Ouvrir le menu"
-          aria-expanded={open}
-          className="flex size-11 items-center justify-center rounded-xl hover:bg-secondary"
-        >
-          <Menu className="size-6" aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Ouvrir le menu"
+            aria-expanded={open}
+            className="flex size-11 items-center justify-center rounded-xl hover:bg-secondary"
+          >
+            <Menu className="size-6" aria-hidden="true" />
+          </button>
+          <AccountMenu email={access.email} />
+        </div>
       </div>
 
       {open ? (
