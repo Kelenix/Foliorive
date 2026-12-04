@@ -82,14 +82,22 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
       <article className="mt-6">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
           {/* Sur PC, le panneau prend la hauteur du texte d'à côté et la couverture s'y ajuste : plus de grand bloc vide. */}
-          <div className="relative isolate mx-auto w-full max-w-sm overflow-hidden rounded-[2rem] bg-peche-pale px-[20%] pb-[14%] pt-[10%] lg:min-h-[28rem] lg:max-w-none lg:p-0">
-            <Image src="/brand/hero-fond.webp" alt="" fill unoptimized sizes="(min-width: 1024px) 40vw, 24rem" className="-z-10 object-cover object-bottom" />
+          {/* Au survol : le livre se soulève et pivote, un reflet le balaie, le décor se rapproche doucement. */}
+          <div className="group relative isolate mx-auto w-full max-w-sm overflow-hidden rounded-[2rem] bg-peche-pale px-[20%] pb-[14%] pt-[10%] lg:min-h-[28rem] lg:max-w-none lg:p-0">
+            <Image
+              src="/brand/hero-fond.webp"
+              alt=""
+              fill
+              unoptimized
+              sizes="(min-width: 1024px) 40vw, 24rem"
+              className="-z-10 object-cover object-bottom transition-transform duration-1000 ease-out motion-safe:group-hover:scale-105"
+            />
             <BookCover
               src={ebook.coverUrl}
               title={ebook.title}
               priority
               sizes="(min-width: 1024px) 320px, 260px"
-              className="lg:absolute lg:bottom-[9%] lg:left-1/2 lg:h-[80%] lg:w-auto lg:-translate-x-1/2"
+              className="transition-[translate,rotate,box-shadow] duration-500 ease-out group-hover:shadow-[0_2px_4px_rgba(28,41,40,0.12),0_36px_60px_-18px_rgba(28,41,40,0.55)] motion-safe:group-hover:-translate-y-4 motion-safe:group-hover:-rotate-2 lg:absolute lg:bottom-[9%] lg:left-1/2 lg:h-[80%] lg:w-auto lg:-translate-x-1/2"
             />
           </div>
 
