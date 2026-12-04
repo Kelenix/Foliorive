@@ -78,7 +78,7 @@ async function Shop({ params }: Pick<PageProps<"/boutique/[slug]">, "params">) {
           <p className="mt-2 font-medium text-vert">
             {ebooks.length} ebook{ebooks.length > 1 ? "s" : ""} à télécharger tout de suite
           </p>
-          {seller.bio ? <p className="mt-4 max-w-3xl whitespace-pre-line text-lg leading-relaxed text-encre/80">{seller.bio}</p> : null}
+          {seller.bio ? <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-encre/80">{seller.bio}</p> : null}
           {seller.links.length > 0 ? (
             <div className="mt-6">
               <SocialLinks links={seller.links} name={seller.displayName} />
@@ -102,7 +102,7 @@ async function Shop({ params }: Pick<PageProps<"/boutique/[slug]">, "params">) {
             <div>
               <p className="text-sm font-semibold text-vert">{ebooks.length > 1 ? "Le plus récent" : "Son ebook"}</p>
               <p className="mt-2 font-heading text-3xl leading-tight sm:text-4xl">{featured.title}</p>
-              {featured.description ? <p className="mt-4 max-w-xl leading-relaxed text-encre/80">{lead(featured.description)}</p> : null}
+              {featured.description ? <p className="mt-4 leading-relaxed text-encre/80">{lead(featured.description)}</p> : null}
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <PriceTag {...featured} />
                 <span className="text-sm text-muted-foreground">{formatList(featured.formats)}</span>

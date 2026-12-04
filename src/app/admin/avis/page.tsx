@@ -81,7 +81,7 @@ async function Reviews({ searchParams }: Pick<PageProps<"/admin/avis">, "searchP
                       {review.edited ? " (modifié depuis)" : null}
                     </span>
                   </p>
-                  {review.body ? <p className="mt-2 max-w-prose whitespace-pre-line text-encre/90">{review.body}</p> : null}
+                  {review.body ? <p className="mt-2 whitespace-pre-line text-encre/90">{review.body}</p> : null}
                   {review.hiddenReason ? (
                     <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-peche-pale px-3 py-1 text-xs font-medium">
                       <EyeOff className="size-3.5" aria-hidden="true" />

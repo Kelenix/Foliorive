@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <PageShell className="max-w-3xl">
+    <PageShell>
       <JsonLd
         data={{
           "@type": "FAQPage",
@@ -33,7 +33,7 @@ export default function FaqPage() {
                 +
               </span>
             </summary>
-            <p className="mt-3 max-w-prose leading-relaxed text-encre/80">{answer}</p>
+            <p className="mt-3 leading-relaxed text-encre/80">{answer}</p>
           </details>
         ))}
       </div>

@@ -85,7 +85,7 @@ async function Shelf({ params }: Pick<PageProps<"/categories/[slug]">, "params">
         <ArrowLeft className="size-4" aria-hidden="true" />
         Tous les ebooks
       </Link>
-      <header className="mt-6 max-w-3xl">
+      <header className="mt-6">
         <h1 className="text-4xl leading-[1.05] sm:text-6xl">{category.name}</h1>
         <p className="mt-4 text-lg text-muted-foreground">
           {category.description} {countLabel(ebooks.length)}.

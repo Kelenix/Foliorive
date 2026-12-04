@@ -188,7 +188,7 @@ function ReviewItems({ reviews, className }: { reviews: Review[]; className?: st
               <time dateTime={review.createdAt}>{formatShortDate(review.createdAt)}</time>
               {review.edited ? " (modifié depuis)" : null}
             </p>
-            {review.body ? <p className="mt-3 max-w-prose whitespace-pre-line leading-relaxed">{review.body}</p> : null}
+            {review.body ? <p className="mt-3 whitespace-pre-line leading-relaxed">{review.body}</p> : null}
           </article>
         </li>
       ))}

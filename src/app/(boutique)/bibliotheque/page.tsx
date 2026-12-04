@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function LibraryPage() {
   return (
-    <PageShell className="max-w-3xl">
+    <PageShell>
       <h1 className="text-3xl sm:text-4xl">Ma bibliothèque</h1>
       <Suspense fallback={<div className="mt-8 h-40 animate-pulse rounded-2xl bg-muted" />}>
         <Library />
@@ -53,7 +53,7 @@ async function Library() {
           </Link>
         </div>
       ) : (
-        <ul className="mt-8 space-y-4">
+        <ul className="mt-8 grid gap-4 lg:grid-cols-2">
           {items.map((item) => (
             <li key={item.orderId} className="flex gap-4 rounded-2xl border border-border bg-card p-4 sm:gap-6">
               <div className="relative aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-md bg-muted sm:w-24">

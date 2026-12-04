@@ -17,7 +17,7 @@ export function LegalPage({
   children: (operator: Operator) => ReactNode;
 }) {
   return (
-    <PageShell className="max-w-3xl">
+    <PageShell>
       <h1 className="text-3xl sm:text-4xl">{title}</h1>
       <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-2xl bg-muted" />}>
         <LegalContent>{children}</LegalContent>
