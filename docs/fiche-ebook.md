@@ -142,12 +142,13 @@ Fichier EPUB :
 
 ## 10. L'extrait gratuit (facultatif, conseillé)
 
-- Les premières pages, que tout le monde peut lire avant d'acheter. Le bouton « Lire un extrait
-  gratuit » apparaît alors sous « Acheter l'ebook ».
-- PDF ou EPUB, **20 Mo au maximum**. Une dizaine de pages suffit, avec le sommaire.
-- Bloc **Extrait gratuit** sur la page de l'ebook. Tu peux le remplacer ou le retirer quand tu veux.
-
-Fichier de l'extrait :
+- Les **3 premières pages du PDF** (souvent la couverture, le sommaire et le début), que tout le
+  monde peut lire avant d'acheter. Le bouton « Lire un extrait gratuit (3 pages) » apparaît alors
+  sous « Acheter l'ebook ».
+- Rien à préparer : dans le bloc **Extrait gratuit** de la page de l'ebook, clique sur « Créer
+  l'extrait ». Le site découpe lui-même le PDF : le reste du livre n'est jamais montré.
+- L'extrait est refait automatiquement quand tu remplaces le PDF. Tu peux le retirer quand tu veux.
+- Il faut un fichier PDF : un ebook vendu seulement en EPUB n'a pas d'extrait.
 
 ---
 

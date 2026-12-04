@@ -15,8 +15,6 @@ export const UPLOAD_RULES = {
   banner: { bucket: MEDIA_BUCKET, maxBytes: 5 * 1024 * 1024, types: ["image/jpeg", "image/png", "image/webp"] },
   pdf: { bucket: FILES_BUCKET, maxBytes: 50 * 1024 * 1024, types: ["application/pdf"] },
   epub: { bucket: FILES_BUCKET, maxBytes: 50 * 1024 * 1024, types: ["application/epub+zip"] },
-  // Extrait gratuit : quelques pages, donc plus léger que le livre.
-  sample: { bucket: FILES_BUCKET, maxBytes: 20 * 1024 * 1024, types: ["application/pdf", "application/epub+zip"] },
 } as const;
 
 export type UploadKind = keyof typeof UPLOAD_RULES;

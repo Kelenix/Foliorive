@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-042 Extrait gratuit limité aux 3 premières pages, fabriqué par le site
+
+- **Date** : 2026-12-04 · **Statut** : Accepté · **Rôle** : security-engineer
+- **Contexte** : l'extrait était un fichier envoyé par le vendeur et servi tel quel par un lien signé. Un livre entier envoyé comme extrait devenait téléchargeable gratuitement, depuis le lecteur PDF du navigateur ou l'inspecteur.
+- **Décision** : le vendeur n'envoie plus d'extrait. Le bouton « Créer l'extrait » prend les 3 premières pages du PDF du livre (pdf-lib, licence MIT) et enregistre un nouveau PDF reconstruit page par page, sans le reste du livre ni ses pièces jointes. Il est refait à chaque nouveau PDF. `/api/extrait` envoie lui-même le PDF (aucun lien vers le stockage) et le recoupe à 3 pages à chaque envoi, ce qui couvre aussi les extraits enregistrés avant cette règle. Les extraits EPUB sont retirés (migration), un EPUB ne se découpant pas en pages.
+- **Alternatives écartées** : lecteur page par page en images (plus lourd, n'empêche pas les captures d'écran) ; limite de pages contrôlée à l'envoi par le vendeur (le vendeur doit préparer un fichier, et le contrôle peut être contourné).
+- **Conséquences** : 3 pages sont lisibles et enregistrables par tous, c'est le but d'un extrait ; le reste du livre ne sort que par l'achat. Un ebook vendu seulement en EPUB n'a pas d'extrait. Les anciens fichiers EPUB d'extrait restent dans le stockage, sans aucun lien vers eux.
+
 ## ADR-041 Catégories communes et mots-clés libres sur chaque ebook
 
 - **Date** : 2026-12-04 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : backend-engineer, seo-specialist

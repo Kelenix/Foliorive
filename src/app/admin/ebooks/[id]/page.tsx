@@ -11,6 +11,7 @@ import { getCategories } from "@/lib/catalog";
 import { siteUrl } from "@/lib/env";
 import { centsToInput, formatDayTime, formatLabel, isoToParisLocal } from "@/lib/format";
 import { saleStatus } from "@/lib/pricing";
+import { SAMPLE_PAGES } from "@/lib/sample";
 import { AdminSkeleton } from "../../_components/admin-skeleton";
 import { CopyLinkButton } from "../../_components/copy-link-button";
 import { Panel } from "../../_components/dashboard";
@@ -18,7 +19,7 @@ import { EbookForm } from "../../_components/ebook-form";
 import { EBOOK_STATUS_LABELS } from "../../_components/labels";
 import { PromotionBadge } from "../../_components/promotion-badge";
 import { PromotionForm } from "../../_components/promotion-form";
-import { RemoveSampleButton } from "../../_components/remove-sample-button";
+import { SampleButtons } from "../../_components/sample-buttons";
 import { StatusActions } from "../../_components/status-actions";
 import { UploadField } from "../../_components/upload-field";
 
@@ -157,20 +158,19 @@ async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "para
             </div>
           </Panel>
 
-          <Panel title="Extrait gratuit" description="Facultatif. Les premières pages, que tout le monde peut lire avant d'acheter.">
+          <Panel
+            title="Extrait gratuit"
+            description={`Facultatif. Les ${SAMPLE_PAGES} premières pages du PDF, créées par le site : le reste du livre n'est jamais montré.`}
+          >
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">
                 {ebook.sampleFormat
-                  ? `Extrait ${formatLabel(ebook.sampleFormat)} en ligne : le bouton « Lire un extrait gratuit » apparaît sur la fiche.`
-                  : "Aucun extrait pour l'instant."}
+                  ? "Extrait en ligne : le bouton « Lire un extrait gratuit » apparaît sur la fiche. Il est refait à chaque nouveau PDF."
+                  : ebook.files.some((file) => file.format === "pdf")
+                    ? "Aucun extrait pour l'instant."
+                    : "Aucun extrait pour l'instant. Ajoute d'abord le fichier PDF."}
               </p>
-              <UploadField
-                kind="sample"
-                ebookId={ebook.id}
-                label={ebook.sampleFormat ? "Remplacer l'extrait" : "Ajouter un extrait"}
-                hint="PDF ou EPUB, 20 Mo au maximum. Une dizaine de pages suffit, avec le sommaire."
-              />
-              {ebook.sampleFormat ? <RemoveSampleButton ebookId={ebook.id} /> : null}
+              <SampleButtons ebookId={ebook.id} hasSample={Boolean(ebook.sampleFormat)} />
             </div>
           </Panel>
         </div>

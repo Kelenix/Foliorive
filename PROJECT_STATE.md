@@ -78,11 +78,13 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Preuves de vérification (1er décembre 2026, après « Ce que tu vas apprendre »)
 
-- ✅ 118 tests automatiques réussis (4 déc.) : règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
+- ✅ 122 tests automatiques réussis (4 déc.) : extrait limité aux 3 premières pages, règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
 - ✅ 36 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, « Ce que tu vas apprendre » et nombre de pages, achat, connexion par code, bibliothèque, avis (publier, corriger, masquer), administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, aucun débordement sur 4 largeurs.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
+
+- 4 déc. : extrait gratuit protégé. Il ne contient plus que les 3 premières pages du PDF, découpées par le site (« Créer l'extrait » dans l'administration, plus d'envoi de fichier). Le PDF est envoyé directement par le site, sans lien vers le fichier stocké, et recoupé à 3 pages à chaque envoi : les extraits déjà en ligne sont donc protégés eux aussi. Les extraits EPUB sont retirés.
 
 - 4 déc. : ouverture de l'accueil en plein écran (fond sur toute la largeur, nombre d'ebooks disponibles, texte qui apparaît en douceur, couvertures qui flottent et se soulèvent au survol, lien « Découvrir le catalogue »). Animations coupées si l'appareil demande moins de mouvement.
 

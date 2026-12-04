@@ -15,7 +15,8 @@ import { formatDayTime, parisLocalToIso, parsePriceToCents } from "@/lib/format"
 import { resendDelivery } from "@/lib/orders/fulfillment";
 import { SLUG_PATTERN, slugify } from "@/lib/slug";
 import { normalizeSocialLink, SOCIAL_LABELS, SOCIAL_NETWORKS, type SocialNetwork } from "@/lib/social";
-import { UPLOAD_RULES, type UploadKind } from "@/lib/storage";
+import { firstPages, SAMPLE_PAGES } from "@/lib/sample";
+import { FILES_BUCKET, UPLOAD_RULES, type UploadKind } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -224,7 +225,7 @@ function uploadPrefix(kind: UploadKind, sellerId: string, ebookId: string | null
 }
 
 const uploadRequestSchema = z.object({
-  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub", "sample"]),
+  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub"]),
   ebookId: z.uuid().nullable(),
   size: z.number().int().positive(),
   type: z.string(),
@@ -254,7 +255,7 @@ export async function requestUpload(input: z.infer<typeof uploadRequestSchema>):
   }
 
   const prefix = uploadPrefix(kind, context.seller.id, ebookId);
-  const fileKey = kind === "pdf" || kind === "epub" ? `${kind}-${randomUUID()}` : kind === "sample" ? `extrait-${randomUUID()}` : randomUUID();
+  const fileKey = kind === "pdf" || kind === "epub" ? `${kind}-${randomUUID()}` : randomUUID();
   const path = `${prefix}/${fileKey}.${EXTENSIONS[type]}`;
   const { data, error } = await createAdminClient().storage.from(rules.bucket).createSignedUploadUrl(path);
   if (error) throw new Error(`Adresse d'envoi impossible : ${error.message}`);
@@ -262,7 +263,7 @@ export async function requestUpload(input: z.infer<typeof uploadRequestSchema>):
 }
 
 const attachSchema = z.object({
-  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub", "sample"]),
+  kind: z.enum(["cover", "avatar", "banner", "pdf", "epub"]),
   ebookId: z.uuid().nullable(),
   path: z.string().regex(/^[a-z0-9/-]+\.(jpg|png|webp|pdf|epub)$/),
 });
@@ -305,10 +306,6 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
   } else if (kind === "banner") {
     previousPath = context.seller.banner_path;
     await supabase.from("sellers").update({ banner_path: path }).eq("id", sellerId).throwOnError();
-  } else if (kind === "sample") {
-    const { data: current } = await supabase.from("ebooks").select("sample_path").eq("id", ebook!.id).single().throwOnError();
-    previousPath = current.sample_path;
-    await supabase.from("ebooks").update({ sample_path: path }).eq("id", ebook!.id).throwOnError();
   } else if (kind === "cover") {
     const { data: current } = await supabase.from("ebooks").select("cover_path").eq("id", ebook!.id).single().throwOnError();
     previousPath = current.cover_path;
@@ -335,6 +332,15 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
         .insert({ ebook_id: ebook!.id, format: kind, storage_path: path, file_name: fileName, size_bytes: size })
         .throwOnError();
     }
+    // Nouveau PDF : l'extrait existant est refait à partir de ses premières pages.
+    if (kind === "pdf") {
+      const { data: current } = await supabase.from("ebooks").select("sample_path").eq("id", ebook!.id).single().throwOnError();
+      if (current.sample_path) {
+        await writeSample(ebook!.id, sellerId, path, current.sample_path).catch((cause) =>
+          console.error("[extrait] non mis à jour", { ebookId: ebook!.id, message: cause instanceof Error ? cause.message : String(cause) }),
+        );
+      }
+    }
   }
 
   if (previousPath && previousPath !== path) {
@@ -342,7 +348,7 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
     if (error) console.error("[stockage] ancien fichier non supprimé", { previousPath, message: error.message });
   }
 
-  const labels = { cover: "Couverture", avatar: "Photo de profil", banner: "Bannière de la boutique", pdf: "Fichier PDF", epub: "Fichier EPUB", sample: "Extrait gratuit" } as const;
+  const labels = { cover: "Couverture", avatar: "Photo de profil", banner: "Bannière de la boutique", pdf: "Fichier PDF", epub: "Fichier EPUB" } as const;
   await logActivity({
     action: "fichier.envoye",
     message: `${labels[kind]} enregistré${ebook ? ` pour « ${ebook.title} »` : ""}.`,
@@ -351,6 +357,58 @@ export async function attachUpload(input: z.infer<typeof attachSchema>): Promise
   });
   catalogChanged();
   return { ok: true, message: "Fichier enregistré." };
+}
+
+/** Écrit l'extrait gratuit (premières pages du PDF du livre) et supprime l'extrait précédent. */
+async function writeSample(ebookId: string, sellerId: string, pdfPath: string, previousSample: string | null): Promise<void> {
+  const admin = createAdminClient();
+  const { data: book, error } = await admin.storage.from(FILES_BUCKET).download(pdfPath);
+  if (error) throw new Error(`PDF introuvable : ${error.message}`);
+  const sample = await firstPages(new Uint8Array(await book.arrayBuffer()));
+  const path = `${uploadPrefix("pdf", sellerId, ebookId)}/extrait-${randomUUID()}.pdf`;
+  const { error: uploadError } = await admin.storage.from(FILES_BUCKET).upload(path, sample, { contentType: "application/pdf" });
+  if (uploadError) throw new Error(`Extrait non enregistré : ${uploadError.message}`);
+  await (await createClient()).from("ebooks").update({ sample_path: path }).eq("id", ebookId).throwOnError();
+  if (previousSample) {
+    const { error: removeError } = await admin.storage.from(FILES_BUCKET).remove([previousSample]);
+    if (removeError) console.error("[stockage] ancien extrait non supprimé", { previousSample, message: removeError.message });
+  }
+}
+
+/** Crée ou refait l'extrait gratuit à partir du PDF de l'ebook : le vendeur n'envoie aucun fichier. */
+export async function createSample(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const context = await getCurrentSeller();
+  if (!context) return DENIED;
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return { status: "error", message: "Demande invalide." };
+  const ebook = await getSellerEbook(context.seller.id, id.data);
+  if (!ebook) return { status: "error", message: "Ebook introuvable." };
+
+  const supabase = await createClient();
+  const { data: current } = await supabase
+    .from("ebooks")
+    .select("sample_path, ebook_files(format, storage_path)")
+    .eq("id", ebook.id)
+    .single()
+    .throwOnError();
+  const pdf = current.ebook_files.find((file) => file.format === "pdf");
+  if (!pdf) return { status: "error", message: `Ajoute d'abord le fichier PDF : l'extrait en reprend les ${SAMPLE_PAGES} premières pages.` };
+
+  try {
+    await writeSample(ebook.id, context.seller.id, pdf.storage_path, current.sample_path);
+  } catch (cause) {
+    console.error("[extrait] création impossible", { ebookId: ebook.id, message: cause instanceof Error ? cause.message : String(cause) });
+    return { status: "error", message: "Ce PDF n'a pas pu être découpé. Vérifie qu'il s'ouvre sans mot de passe, puis réessaie." };
+  }
+
+  await logActivity({
+    action: "extrait.cree",
+    message: `Extrait gratuit créé (${SAMPLE_PAGES} premières pages) : « ${ebook.title} ».`,
+    actorUserId: context.user.id,
+    sellerId: context.seller.id,
+  });
+  catalogChanged();
+  return { status: "success", message: `Extrait créé : les ${SAMPLE_PAGES} premières pages du PDF.` };
 }
 
 /** Retire l'extrait gratuit d'un ebook et supprime son fichier. */
@@ -366,7 +424,7 @@ export async function removeSample(_previous: ActionState, formData: FormData): 
   const { data: current } = await supabase.from("ebooks").select("sample_path").eq("id", ebook.id).single().throwOnError();
   if (!current.sample_path) return { status: "success", message: "Aucun extrait à retirer." };
   await supabase.from("ebooks").update({ sample_path: null }).eq("id", ebook.id).throwOnError();
-  const { error } = await createAdminClient().storage.from(UPLOAD_RULES.sample.bucket).remove([current.sample_path]);
+  const { error } = await createAdminClient().storage.from(FILES_BUCKET).remove([current.sample_path]);
   if (error) console.error("[stockage] extrait non supprimé", { path: current.sample_path, message: error.message });
 
   await logActivity({

@@ -10,7 +10,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { VisitBeacon } from "@/components/visit-beacon";
 import { type EbookDetail, getPublishedEbook, getSellerShop } from "@/lib/catalog";
 import { siteUrl } from "@/lib/env";
-import { formatLabel, formatList, formatPrice } from "@/lib/format";
+import { formatList, formatPrice } from "@/lib/format";
+import { SAMPLE_PAGES } from "@/lib/sample";
 import { getEbookReviews, type Review, type ReviewSummary } from "@/lib/reviews";
 import { cn } from "@/lib/utils";
 import { BuyForm } from "./buy-form";
@@ -122,7 +123,7 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
               >
                 <BookOpen className="size-5" aria-hidden="true" />
                 Lire un extrait gratuit
-                <span className="font-normal text-muted-foreground">({formatLabel(ebook.sampleFormat)})</span>
+                <span className="font-normal text-muted-foreground">({SAMPLE_PAGES} pages)</span>
               </a>
             ) : null}
 

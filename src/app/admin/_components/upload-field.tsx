@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { attachUpload, requestUpload } from "../actions";
 
-type Kind = "cover" | "avatar" | "banner" | "pdf" | "epub" | "sample";
+type Kind = "cover" | "avatar" | "banner" | "pdf" | "epub";
 
 const ACCEPT: Record<Kind, string> = {
   cover: "image/jpeg,image/png,image/webp",
@@ -13,7 +13,6 @@ const ACCEPT: Record<Kind, string> = {
   banner: "image/jpeg,image/png,image/webp",
   pdf: "application/pdf,.pdf",
   epub: "application/epub+zip,.epub",
-  sample: "application/pdf,.pdf,application/epub+zip,.epub",
 };
 
 /** Certains systèmes ne donnent pas de type aux fichiers EPUB : on le déduit de l'extension. */
