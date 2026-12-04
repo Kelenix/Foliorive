@@ -26,7 +26,7 @@ const CHECKS = ["Achat sans compte", "Livraison immédiate par e-mail", "Paiemen
 
 export default function LoginPage({ searchParams }: PageProps<"/connexion">) {
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:py-16">
+    <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:px-8 lg:grid-cols-2 lg:gap-14 lg:py-16">
       <div className="max-w-lg">
         <h1 className="text-4xl leading-tight sm:text-5xl">Connecte-toi pour retrouver tes ebooks</h1>
         <p className="mt-3 text-muted-foreground">Pas de mot de passe : tu reçois un code à 6 chiffres par e-mail.</p>

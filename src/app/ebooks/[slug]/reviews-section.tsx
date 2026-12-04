@@ -38,12 +38,12 @@ export function ReviewsSection({
   summary: ReviewSummary;
 }) {
   return (
-    <section id="avis" aria-labelledby="avis-titre" className="mt-12 scroll-mt-24 border-t border-encre/10 pt-10 lg:mt-16">
+    <section id="avis" aria-labelledby="avis-titre" className="mt-10 scroll-mt-24 border-t border-encre/10 pt-8">
       <h2 id="avis-titre" className="text-2xl">
         Avis des lecteurs
       </h2>
       {/* Sur téléphone : la note, les avis, puis le formulaire. Sur ordinateur : deux colonnes. */}
-      <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16">
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14">
         <Summary summary={summary} />
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <ReviewList reviews={reviews} />

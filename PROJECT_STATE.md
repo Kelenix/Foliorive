@@ -84,6 +84,8 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Historique
 
+- 4 déc. : pages publiques moins vides. Contenu plus large (jusqu'à 1 280 px au lieu de 1 152), écarts entre sections réduits, titre de l'accueil sur deux lignes au lieu de trois. Fiche ebook : résumé sur toute la largeur avec un encadré « En bref » à côté (catégorie, format, auteur, boutique, mots-clés), « de l'auteur » masqué quand il répète le nom de la boutique, couverture limitée sur tablette. Page boutique : bannière moins haute, présentation plus large. 118 tests automatiques et 38 tests dans un navigateur réussis.
+
 - 4 déc. : catégorie (obligatoire pour publier) et mots-clés sur chaque ebook. Pages publiques par catégorie (`/categories/romans`…), liées depuis l'accueil et ajoutées au plan du site ; catégorie et mots-clés dans les données lues par Google.
 - 4 déc. : mise en ligne automatique. Chaque envoi sur GitHub lance les vérifications (lint, types, tests, build, tests dans un navigateur) puis, si tout est vert, met le site à jour sur le VPS (nouvelles migrations comprises). La CI, en échec depuis le 1er déc., est corrigée.
 - 4 déc. : visites filtrées : une visite compte au premier geste (souris, toucher, clavier, défilement), les navigateurs pilotés par un programme et tes passages connecté en vendeur ou administrateur ne comptent plus. Les 14 visites du 4 déc. (surtout des robots et toi) remises à zéro.

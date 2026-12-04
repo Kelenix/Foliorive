@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /** Conteneur de page centré, avec les marges de la charte. */
 export function PageShell({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-6xl px-4 py-10 sm:px-6", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8", className)}>{children}</div>;
 }
 
 const TONES: Record<"succes" | "attente" | "alerte", { icon: LucideIcon; className: string }> = {

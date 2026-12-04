@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps<"/ebooks/[slug]">):
 
 export default function EbookPage({ params, searchParams }: PageProps<"/ebooks/[slug]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-40 pt-6 sm:px-6 lg:pb-10">
+    <div className="mx-auto max-w-7xl px-4 pb-40 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <Suspense fallback={<EbookSkeleton />}>
         <EbookDetails params={params} searchParams={searchParams} />
       </Suspense>
@@ -80,8 +80,8 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
 
       <article className="mt-6">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
-          <div className="rounded-[2rem] bg-peche-pale px-[14%] py-[10%] lg:self-start">
-            <BookCover src={ebook.coverUrl} title={ebook.title} priority sizes="(min-width: 1024px) 32vw, 70vw" />
+          <div className="mx-auto w-full max-w-md rounded-[2rem] bg-peche-pale px-[14%] py-[10%] lg:max-w-none lg:self-start">
+            <BookCover src={ebook.coverUrl} title={ebook.title} priority sizes="(min-width: 1024px) 32vw, (min-width: 640px) 320px, 70vw" />
           </div>
 
           <div className="flex flex-col">
@@ -93,11 +93,12 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
               ) : null}
               {ebook.seller.displayName}
             </Link>
-            <h1 className="mt-3 text-4xl leading-[1.05] sm:text-6xl">{ebook.title}</h1>
-            <p className="mt-4 text-lg text-muted-foreground">de {ebook.authorName}</p>
+            <h1 className="mt-3 text-balance text-4xl leading-[1.05] sm:text-5xl">{ebook.title}</h1>
+            {/* La boutique est déjà nommée juste au-dessus : l'auteur n'est rappelé que s'il est différent. */}
+            {ebook.authorName !== ebook.seller.displayName ? <p className="mt-3 text-lg text-muted-foreground">de {ebook.authorName}</p> : null}
             <RatingLink summary={summary} />
 
-            <div className="mt-8">
+            <div className="mt-6">
               <PriceTag {...ebook} size="lg" />
               {ebook.onSale && ebook.saleEndsAt ? (
                 <p className="mt-2 text-sm font-medium text-vert">Promotion jusqu&apos;au {saleEnd.format(new Date(ebook.saleEndsAt))}</p>
@@ -125,7 +126,7 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
               </a>
             ) : null}
 
-            <ul className="mt-8 space-y-3 text-sm">
+            <ul className="mt-6 space-y-3 text-sm">
               <li className="flex items-center gap-3">
                 <FileText className="size-5 text-vert" aria-hidden="true" />
                 Format {formatList(ebook.formats)}
@@ -145,11 +146,11 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
         </div>
 
         {ebook.learningPoints.length > 0 ? (
-          <section aria-labelledby="apprendre-titre" className="mt-12 rounded-[2rem] bg-peche-pale p-6 sm:p-10 lg:mt-16">
+          <section aria-labelledby="apprendre-titre" className="mt-10 rounded-[2rem] bg-peche-pale p-6 sm:p-8">
             <h2 id="apprendre-titre" className="text-2xl">
               Ce que tu vas apprendre
             </h2>
-            <ul className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+            <ul className="mt-5 grid gap-x-10 gap-y-3 sm:grid-cols-2 xl:grid-cols-3">
               {ebook.learningPoints.map((point) => (
                 <li key={point} className="flex gap-3 leading-snug">
                   <CircleCheck className="mt-0.5 size-5 shrink-0 text-vert" aria-hidden="true" />
@@ -160,35 +161,25 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
           </section>
         ) : null}
 
-        {/* Sous la couverture et l'achat, sur toute la largeur : un long résumé ne laisse plus de vide. */}
-        {firstParagraph ? (
-          <section className="mt-12 border-t border-encre/10 pt-10 lg:mt-16">
-            <h2 className="text-2xl">Résumé</h2>
-            <div className="mt-5 max-w-3xl space-y-4 text-[1.05rem] leading-relaxed">
-              <p className="font-heading text-xl leading-snug sm:text-2xl">{firstParagraph}</p>
-              {otherParagraphs.map((paragraph, index) => (
-                <p key={index} className="whitespace-pre-line">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {ebook.keywords.length > 0 ? (
-          <section aria-labelledby="mots-cles-titre" className="mt-10">
-            <h2 id="mots-cles-titre" className="text-sm font-semibold text-muted-foreground">
-              Mots-clés
-            </h2>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {ebook.keywords.map((keyword) => (
-                <li key={keyword} className="rounded-full bg-peche-pale px-3 py-1 text-sm">
-                  {keyword}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+        {/* Résumé sur toute la largeur utile, avec l'essentiel à côté : plus de colonne étroite ni de vide à droite. */}
+        <div className="mt-10 grid gap-8 border-t border-encre/10 pt-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12">
+          {firstParagraph ? (
+            <section aria-labelledby="resume-titre">
+              <h2 id="resume-titre" className="text-2xl">
+                Résumé
+              </h2>
+              <div className="mt-4 space-y-4 text-[1.05rem] leading-relaxed">
+                <p className="font-heading text-xl leading-snug">{firstParagraph}</p>
+                {otherParagraphs.map((paragraph, index) => (
+                  <p key={index} className="whitespace-pre-line">
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </section>
+          ) : null}
+          <EbookFacts ebook={ebook} />
+        </div>
 
         <ReviewsSection ebook={ebook} reviews={reviews} summary={summary} />
       </article>
@@ -197,6 +188,45 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
         <MoreFromSeller sellerSlug={ebook.seller.slug} sellerName={ebook.seller.displayName} currentId={ebook.id} />
       </Suspense>
     </>
+  );
+}
+
+/** L'essentiel en un coup d'œil, à côté du résumé. */
+function EbookFacts({ ebook }: { ebook: EbookDetail }) {
+  const facts = [
+    ebook.category ? { label: "Catégorie", value: <Link href={`/categories/${ebook.category.slug}`} className="font-medium text-vert underline-offset-4 hover:underline">{ebook.category.name}</Link> } : null,
+    { label: "Format", value: `${formatList(ebook.formats)}${ebook.pageCount ? `, ${ebook.pageCount.toLocaleString("fr-FR")} pages` : ""}` },
+    { label: "Auteur", value: ebook.authorName },
+    { label: "Boutique", value: <Link href={`/boutique/${ebook.seller.slug}`} className="font-medium text-vert underline-offset-4 hover:underline">{ebook.seller.displayName}</Link> },
+  ].filter((fact) => fact !== null);
+  return (
+    <aside aria-labelledby="en-bref-titre" className="h-fit rounded-3xl bg-papier p-6 ring-1 ring-encre/10 lg:sticky lg:top-24">
+      <h2 id="en-bref-titre" className="text-xl">
+        En bref
+      </h2>
+      <dl className="mt-4 divide-y divide-encre/10 text-sm">
+        {facts.map((fact) => (
+          <div key={fact.label} className="flex justify-between gap-4 py-2.5">
+            <dt className="text-muted-foreground">{fact.label}</dt>
+            <dd className="text-right">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {ebook.keywords.length > 0 ? (
+        <section aria-labelledby="mots-cles-titre" className="mt-4">
+          <h3 id="mots-cles-titre" className="text-sm text-muted-foreground">
+            Mots-clés
+          </h3>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {ebook.keywords.map((keyword) => (
+              <li key={keyword} className="rounded-full bg-peche-pale px-3 py-1 text-sm">
+                {keyword}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </aside>
   );
 }
 
@@ -268,9 +298,9 @@ async function MoreFromSeller({ sellerSlug, sellerName, currentId }: { sellerSlu
   const others = shop?.ebooks.filter((ebook) => ebook.id !== currentId).slice(0, 4) ?? [];
   if (others.length === 0) return null;
   return (
-    <section className="mt-24">
+    <section className="mt-14">
       <h2 className="text-3xl">Aussi chez {sellerName}</h2>
-      <div className="mt-8">
+      <div className="mt-6">
         <EbookGrid ebooks={others} priorityCount={0} />
       </div>
     </section>
@@ -280,7 +310,7 @@ async function MoreFromSeller({ sellerSlug, sellerName, currentId }: { sellerSlu
 function EbookSkeleton() {
   return (
     <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16" aria-hidden="true">
-      <div className="aspect-[4/5] animate-pulse rounded-[2rem] bg-muted" />
+      <div className="mx-auto aspect-[4/5] w-full max-w-md animate-pulse rounded-[2rem] bg-muted lg:max-w-none" />
       <div className="space-y-4">
         <div className="h-12 w-4/5 animate-pulse rounded bg-muted" />
         <div className="h-5 w-1/3 animate-pulse rounded bg-muted" />

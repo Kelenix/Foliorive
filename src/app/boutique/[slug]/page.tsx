@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/boutique/[slug]">
 
 export default function ShopPage({ params }: PageProps<"/boutique/[slug]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6 sm:pt-6">
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-4 sm:px-6 lg:px-8 sm:pt-6">
       <Suspense fallback={<ShopSkeleton />}>
         <Shop params={params} />
       </Suspense>
@@ -74,11 +74,11 @@ async function Shop({ params }: Pick<PageProps<"/boutique/[slug]">, "params">) {
             </div>
             <ShareButton title={seller.displayName} path={`/boutique/${seller.slug}`} />
           </div>
-          <h1 className="mt-5 text-4xl leading-tight sm:text-6xl">{seller.displayName}</h1>
+          <h1 className="mt-4 text-4xl leading-tight sm:text-5xl">{seller.displayName}</h1>
           <p className="mt-2 font-medium text-vert">
             {ebooks.length} ebook{ebooks.length > 1 ? "s" : ""} à télécharger tout de suite
           </p>
-          {seller.bio ? <p className="mt-5 max-w-2xl whitespace-pre-line text-lg leading-relaxed text-encre/80">{seller.bio}</p> : null}
+          {seller.bio ? <p className="mt-4 max-w-3xl whitespace-pre-line text-lg leading-relaxed text-encre/80">{seller.bio}</p> : null}
           {seller.links.length > 0 ? (
             <div className="mt-6">
               <SocialLinks links={seller.links} name={seller.displayName} />
@@ -88,7 +88,7 @@ async function Shop({ params }: Pick<PageProps<"/boutique/[slug]">, "params">) {
       </header>
 
       {featured ? (
-        <section aria-labelledby="a-la-une" className="mt-14 sm:mt-16">
+        <section aria-labelledby="a-la-une" className="mt-10">
           <h2 id="a-la-une" className="sr-only">
             À la une
           </h2>
@@ -115,15 +115,15 @@ async function Shop({ params }: Pick<PageProps<"/boutique/[slug]">, "params">) {
           </Link>
         </section>
       ) : (
-        <p className="mt-14 text-center text-muted-foreground">Aucun ebook publié pour le moment.</p>
+        <p className="mt-10 text-center text-muted-foreground">Aucun ebook publié pour le moment.</p>
       )}
 
       {others.length > 0 ? (
-        <section aria-labelledby="tous" className="mt-16">
+        <section aria-labelledby="tous" className="mt-12">
           <h2 id="tous" className="text-3xl">
             Ses autres ebooks
           </h2>
-          <div className="mt-8">
+          <div className="mt-6">
             <EbookGrid ebooks={others} priorityCount={0} />
           </div>
         </section>
@@ -136,9 +136,9 @@ async function Shop({ params }: Pick<PageProps<"/boutique/[slug]">, "params">) {
 function Banner({ shop }: { shop: SellerShop }) {
   const { seller, ebooks } = shop;
   return (
-    <div className="relative aspect-[2/1] overflow-hidden rounded-[2rem] bg-vert sm:aspect-[3/1]">
+    <div className="relative aspect-[2/1] overflow-hidden rounded-[2rem] bg-vert sm:aspect-[3/1] lg:aspect-[4/1]">
       {seller.bannerUrl ? (
-        <Image src={seller.bannerUrl} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
+        <Image src={seller.bannerUrl} alt="" fill priority sizes="(min-width: 1280px) 1280px, 100vw" className="object-cover" />
       ) : ebooks.length > 0 ? (
         <div aria-hidden="true">
           {/* Les couleurs de la dernière couverture, très floutées, servent de fond. */}
@@ -169,7 +169,7 @@ function Banner({ shop }: { shop: SellerShop }) {
 function ShopSkeleton() {
   return (
     <div aria-hidden="true">
-      <div className="aspect-[2/1] animate-pulse rounded-[2rem] bg-muted sm:aspect-[3/1]" />
+      <div className="aspect-[2/1] animate-pulse rounded-[2rem] bg-muted sm:aspect-[3/1] lg:aspect-[4/1]" />
       <div className="mt-10">
         <EbookGridSkeleton />
       </div>

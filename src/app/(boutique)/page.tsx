@@ -50,12 +50,12 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <Promotions />
       </Suspense>
-      <section id="catalogue" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-20 sm:px-6">
+      <section id="catalogue" className="mx-auto max-w-7xl scroll-mt-20 px-4 pt-14 sm:px-6 lg:px-8">
         <h2 className="text-3xl sm:text-4xl">Tous les ebooks</h2>
         <Suspense fallback={null}>
           <CategoryLinks className="mt-6" />
         </Suspense>
-        <div className="mt-10">
+        <div className="mt-8">
           <Suspense fallback={<EbookGridSkeleton />}>
             <Catalog />
           </Suspense>
@@ -74,11 +74,11 @@ export default function HomePage() {
 async function Hero() {
   const ebooks = await getPublishedEbooks();
   return (
-    <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-6 pt-10 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pt-16">
+    <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-6 pt-8 sm:px-6 lg:grid-cols-[1.35fr_1fr] lg:gap-12 lg:px-8 lg:pt-12">
       <div>
-        <h1 className="text-[3.25rem] leading-[0.98] sm:text-7xl lg:text-[5.5rem]">Trouve ta prochaine lecture.</h1>
-        <p className="mt-6 max-w-md text-lg text-muted-foreground sm:text-xl">{brand.tagline}</p>
-        <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <h1 className="text-balance text-5xl leading-[1.02] sm:text-6xl xl:text-7xl">Trouve ta prochaine lecture.</h1>
+        <p className="mt-5 max-w-xl text-lg text-muted-foreground sm:text-xl">{brand.tagline}</p>
+        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
           <Link href="#catalogue" className={buttonVariants({ size: "lg" })}>
             Voir les ebooks
           </Link>
@@ -133,7 +133,7 @@ function CoverStack({ ebooks }: { ebooks: EbookCard[] }) {
 
 function HeroSkeleton() {
   return (
-    <div className="mx-auto grid max-w-6xl gap-12 px-4 pt-10 sm:px-6 lg:grid-cols-2 lg:pt-16" aria-hidden="true">
+    <div className="mx-auto grid max-w-7xl gap-12 px-4 pt-10 sm:px-6 lg:px-8 lg:grid-cols-2 lg:pt-16" aria-hidden="true">
       <div className="space-y-4">
         <div className="h-16 w-4/5 animate-pulse rounded bg-muted" />
         <div className="h-16 w-3/5 animate-pulse rounded bg-muted" />
@@ -149,11 +149,11 @@ async function Promotions() {
   const onSale = (await getPublishedEbooks()).filter((ebook) => ebook.onSale);
   if (onSale.length === 0) return null;
   return (
-    <section className="mt-20 bg-peche-pale">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <section className="mt-14 bg-peche-pale">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <h2 className="text-3xl sm:text-4xl">En promotion</h2>
         <p className="mt-2 text-muted-foreground">Prix réduit pour quelques jours. Le prix affiché est celui que tu paies.</p>
-        <div className="mt-10">
+        <div className="mt-8">
           <EbookGrid ebooks={onSale.slice(0, 4)} priorityCount={0} />
         </div>
       </div>
@@ -183,8 +183,8 @@ const PROMISES = [
 
 function Promises() {
   return (
-    <section className="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
-      <ul className="grid gap-8 border-y border-encre/10 py-12 sm:grid-cols-3">
+    <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6 lg:px-8">
+      <ul className="grid gap-8 border-y border-encre/10 py-8 sm:grid-cols-3">
         {PROMISES.map(({ icon: Icon, title, text }) => (
           <li key={title} className="flex gap-4">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-peche-pale text-vert">
@@ -205,9 +205,9 @@ async function Shops() {
   const sellers = await getActiveSellers();
   if (sellers.length === 0) return null;
   return (
-    <section className="mx-auto mt-20 max-w-6xl px-4 sm:px-6">
+    <section className="mx-auto mt-14 max-w-7xl px-4 sm:px-6 lg:px-8">
       <h2 className="text-3xl sm:text-4xl">{sellers.length > 1 ? "Les boutiques" : "La boutique"}</h2>
-      <ul className="mt-8 grid gap-5 md:grid-cols-2">
+      <ul className={cn("mt-6 grid gap-5", sellers.length > 1 && "md:grid-cols-2")}>
         {sellers.slice(0, 4).map((seller) => (
           <li key={seller.id}>
             <Link href={`/boutique/${seller.slug}`} className="flex items-center gap-5 rounded-3xl bg-papier p-5 ring-1 ring-encre/10 hover:ring-vert sm:p-6">
@@ -222,7 +222,7 @@ async function Shops() {
               </span>
               <span className="min-w-0">
                 <span className="block font-heading text-xl font-semibold">{seller.displayName}</span>
-                {seller.bio ? <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">{seller.bio}</span> : null}
+                {seller.bio ? <span className="mt-1 line-clamp-3 text-sm text-muted-foreground">{seller.bio}</span> : null}
                 <span className="mt-2 block text-sm font-semibold text-vert">
                   {seller.ebookCount} ebook{seller.ebookCount > 1 ? "s" : ""} dans sa boutique
                 </span>

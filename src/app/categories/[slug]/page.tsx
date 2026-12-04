@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/categories/[slug]
 
 export default function CategoryPage({ params }: PageProps<"/categories/[slug]">) {
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <Suspense fallback={<EbookGridSkeleton />}>
         <Shelf params={params} />
       </Suspense>
