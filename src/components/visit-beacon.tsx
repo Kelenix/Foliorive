@@ -53,7 +53,7 @@ export function VisitBeacon({
   sellerId = null,
   ebookId = null,
 }: {
-  page: "accueil" | "boutique" | "ebook";
+  page: "accueil" | "boutique" | "ebook" | "categorie";
   sellerId?: string | null;
   ebookId?: string | null;
 }) {

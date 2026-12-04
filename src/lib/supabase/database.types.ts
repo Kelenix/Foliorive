@@ -25,6 +25,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"categories": {
+                  Row: {
+                    "description": string,"name": string,"position": number,"slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "description"?: string,"name": string,"position"?: number,"slug": string
+                  }
+                  Update: {
+                    "description"?: string,"name"?: string,"position"?: number,"slug"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"ebook_files": {
                   Row: {
                     "created_at": string,"ebook_id": string,"file_name": string,"format": Database["public"]['Enums']["ebook_format"],"id": string,"size_bytes": number,"storage_path": string,"updated_at": string
@@ -47,17 +61,23 @@ isOneToOne: false
                   ]
                 },"ebooks": {
                   Row: {
-                    "author_name": string,"cover_path": string | null,"created_at": string,"currency": string,"description": string,"id": string,"learning_points": (string)[],"page_count": number | null,"price_cents": number | null,"published_at": string | null,"sale_ends_at": string | null,"sale_price_cents": number | null,"sale_starts_at": string | null,"sample_path": string | null,"seller_id": string,"slug": string,"status": Database["public"]['Enums']["ebook_status"],"title": string,"updated_at": string
+                    "author_name": string,"category_slug": string | null,"cover_path": string | null,"created_at": string,"currency": string,"description": string,"id": string,"keywords": (string)[],"learning_points": (string)[],"page_count": number | null,"price_cents": number | null,"published_at": string | null,"sale_ends_at": string | null,"sale_price_cents": number | null,"sale_starts_at": string | null,"sample_path": string | null,"seller_id": string,"slug": string,"status": Database["public"]['Enums']["ebook_status"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_name"?: string,"cover_path"?: string | null,"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"learning_points"?: (string)[],"page_count"?: number | null,"price_cents"?: number | null,"published_at"?: string | null,"sale_ends_at"?: string | null,"sale_price_cents"?: number | null,"sale_starts_at"?: string | null,"sample_path"?: string | null,"seller_id": string,"slug": string,"status"?: Database["public"]['Enums']["ebook_status"],"title"?: string,"updated_at"?: string
+                    "author_name"?: string,"category_slug"?: string | null,"cover_path"?: string | null,"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"keywords"?: (string)[],"learning_points"?: (string)[],"page_count"?: number | null,"price_cents"?: number | null,"published_at"?: string | null,"sale_ends_at"?: string | null,"sale_price_cents"?: number | null,"sale_starts_at"?: string | null,"sample_path"?: string | null,"seller_id": string,"slug": string,"status"?: Database["public"]['Enums']["ebook_status"],"title"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "author_name"?: string,"cover_path"?: string | null,"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"learning_points"?: (string)[],"page_count"?: number | null,"price_cents"?: number | null,"published_at"?: string | null,"sale_ends_at"?: string | null,"sale_price_cents"?: number | null,"sale_starts_at"?: string | null,"sample_path"?: string | null,"seller_id"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["ebook_status"],"title"?: string,"updated_at"?: string
+                    "author_name"?: string,"category_slug"?: string | null,"cover_path"?: string | null,"created_at"?: string,"currency"?: string,"description"?: string,"id"?: string,"keywords"?: (string)[],"learning_points"?: (string)[],"page_count"?: number | null,"price_cents"?: number | null,"published_at"?: string | null,"sale_ends_at"?: string | null,"sale_price_cents"?: number | null,"sale_starts_at"?: string | null,"sample_path"?: string | null,"seller_id"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["ebook_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "ebooks_category_slug_fkey"
+      columns: ["category_slug"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["slug"]
+    },{
       foreignKeyName: "ebooks_seller_id_fkey"
       columns: ["seller_id"]
 isOneToOne: false
@@ -170,7 +190,7 @@ isOneToOne: false
           Views: {
             "ebook_ratings": {
                   Row: {
-                    "ebook_id": string | null,"rating_avg": number | null,"review_count": number | null
+                    "ebook_id": string,"rating_avg": number | null,"review_count": number | null
                   }
                   ComputedFields: never
                   Relationships: [
@@ -202,6 +222,9 @@ isOneToOne: false
                            },
 "traffic_totals":
 { Args: { "p_seller_id"?: string,"p_since": string }; Returns: Json
+                           },
+"valid_keywords":
+{ Args: { "p_keywords": (string)[] }; Returns: boolean
                            },
 "valid_learning_points":
 { Args: { "p_points": (string)[] }; Returns: boolean

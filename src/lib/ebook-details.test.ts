@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseLearningPoints, parsePageCount } from "./ebook-details";
+import { parseKeywords, parseLearningPoints, parsePageCount } from "./ebook-details";
 
 describe("parseLearningPoints", () => {
   it("garde un point par ligne, sans puces ni lignes vides", () => {
@@ -30,5 +30,20 @@ describe("parsePageCount", () => {
     expect(parsePageCount("12,5")).toBe("invalide");
     expect(parsePageCount("environ 100")).toBe("invalide");
     expect(parsePageCount("20000")).toBe("invalide");
+  });
+});
+
+describe("parseKeywords", () => {
+  it("sépare par des virgules, nettoie et retire les doublons", () => {
+    expect(parseKeywords(" Café , #barista,,  café de spécialité ,CAFÉ")).toEqual({
+      keywords: ["café", "barista", "café de spécialité"],
+    });
+    expect(parseKeywords("")).toEqual({ keywords: [] });
+  });
+
+  it("refuse un mot-clé trop court ou trop long, et plus de 15 mots-clés", () => {
+    expect(parseKeywords("a, café")).toEqual({ error: "« a » : de 2 à 40 caractères par mot-clé." });
+    expect("error" in parseKeywords("x".repeat(41))).toBe(true);
+    expect(parseKeywords(Array.from({ length: 16 }, (_, i) => `mot ${i}`).join(","))).toEqual({ error: "15 mots-clés au maximum." });
   });
 });

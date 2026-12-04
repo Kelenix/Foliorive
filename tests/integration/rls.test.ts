@@ -139,6 +139,32 @@ describe("règles de publication", () => {
   });
 });
 
+describe("catégories et mots-clés", () => {
+  it("la liste des catégories est publique mais personne ne la modifie", async () => {
+    const { data } = await anonClient().from("categories").select("slug, name").order("position");
+    expect(data?.length).toBeGreaterThan(10);
+    expect(data?.[0]).toEqual({ slug: "romans", name: "Romans" });
+    const client = await signIn(sellerUser);
+    const insert = await client.from("categories").insert({ slug: "piratage", name: "Piratage" });
+    expect(insert.error?.code).toBe("42501");
+  });
+
+  it("accepte une catégorie de la liste et 15 mots-clés en minuscules, sans doublon", async () => {
+    const client = await signIn(sellerUser);
+    const keywords = Array.from({ length: 15 }, (_, i) => `mot ${i}`);
+    await client.from("ebooks").update({ category_slug: "cuisine-boissons", keywords }).eq("id", draft.id).throwOnError();
+    const { data } = await serviceClient().from("ebooks").select("category_slug, keywords").eq("id", draft.id).single();
+    expect(data).toEqual({ category_slug: "cuisine-boissons", keywords });
+
+    const unknown = await client.from("ebooks").update({ category_slug: "inconnue" }).eq("id", draft.id);
+    expect(unknown.error?.code).toBe("23503");
+    for (const invalid of [[...keywords, "mot 15"], ["Café"], ["café", "café"], ["a"]]) {
+      const { error } = await client.from("ebooks").update({ keywords: invalid }).eq("id", draft.id);
+      expect(error?.code).toBe("23514");
+    }
+  });
+});
+
 describe("rattachement des achats invités", () => {
   async function paidGuestOrder(email: string) {
     const order = await createPendingOrder(published);

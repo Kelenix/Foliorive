@@ -1,5 +1,5 @@
 import { brand } from "@/lib/brand";
-import { getActiveSellers, getPublishedEbooks } from "@/lib/catalog";
+import { getActiveCategories, getActiveSellers, getPublishedEbooks } from "@/lib/catalog";
 import { siteUrl } from "@/lib/env";
 import { FAQ } from "@/lib/faq";
 import { formatList, formatPrice } from "@/lib/format";
@@ -9,7 +9,7 @@ import { formatList, formatPrice } from "@/lib/format";
  * ce qui est gratuit, ce qui est payant, les pages utiles, les ebooks et les boutiques.
  */
 export async function GET() {
-  const [ebooks, sellers] = await Promise.all([getPublishedEbooks(), getActiveSellers()]);
+  const [ebooks, sellers, categories] = await Promise.all([getPublishedEbooks(), getActiveSellers(), getActiveCategories()]);
   const lines = [
     `# ${brand.name}`,
     "",
@@ -22,6 +22,14 @@ export async function GET() {
     `- [À propos](${siteUrl("/a-propos")}) : qui exploite le site, comment l'IA est utilisée`,
     `- [Conditions générales de vente](${siteUrl("/cgv")})`,
     "",
+    ...(categories.length > 0
+      ? [
+          "## Catégories",
+          "",
+          ...categories.map((category) => `- [${category.name}](${siteUrl(`/categories/${category.slug}`)}) : ${category.description}`),
+          "",
+        ]
+      : []),
     "## Ebooks",
     "",
     ...ebooks.map(

@@ -5,9 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { Category } from "@/lib/catalog";
 import { MAX_LEARNING_POINTS } from "@/lib/ebook-details";
 import { updateEbook } from "../actions";
 import { FieldError, FormMessage, initialActionState, keepValuesOnSubmit } from "./form-feedback";
+import { KeywordsField } from "./keywords-field";
 
 type EbookFormValues = {
   id: string;
@@ -16,13 +18,15 @@ type EbookFormValues = {
   description: string;
   learningPoints: string[];
   pageCount: number | null;
+  categorySlug: string | null;
+  keywords: string[];
   price: string;
   slug: string;
   slugLocked: boolean;
   currencyLabel: string;
 };
 
-export function EbookForm({ ebook }: { ebook: EbookFormValues }) {
+export function EbookForm({ ebook, categories }: { ebook: EbookFormValues; categories: Category[] }) {
   const [state, action, pending] = useActionState(updateEbook, initialActionState);
 
   return (
@@ -63,6 +67,31 @@ export function EbookForm({ ebook }: { ebook: EbookFormValues }) {
         </p>
         <FieldError state={state} name="learningPoints" />
       </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="categorySlug">Catégorie</Label>
+        <select
+          id="categorySlug"
+          name="categorySlug"
+          defaultValue={ebook.categorySlug ?? ""}
+          aria-describedby="categorySlug-hint"
+          aria-invalid={Boolean(state.fieldErrors?.categorySlug)}
+          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base sm:max-w-md"
+        >
+          <option value="">Choisir une catégorie</option>
+          {categories.map((category) => (
+            <option key={category.slug} value={category.slug}>
+              {category.name}
+            </option>
+          ))}
+        </select>
+        <p id="categorySlug-hint" className="text-xs text-muted-foreground">
+          Obligatoire pour publier. Le livre apparaît dans la page de cette catégorie, que Google peut référencer.
+        </p>
+        <FieldError state={state} name="categorySlug" />
+      </div>
+
+      <KeywordsField defaultValue={ebook.keywords} error={state.fieldErrors?.keywords} />
 
       <div className="space-y-2 sm:max-w-xs">
         <Label htmlFor="pageCount">Nombre de pages (facultatif)</Label>

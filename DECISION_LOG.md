@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-041 Catégories communes et mots-clés libres sur chaque ebook
+
+- **Date** : 2026-12-04 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : backend-engineer, seo-specialist
+- **Contexte** : mieux référencer les ebooks et préparer une vitrine ouverte à plusieurs vendeurs.
+- **Décision** : table `categories` commune à la plateforme (22 catégories, lisible par tous, modifiable seulement par migration) ; un ebook a une catégorie, **obligatoire pour publier** ; jusqu'à 15 mots-clés en minuscules, sans doublon (contrainte en base). Saisie en étiquettes (virgule, Entrée ou « Ajouter »). Page publique `/categories/<slug>` (titre, description, liste des ebooks, données structurées CollectionPage et fil d'Ariane, visites comptées), liens depuis l'accueil, plan du site et `llms.txt` ; une catégorie vide n'est pas indexée. Sur la fiche : catégorie dans le fil d'Ariane, mots-clés affichés, `genre` et `keywords` dans les données structurées, balise `keywords`.
+- **Alternatives écartées** : catégories créées librement par chaque vendeur (doublons et fautes, rangement incohérent entre vendeurs) ; plusieurs catégories par ebook (pages de catégorie qui se répètent) ; une page par mot-clé (beaucoup de pages presque vides, mal vues par Google).
+- **Conséquences** : un ebook déjà publié sans catégorie reste en ligne, mais doit en recevoir une à sa prochaine modification. Ajouter ou renommer une catégorie passe par une migration (une page d'administration pourra venir quand plusieurs vendeurs seront là).
+
 ## ADR-040 Mise en ligne automatique par GitHub Actions
 
 - **Date** : 2026-12-04 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : devops-engineer

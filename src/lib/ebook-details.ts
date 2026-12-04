@@ -26,3 +26,21 @@ export function parsePageCount(raw: string): number | null | "invalide" {
   const count = Number(value);
   return count >= 1 && count <= 10_000 ? count : "invalide";
 }
+
+/** Limites reprises de la base (contrainte ebooks_keywords_valid). */
+export const MAX_KEYWORDS = 15;
+export const KEYWORD_LENGTH = { min: 2, max: 40 } as const;
+
+/** Un mot-clé tel qu'il est gardé : sans # ni espaces en trop, en minuscules. */
+export function normalizeKeyword(raw: string): string {
+  return raw.trim().replace(/^#+/, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("fr-FR");
+}
+
+/** Mots-clés séparés par des virgules ; les doublons et les cases vides sont ignorés. */
+export function parseKeywords(raw: string): { keywords: string[] } | { error: string } {
+  const keywords = [...new Set(raw.split(",").map(normalizeKeyword).filter(Boolean))];
+  if (keywords.length > MAX_KEYWORDS) return { error: `${MAX_KEYWORDS} mots-clés au maximum.` };
+  const invalid = keywords.find((keyword) => keyword.length < KEYWORD_LENGTH.min || keyword.length > KEYWORD_LENGTH.max);
+  if (invalid) return { error: `« ${invalid} » : de ${KEYWORD_LENGTH.min} à ${KEYWORD_LENGTH.max} caractères par mot-clé.` };
+  return { keywords };
+}

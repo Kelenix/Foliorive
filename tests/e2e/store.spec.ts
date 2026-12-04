@@ -69,7 +69,7 @@ test.describe("vitrine", () => {
 test.describe("se faire connaître", () => {
   test("le plan du site liste les pages publiques, robots.txt ne bloque que les routes techniques", async ({ request }) => {
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    for (const path of ["/ebooks/les-jardins-de-minuit", "/boutique/atelier-foliorive", "/questions-frequentes", "/a-propos", "/cgv"]) {
+    for (const path of ["/ebooks/les-jardins-de-minuit", "/boutique/atelier-foliorive", "/categories/romans", "/questions-frequentes", "/a-propos", "/cgv"]) {
       expect(sitemap).toContain(`${path}</loc>`);
     }
     expect(sitemap).not.toContain("/admin");
@@ -487,6 +487,47 @@ test.describe("espace vendeur @desktop", () => {
     }
   });
 
+  test("le vendeur range son ebook dans une catégorie et ajoute des mots-clés", async ({ page, context, request }) => {
+    await signInBrowser(context, DEMO_SELLER);
+    const admin = service();
+    const { data: before } = await admin.from("ebooks").select("id, category_slug, keywords").eq("slug", "les-jardins-de-minuit").single();
+    try {
+      await page.goto(`/admin/ebooks/${before!.id}`);
+      await page.waitForLoadState("networkidle");
+      await page.getByLabel("Catégorie").selectOption("polars-thrillers");
+      const keywords = page.getByLabel("Mots-clés (facultatif)");
+      await page.getByRole("button", { name: "Retirer le mot-clé jardin" }).click();
+      await keywords.fill("Suspense");
+      await keywords.press("Enter");
+      // Plusieurs mots d'un coup, séparés par des virgules, et un doublon ignoré.
+      await keywords.fill("#Enquête, nuit d'été, suspense,");
+      await page.getByLabel("Mots-clés (facultatif)").fill("mystère");
+      await page.getByRole("button", { name: "Ajouter le mot-clé" }).click();
+      const chips = page.getByRole("list", { name: "Mots-clés ajoutés" }).getByRole("listitem");
+      await expect(chips).toHaveText(["roman court", "secrets de famille", "suspense", "enquête", "nuit d'été", "mystère"]);
+      await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+      await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
+
+      const { data: after } = await admin.from("ebooks").select("category_slug, keywords").eq("id", before!.id).single();
+      expect(after).toEqual({ category_slug: "polars-thrillers", keywords: ["roman court", "secrets de famille", "suspense", "enquête", "nuit d'été", "mystère"] });
+
+      await page.goto("/ebooks/les-jardins-de-minuit");
+      await expect(page.getByRole("navigation", { name: "Fil d'Ariane" }).getByRole("link", { name: "Polars et thrillers" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Mots-clés" }).getByRole("listitem")).toHaveCount(6);
+      const data = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
+      const book = data["@graph"].find((item: { "@type": string[] }) => Array.isArray(item["@type"]) && item["@type"].includes("Book"));
+      expect(book).toMatchObject({ genre: "Polars et thrillers", keywords: "roman court, secrets de famille, suspense, enquête, nuit d'été, mystère" });
+
+      await page.goto("/categories/polars-thrillers");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Polars et thrillers");
+      await expect(page.getByRole("link", { name: /Les Jardins de minuit/ })).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Catégories" }).getByRole("link", { name: /Polars et thrillers/ })).toHaveAttribute("aria-current", "page");
+      expect(await (await request.get("/sitemap.xml")).text()).toContain("/categories/polars-thrillers</loc>");
+    } finally {
+      await admin.from("ebooks").update({ category_slug: before!.category_slug, keywords: before!.keywords }).eq("id", before!.id);
+    }
+  });
+
   test("le vendeur gère son catalogue et voit ses ventes", async ({ page, context }) => {
     // Long parcours complet (création, fichiers, publication, deux promotions) : plus de temps.
     test.slow();
@@ -506,7 +547,10 @@ test.describe("espace vendeur @desktop", () => {
       await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
 
       await page.getByRole("button", { name: "Publier" }).click();
-      await expect(page.getByText("Pour publier, il manque : une couverture, un fichier PDF ou EPUB.")).toBeVisible();
+      await expect(page.getByText("Pour publier, il manque : une catégorie, une couverture, un fichier PDF ou EPUB.")).toBeVisible();
+      await page.getByLabel("Catégorie").selectOption("romans");
+      await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+      await expect(page.getByText("Modifications enregistrées.")).toBeVisible();
 
       // Envoi direct vers le stockage par adresse signée, puis contrôle côté serveur.
       await page.getByLabel("Ajouter une couverture").setInputFiles({ name: "couverture.png", mimeType: "image/png", buffer: PNG_1PX });

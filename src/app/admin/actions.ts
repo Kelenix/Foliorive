@@ -8,9 +8,9 @@ import { logActivity } from "@/lib/activity";
 import { getSellerEbook } from "@/lib/admin";
 import { writeEbookCopy, type Writing } from "@/lib/ai/writer";
 import { getAdminContext, getCurrentSeller, loginPath } from "@/lib/auth";
-import { CATALOG_TAG } from "@/lib/catalog";
+import { CATALOG_TAG, getCategories } from "@/lib/catalog";
 import { appEnv } from "@/lib/env";
-import { parseLearningPoints, parsePageCount } from "@/lib/ebook-details";
+import { parseKeywords, parseLearningPoints, parsePageCount } from "@/lib/ebook-details";
 import { formatDayTime, parisLocalToIso, parsePriceToCents } from "@/lib/format";
 import { resendDelivery } from "@/lib/orders/fulfillment";
 import { SLUG_PATTERN, slugify } from "@/lib/slug";
@@ -82,6 +82,8 @@ const ebookSchema = z.object({
   description: z.string().trim().max(5000, "5000 caractères au plus."),
   learningPoints: z.string().default(""),
   pageCount: z.string().default(""),
+  categorySlug: z.string().trim().default(""),
+  keywords: z.string().default(""),
   price: z.string().trim(),
   slug: z.string().trim().optional(),
 });
@@ -113,6 +115,12 @@ export async function updateEbook(_previous: ActionState, formData: FormData): P
   if ("error" in learning) fieldErrors.learningPoints = learning.error;
   const pageCount = parsePageCount(input.pageCount);
   if (pageCount === "invalide") fieldErrors.pageCount = "Indique un nombre entier, par exemple 124, ou laisse vide.";
+  const categories = await getCategories();
+  const categorySlug = input.categorySlug || null;
+  if (categorySlug && !categories.some((category) => category.slug === categorySlug)) fieldErrors.categorySlug = "Choisis une catégorie de la liste.";
+  if (ebook.status === "published" && !categorySlug) fieldErrors.categorySlug = "Un ebook publié doit avoir une catégorie.";
+  const keywords = parseKeywords(input.keywords);
+  if ("error" in keywords) fieldErrors.keywords = keywords.error;
 
   const slugLocked = ebook.publishedAt !== null;
   const slug = slugLocked ? ebook.slug : input.slug || ebook.slug;
@@ -132,6 +140,8 @@ export async function updateEbook(_previous: ActionState, formData: FormData): P
       description: input.description,
       learning_points: "points" in learning ? learning.points : [],
       page_count: pageCount === "invalide" ? null : pageCount,
+      category_slug: categorySlug,
+      keywords: "keywords" in keywords ? keywords.keywords : [],
       price_cents: priceCents,
       slug,
     })
@@ -164,6 +174,7 @@ export async function setEbookStatus(_previous: ActionState, formData: FormData)
       !ebook.title && "un titre",
       !ebook.authorName && "le nom de l'auteur",
       ebook.priceCents === null && "un prix",
+      !ebook.categorySlug && "une catégorie",
       !ebook.coverUrl && "une couverture",
       ebook.files.length === 0 && "un fichier PDF ou EPUB",
     ].filter(Boolean);

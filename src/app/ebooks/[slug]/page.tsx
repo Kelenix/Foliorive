@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/ebooks/[slug]">):
   return {
     title: `${ebook.title}, ${ebook.authorName}`,
     description,
+    keywords: ebook.keywords.length > 0 ? ebook.keywords : undefined,
     alternates: { canonical: `/ebooks/${ebook.slug}` },
     // L'image de partage vient de opengraph-image.tsx (couverture, titre et prix en 1200 × 630).
     openGraph: { type: "book", title: ebook.title, description, authors: [ebook.authorName] },
@@ -62,10 +63,20 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
     <>
       <EbookStructuredData ebook={ebook} reviews={reviews} summary={summary} />
       <VisitBeacon page="ebook" sellerId={ebook.sellerId} ebookId={ebook.id} />
-      <Link href="/#catalogue" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-vert">
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Tous les ebooks
-      </Link>
+      <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        <Link href="/#catalogue" className="inline-flex items-center gap-2 hover:text-vert">
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Tous les ebooks
+        </Link>
+        {ebook.category ? (
+          <>
+            <span aria-hidden="true">/</span>
+            <Link href={`/categories/${ebook.category.slug}`} className="hover:text-vert">
+              {ebook.category.name}
+            </Link>
+          </>
+        ) : null}
+      </nav>
 
       <article className="mt-6">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
@@ -164,6 +175,21 @@ async function EbookDetails({ params, searchParams }: Pick<PageProps<"/ebooks/[s
           </section>
         ) : null}
 
+        {ebook.keywords.length > 0 ? (
+          <section aria-labelledby="mots-cles-titre" className="mt-10">
+            <h2 id="mots-cles-titre" className="text-sm font-semibold text-muted-foreground">
+              Mots-clés
+            </h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {ebook.keywords.map((keyword) => (
+                <li key={keyword} className="rounded-full bg-peche-pale px-3 py-1 text-sm">
+                  {keyword}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         <ReviewsSection ebook={ebook} reviews={reviews} summary={summary} />
       </article>
 
@@ -190,6 +216,8 @@ function EbookStructuredData({ ebook, reviews, summary }: { ebook: EbookDetail; 
             description: excerpt(ebook.description) || undefined,
             bookFormat: "https://schema.org/EBook",
             numberOfPages: ebook.pageCount ?? undefined,
+            genre: ebook.category?.name,
+            keywords: ebook.keywords.length > 0 ? ebook.keywords.join(", ") : undefined,
             inLanguage: "fr-FR",
             url,
             offers: {
@@ -223,7 +251,9 @@ function EbookStructuredData({ ebook, reviews, summary }: { ebook: EbookDetail; 
             "@type": "BreadcrumbList",
             itemListElement: [
               { "@type": "ListItem", position: 1, name: "Accueil", item: siteUrl("/") },
-              { "@type": "ListItem", position: 2, name: ebook.seller.displayName, item: shopUrl },
+              ebook.category
+                ? { "@type": "ListItem", position: 2, name: ebook.category.name, item: siteUrl(`/categories/${ebook.category.slug}`) }
+                : { "@type": "ListItem", position: 2, name: ebook.seller.displayName, item: shopUrl },
               { "@type": "ListItem", position: 3, name: ebook.title, item: url },
             ],
           },

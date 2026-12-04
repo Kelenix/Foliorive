@@ -38,10 +38,10 @@ D'après `docs/kit-acquisition-reutilisable.md`. États : ✅ en place · 🔧 e
 | 4.1 | Mesure par canal et liens `utm_source` | ✅ | visites sans cookie, comptées au premier geste (robots, navigateurs pilotés et passages de l'équipe connectée écartés), source gardée jusqu'à l'achat, pays des visiteurs (estimé par le fuseau horaire) et des acheteurs ; page Provenance avec courbes par jour, canaux d'arrivée et pourcentages ; toute valeur `utm_source` (annuaire, campagne) et tout site d'origine gardés sous leur nom ; période 7 jours, 30 jours, 90 jours ou 12 mois ; « Ne pas me pister » respecté ; compteurs effacés après 25 mois |
 | 4.2 | Google Search Console | ⏳ | le jour de la mise en ligne (tâche T10) |
 | 4.3 | Bing Webmaster Tools | ⏳ | le jour de la mise en ligne (tâche T10) |
-| 4.4 | Plan du site | ✅ | accueil, ebooks, toutes les boutiques, pages d'information ; vérifié par un test |
+| 4.4 | Plan du site | ✅ | accueil, ebooks, catégories non vides, toutes les boutiques, pages d'information ; vérifié par un test |
 | 4.5 | `robots.txt` et `noindex` | ✅ | seules les routes techniques sont bloquées ; pages privées en `noindex` |
 | 4.6 | Adresses canoniques | ✅ | sur toutes les pages publiques ; pas de `hreflang` (site en français seulement) |
-| 4.7 | Données structurées et nom du site | ✅ | accueil (Foliorive, site, éditeur), fiche ebook (livre, prix du jour, note des lecteurs, fil d'Ariane), questions fréquentes ; domaine écrit dans le pied de page |
+| 4.7 | Données structurées et nom du site | ✅ | accueil (Foliorive, site, éditeur), fiche ebook (livre, catégorie, mots-clés, prix du jour, note des lecteurs, fil d'Ariane), pages de catégorie (liste d'ebooks), questions fréquentes ; domaine écrit dans le pied de page |
 | 4.8 | Aperçu de partage | ✅ | image 1200 × 630 : Foliorive pour l'accueil, couverture, titre et prix pour chaque ebook |
 | 4.9 | Performance et accessibilité | ✅ | test sur 4 largeurs (375 à 1440 px), aucun débordement ; ⏳ Lighthouse sur le vrai domaine après la mise en ligne |
 | 4.10 | Articles de conseils | 📅 | semaines 1 à 4, après une étude de mots-clés |
@@ -78,12 +78,13 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Preuves de vérification (1er décembre 2026, après « Ce que tu vas apprendre »)
 
-- ✅ 114 tests automatiques réussis (4 déc.) : règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
+- ✅ 118 tests automatiques réussis (4 déc.) : règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
 - ✅ 36 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, « Ce que tu vas apprendre » et nombre de pages, achat, connexion par code, bibliothèque, avis (publier, corriger, masquer), administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, aucun débordement sur 4 largeurs.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
 
+- 4 déc. : catégorie (obligatoire pour publier) et mots-clés sur chaque ebook. Pages publiques par catégorie (`/categories/romans`…), liées depuis l'accueil et ajoutées au plan du site ; catégorie et mots-clés dans les données lues par Google.
 - 4 déc. : mise en ligne automatique. Chaque envoi sur GitHub lance les vérifications (lint, types, tests, build, tests dans un navigateur) puis, si tout est vert, met le site à jour sur le VPS (nouvelles migrations comprises). La CI, en échec depuis le 1er déc., est corrigée.
 - 4 déc. : visites filtrées : une visite compte au premier geste (souris, toucher, clavier, défilement), les navigateurs pilotés par un programme et tes passages connecté en vendeur ou administrateur ne comptent plus. Les 14 visites du 4 déc. (surtout des robots et toi) remises à zéro.
 - 4 déc. : mise en ligne sur https://foliorive.com, sur le VPS Hostinger, à côté de Mon CV en 30 Secondes et OCD Live sans les toucher. Supabase séparé, HTTPS Let's Encrypt (foliorive.com, www, api), webhook Stripe du bac à sable vers le site, sauvegarde de la base et des fichiers chaque nuit. E-mails envoyés depuis foliorive@kelenix.com. Compte lionelkelenix@gmail.com vendeur (boutique « Foliorive ») et administrateur.

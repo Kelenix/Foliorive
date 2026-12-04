@@ -34,10 +34,14 @@ export type EbookDetail = EbookCard & {
   /** « Ce que tu vas apprendre », vide pour un roman. */
   learningPoints: string[];
   pageCount: number | null;
+  category: Category | null;
+  keywords: string[];
   /** Format de l'extrait gratuit, s'il y en a un. */
   sampleFormat: EbookFormat | null;
   seller: { slug: string; displayName: string; avatarUrl: string | null };
 };
+
+export type Category = { slug: string; name: string; description: string };
 
 export type PublicSeller = {
   id: string;
@@ -133,7 +137,7 @@ export async function getPublishedEbook(slug: string): Promise<EbookDetail | nul
 
   const { data, error } = await createPublicClient()
     .from("ebooks")
-    .select(`${CARD_COLUMNS}, description, learning_points, page_count, sample_path, sellers(slug, display_name, avatar_path)`)
+    .select(`${CARD_COLUMNS}, description, learning_points, page_count, keywords, sample_path, sellers(slug, display_name, avatar_path), categories(slug, name, description)`)
     .eq("status", "published")
     .eq("slug", slug)
     .maybeSingle();
@@ -144,6 +148,8 @@ export async function getPublishedEbook(slug: string): Promise<EbookDetail | nul
     description: data.description,
     learningPoints: data.learning_points,
     pageCount: data.page_count,
+    category: data.categories,
+    keywords: data.keywords,
     sampleFormat: data.sample_path ? (data.sample_path.endsWith(".epub") ? "epub" : "pdf") : null,
     seller: {
       slug: data.sellers.slug,
@@ -151,6 +157,51 @@ export async function getPublishedEbook(slug: string): Promise<EbookDetail | nul
       avatarUrl: publicMediaUrl(data.sellers.avatar_path),
     },
   };
+}
+
+/** Catégories communes à toute la plateforme, dans l'ordre d'affichage. */
+export async function getCategories(): Promise<Category[]> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("hours");
+
+  const { data, error } = await createPublicClient().from("categories").select("slug, name, description").order("position");
+  if (error) throw new Error(`Catégories illisibles : ${error.message}`);
+  return data;
+}
+
+/** Catégories qui ont au moins un ebook publié, avec leur nombre d'ebooks. */
+export async function getActiveCategories(): Promise<(Category & { ebookCount: number })[]> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+
+  const { data, error } = await createPublicClient().from("ebooks").select("category_slug").eq("status", "published").not("category_slug", "is", null);
+  if (error) throw new Error(`Catégories illisibles : ${error.message}`);
+  const counts = new Map<string, number>();
+  for (const { category_slug: slug } of data) if (slug) counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  return (await getCategories()).flatMap((category) => {
+    const ebookCount = counts.get(category.slug);
+    return ebookCount ? [{ ...category, ebookCount }] : [];
+  });
+}
+
+/** Une catégorie et ses ebooks publiés, les plus récents d'abord. */
+export async function getCategoryShelf(slug: string): Promise<{ category: Category; ebooks: EbookCard[] } | null> {
+  "use cache";
+  cacheTag(CATALOG_TAG);
+  cacheLife("minutes");
+
+  const category = (await getCategories()).find((item) => item.slug === slug);
+  if (!category) return null;
+  const { data, error } = await createPublicClient()
+    .from("ebooks")
+    .select(CARD_COLUMNS)
+    .eq("status", "published")
+    .eq("category_slug", slug)
+    .order("published_at", { ascending: false });
+  if (error) throw new Error(`Catégorie illisible : ${error.message}`);
+  return { category, ebooks: data.map(toCard) };
 }
 
 export type SellerShop = {

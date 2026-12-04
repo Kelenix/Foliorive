@@ -25,6 +25,8 @@ const BOOKS = [
       "Une nuit d'été, Lila découvre que le jardin de sa grand-mère ne fleurit qu'après minuit.\n\nUn roman court et lumineux sur les secrets de famille et les promesses qu'on tient.",
     learning: [],
     pages: 96,
+    category: "romans",
+    keywords: ["roman court", "secrets de famille", "jardin"],
     published: true,
   },
   {
@@ -41,6 +43,8 @@ const BOOKS = [
       "Reconnaître et corriger un café trop amer ou trop acide",
     ],
     pages: 64,
+    category: "cuisine-boissons",
+    keywords: ["café", "barista", "torréfaction"],
     published: true,
   },
   {
@@ -52,6 +56,8 @@ const BOOKS = [
     description: "Brouillon en cours d'écriture.",
     learning: [],
     pages: null,
+    category: null,
+    keywords: [],
     published: false,
   },
 ] as const;
@@ -146,6 +152,8 @@ async function main() {
         description: book.description,
         learning_points: [...book.learning],
         page_count: book.pages,
+        category_slug: book.category,
+        keywords: [...book.keywords],
         price_cents: book.price,
         cover_path: coverPath,
       })

@@ -78,6 +78,22 @@ Ta réponse : ______ pages
 
 ---
 
+## 5 bis. Catégorie et mots-clés (pour être trouvé sur Google)
+
+- **Catégorie** (obligatoire pour publier) : une seule, dans la liste de l'administration
+  (Romans, Polars et thrillers, Développement personnel, Cuisine et boissons, etc.). Le livre
+  apparaît dans la page de cette catégorie, par exemple `foliorive.com/categories/romans`.
+- **Mots-clés** (facultatif, 15 au maximum, 2 à 40 caractères) : les mots qu'un lecteur
+  taperait pour trouver ce livre. Sépare-les par une virgule, ou valide chacun avec Entrée
+  ou « Ajouter ». Préfère des expressions précises (« café de spécialité ») à des mots vagues
+  (« livre »).
+
+Catégorie :
+
+Mots-clés :
+
+---
+
 ## 6. Le prix (obligatoire pour publier)
 
 - En euros, taxes comprises (TTC).

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PageIcon } from "@/components/brand/logo";
+import { CategoryLinks } from "@/components/category-links";
 import { BookCover, EbookGrid, EbookGridSkeleton } from "@/components/ebook-card";
 import { JsonLd } from "@/components/json-ld";
 import { buttonVariants } from "@/components/ui/button";
@@ -51,6 +52,9 @@ export default function HomePage() {
       </Suspense>
       <section id="catalogue" className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-20 sm:px-6">
         <h2 className="text-3xl sm:text-4xl">Tous les ebooks</h2>
+        <Suspense fallback={null}>
+          <CategoryLinks className="mt-6" />
+        </Suspense>
         <div className="mt-10">
           <Suspense fallback={<EbookGridSkeleton />}>
             <Catalog />

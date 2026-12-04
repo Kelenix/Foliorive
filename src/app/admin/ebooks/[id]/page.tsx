@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { getSellerEbook } from "@/lib/admin";
 import { requireSeller } from "@/lib/auth";
+import { getCategories } from "@/lib/catalog";
 import { siteUrl } from "@/lib/env";
 import { centsToInput, formatDayTime, formatLabel, isoToParisLocal } from "@/lib/format";
 import { saleStatus } from "@/lib/pricing";
@@ -38,7 +39,7 @@ export default function EditEbookPage({ params }: PageProps<"/admin/ebooks/[id]"
 async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "params">) {
   const { id } = await params;
   const { seller } = await requireSeller(`/admin/ebooks/${id}`);
-  const ebook = await getSellerEbook(seller.id, id);
+  const [ebook, categories] = await Promise.all([getSellerEbook(seller.id, id), getCategories()]);
   if (!ebook) notFound();
 
   const publicUrl = siteUrl(`/ebooks/${ebook.slug}`);
@@ -88,11 +89,14 @@ async function EditEbook({ params }: Pick<PageProps<"/admin/ebooks/[id]">, "para
                 description: ebook.description,
                 learningPoints: ebook.learningPoints,
                 pageCount: ebook.pageCount,
+                categorySlug: ebook.categorySlug,
+                keywords: ebook.keywords,
                 price: centsToInput(ebook.priceCents),
                 slug: ebook.slug,
                 slugLocked: ebook.publishedAt !== null,
                 currencyLabel: ebook.currency.toUpperCase(),
               }}
+              categories={categories}
             />
             <Link href={`/admin/ia?ebook=${ebook.id}`} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-vert underline-offset-4 hover:underline">
               <Sparkles className="size-4" aria-hidden="true" />

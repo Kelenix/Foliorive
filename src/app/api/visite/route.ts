@@ -5,7 +5,7 @@ import { isTrafficSource } from "@/lib/traffic";
 
 const visitSchema = z.object({
   source: z.string().refine(isTrafficSource),
-  page: z.enum(["accueil", "boutique", "ebook"]),
+  page: z.enum(["accueil", "boutique", "ebook", "categorie"]),
   sellerId: z.uuid().nullable().default(null),
   ebookId: z.uuid().nullable().default(null),
   // Pays estimé d'après le fuseau horaire de l'appareil (aucune adresse IP n'est lue).
