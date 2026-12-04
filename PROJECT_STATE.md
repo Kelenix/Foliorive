@@ -4,12 +4,12 @@ Mis à jour le 4 décembre 2026.
 
 ## En un coup d'œil
 
-**Avancement global : 88 %**
+**Avancement global : 90 %**
 
-`██████████████████░░` 88 %
+`██████████████████░░` 90 %
 
 - ✅ **Fait** : la boutique est en ligne sur https://foliorive.com (HTTPS, sauvegardes chaque nuit), paiements en mode test.
-- 🟡 **En attente de toi** : ta première connexion sur le site, le domaine d'envoi chez Resend (offre payante), ton compte Google (et Anthropic si tu veux l'assistant IA).
+- 🟡 **En attente de toi** : ton profil et tes ebooks dans l'administration, ton compte Google (et Anthropic si tu veux l'assistant IA).
 - ⬜ **Pas commencé** : les premiers vrais paiements (compte Stripe réel, médiateur, TVA).
 
 ## Les étapes
@@ -26,7 +26,7 @@ Mis à jour le 4 décembre 2026.
 | 🟡 | 8. Pages légales | `█████████░` 90 % | ajouter ton médiateur de la consommation |
 | ✅ | 9. Tests automatiques | `██████████` 100 % | rien |
 | ✅ | 10. Préparer la mise en ligne sur ton VPS Hostinger | `██████████` 100 % | rien : installé à côté de tes autres sites, sans y toucher |
-| 🟡 | 11. Mise en ligne | `████████░░` 80 % | en ligne le 4 déc. ; reste ta connexion (vendeur, administrateur) et l'envoi d'e-mails à tous (domaine chez Resend) |
+| 🟡 | 11. Mise en ligne | `█████████░` 90 % | en ligne le 4 déc., ton compte est vendeur et administrateur ; reste ton profil et tes ebooks |
 | ⬜ | 12. Premiers vrais paiements | `░░░░░░░░░░` 0 % | liste de contrôle du README, section 8 |
 
 ## Se faire connaître (kit d'acquisition)
@@ -72,7 +72,7 @@ Revue chaque lundi après la mise en ligne : tâche T11.
 2. 🟡 **Resend** : clé « Foliorive (local) » en place, e-mail de livraison reçu le 4 déc. ; reste à vérifier le domaine de Foliorive (README, section 5), le jour où tu l'as.
 3. ⬜ Facultatif : créer une clé **Anthropic** pour l'assistant d'écriture (README, section 2).
 4. ✅ **VPS Hostinger** et domaine : foliorive.com en ligne le 4 déc. (README, section 6, « VPS partagé »).
-5. ⬜ Te connecter sur https://foliorive.com pour devenir vendeur et administrateur (README, section 7), puis créer l'accès **Google** (README, section 4).
+5. 🟡 Compte lionelkelenix@gmail.com vendeur et administrateur (fait le 4 déc.) ; reste à compléter Profil (bio, photo, informations légales) sur https://foliorive.com/admin, puis créer l'accès **Google** (README, section 4).
 
 Le détail : `docs/manual-tasks.md`.
 
@@ -84,7 +84,7 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Historique
 
-- 4 déc. : mise en ligne sur https://foliorive.com, sur le VPS Hostinger, à côté de Mon CV en 30 Secondes et OCD Live sans les toucher. Supabase séparé, HTTPS Let's Encrypt (foliorive.com, www, api), webhook Stripe du bac à sable vers le site, sauvegarde de la base et des fichiers chaque nuit. E-mails limités à l'adresse du compte Resend tant que le domaine n'y est pas vérifié.
+- 4 déc. : mise en ligne sur https://foliorive.com, sur le VPS Hostinger, à côté de Mon CV en 30 Secondes et OCD Live sans les toucher. Supabase séparé, HTTPS Let's Encrypt (foliorive.com, www, api), webhook Stripe du bac à sable vers le site, sauvegarde de la base et des fichiers chaque nuit. E-mails envoyés depuis foliorive@kelenix.com. Compte lionelkelenix@gmail.com vendeur (boutique « Foliorive ») et administrateur.
 - 4 déc. : Resend branché en local (clé dédiée « Foliorive (local) », expéditeur de test `onboarding@resend.dev`) ; nouvel achat de test : commande payée, e-mail de livraison « envoyé » et reçu par Resend comme « délivré ».
 - 4 déc. : Stripe branché en mode test dans un bac à sable « Foliorive » séparé de ton autre projet ; achat de bout en bout vérifié (paiement par carte de test, webhook reçu, commande payée, ebook téléchargeable). Sans clé Resend, l'e-mail est noté « échec » comme prévu.
 - 1er déc. : bloc « Ce que tu vas apprendre » (jusqu'à 8 points avec une coche) et nombre de pages sur la fiche, à remplir dans la page de l'ebook ; la fiche à remplir (`docs/fiche-ebook.md`) les présente.

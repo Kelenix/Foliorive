@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-038 E-mails envoyés depuis foliorive@kelenix.com
+
+- **Date** : 2026-12-04 · **Statut** : Accepté (choix de l'utilisateur) · **Rôle** : devops-engineer
+- **Contexte** : l'offre gratuite de Resend est limitée à 3 domaines, déjà pris (cv30secondes.com, ponctio.com, kelenix.com). Sans domaine vérifié, Resend n'envoie qu'à l'adresse du compte.
+- **Décision** : expéditeur `Foliorive <foliorive@kelenix.com>` pour les liens de téléchargement (`EMAIL_FROM`) et les codes de connexion (`SMTP_ADMIN_EMAIL` du Supabase de Foliorive). Aucun changement DNS.
+- **Alternatives écartées** : offre Resend Pro à 20 $/mois pour vérifier foliorive.com (refusée pour l'instant).
+- **Conséquences** : les acheteurs voient une adresse kelenix.com ; la réputation d'envoi est partagée avec Kelenix. Pour passer à `bonjour@foliorive.com` plus tard : offre Pro, ajout du domaine et de ses enregistrements DNS, puis changer ces deux réglages.
+
 ## ADR-037 Mise en ligne sur le VPS partagé, derrière son nginx
 
 - **Date** : 2026-12-04 · **Statut** : Accepté (demande de l'utilisateur : « ne rien toucher des autres sites ») · **Rôle** : devops-engineer
