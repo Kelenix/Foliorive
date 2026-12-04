@@ -308,13 +308,15 @@ test.describe("avis des lecteurs", () => {
     await signInBrowser(authorContext, reader);
     const author = await authorContext.newPage();
     await author.goto("/ebooks/les-jardins-de-minuit#avis");
-    await expect(author.getByRole("alert")).toContainText("publicité ou lien vers un autre site");
+    await expect(author.getByRole("region", { name: "Avis des lecteurs" }).getByRole("alert")).toContainText("publicité ou lien vers un autre site");
     await authorContext.close();
   });
 });
 
 test.describe("connexion locale à l'espace vendeur", () => {
   test("le lien de npm run connexion:locale ouvre l'admin une seule fois", async ({ page }) => {
+    // Raccourci réservé au serveur de développement : coupé en production (donc en CI).
+    test.skip(Boolean(process.env.CI), "lien local désactivé en production");
     const { data, error } = await service().auth.admin.generateLink({ type: "magiclink", email: DEMO_SELLER.email });
     if (error) throw error;
     const link = `/auth/confirm?token_hash=${data.properties.hashed_token}&suivant=/admin`;
@@ -377,6 +379,8 @@ test.describe("espace vendeur @desktop", () => {
     const { data: before } = await admin.from("sellers").select("id, banner_path").eq("slug", "atelier-foliorive").single();
     try {
       await page.goto("/admin/profil");
+      // Le fichier doit être choisi une fois la page interactive (serveur de production très rapide).
+      await page.waitForLoadState("networkidle");
       await page.getByLabel(/(Ajouter|Remplacer) (une|la) bannière/).setInputFiles({ name: "banniere.png", mimeType: "image/png", buffer: PNG_1PX });
       await expect(page.getByText("Fichier enregistré.").first()).toBeVisible();
       const { data: after } = await admin.from("sellers").select("banner_path").eq("id", before!.id).single();
@@ -425,6 +429,7 @@ test.describe("espace vendeur @desktop", () => {
     const { data: ebook } = await admin.from("ebooks").select("id").eq("slug", "les-jardins-de-minuit").single();
     try {
       await page.goto(`/admin/ebooks/${ebook!.id}`);
+      await page.waitForLoadState("networkidle");
       await page
         .getByLabel(/^(Ajouter un extrait|Remplacer l'extrait)$/)
         .setInputFiles({ name: "extrait.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 extrait") });

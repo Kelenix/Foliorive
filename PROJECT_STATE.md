@@ -25,7 +25,7 @@ Mis à jour le 4 décembre 2026.
 | 🟡 | 7. Connexion (Google ou code par e-mail) et « Ma bibliothèque » | `█████████░` 95 % | tester la vraie connexion Google ; le code par e-mail marche déjà |
 | 🟡 | 8. Pages légales | `█████████░` 90 % | ajouter ton médiateur de la consommation |
 | ✅ | 9. Tests automatiques | `██████████` 100 % | rien |
-| ✅ | 10. Préparer la mise en ligne sur ton VPS Hostinger | `██████████` 100 % | rien : installé à côté de tes autres sites, sans y toucher |
+| ✅ | 10. Préparer la mise en ligne sur ton VPS Hostinger | `██████████` 100 % | rien : installé à côté de tes autres sites, sans y toucher ; mise à jour automatique depuis GitHub |
 | 🟡 | 11. Mise en ligne | `█████████░` 90 % | en ligne le 4 déc., ton compte est vendeur et administrateur ; reste ton profil et tes ebooks |
 | ⬜ | 12. Premiers vrais paiements | `░░░░░░░░░░` 0 % | liste de contrôle du README, section 8 |
 
@@ -84,6 +84,7 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Historique
 
+- 4 déc. : mise en ligne automatique. Chaque envoi sur GitHub lance les vérifications (lint, types, tests, build, tests dans un navigateur) puis, si tout est vert, met le site à jour sur le VPS (nouvelles migrations comprises). La CI, en échec depuis le 1er déc., est corrigée.
 - 4 déc. : visites filtrées : une visite compte au premier geste (souris, toucher, clavier, défilement), les navigateurs pilotés par un programme et tes passages connecté en vendeur ou administrateur ne comptent plus. Les 14 visites du 4 déc. (surtout des robots et toi) remises à zéro.
 - 4 déc. : mise en ligne sur https://foliorive.com, sur le VPS Hostinger, à côté de Mon CV en 30 Secondes et OCD Live sans les toucher. Supabase séparé, HTTPS Let's Encrypt (foliorive.com, www, api), webhook Stripe du bac à sable vers le site, sauvegarde de la base et des fichiers chaque nuit. E-mails envoyés depuis foliorive@kelenix.com. Compte lionelkelenix@gmail.com vendeur (boutique « Foliorive ») et administrateur.
 - 4 déc. : Resend branché en local (clé dédiée « Foliorive (local) », expéditeur de test `onboarding@resend.dev`) ; nouvel achat de test : commande payée, e-mail de livraison « envoyé » et reçu par Resend comme « délivré ».

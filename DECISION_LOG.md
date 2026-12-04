@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-040 Mise en ligne automatique par GitHub Actions
+
+- **Date** : 2026-12-04 · **Statut** : Accepté (demande de l'utilisateur) · **Rôle** : devops-engineer
+- **Contexte** : la mise en ligne se faisait à la main depuis l'ordinateur ; la CI échouait depuis le 1er déc. (tests de bout en bout : catalogue construit avant les données de démo, Mailpit coupé, deux tests trop pressés ou trop larges, un test du raccourci de connexion locale lancé contre le serveur de production).
+- **Décision** : CI corrigée ; nouveau job `deployer` qui ne part que si `verifier` est vert sur `main`. Il envoie `git archive` par SSH au script `/usr/local/bin/foliorive-deploy`, qui applique les nouvelles migrations (liste dans `/opt/foliorive/.migrations-appliquees`), reconstruit l'image et vérifie que le site répond. Clé SSH dédiée, limitée par une commande imposée à ce seul script ; adresse, clé et empreinte du serveur dans les secrets du dépôt (public).
+- **Alternatives écartées** : image construite par GitHub et poussée dans un registre (registre à gérer, variables `NEXT_PUBLIC_*` à dupliquer) ; action SSH tierce (dépendance de plus pour trois lignes de shell) ; clé root sans restriction (trop de pouvoir si elle fuit).
+- **Conséquences** : un envoi sur `main` met en ligne en une dizaine de minutes. Une migration qui échoue arrête la mise en ligne avant la reconstruction. Une migration doit rester compatible avec la version encore en service pendant la reconstruction (ajouts plutôt que suppressions).
+
 ## ADR-039 Visites comptées au premier geste, sans robots ni équipe
 
 - **Date** : 2026-12-04 · **Statut** : Accepté (« Oui, filtre-les ») · **Rôle** : backend-engineer

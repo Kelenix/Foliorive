@@ -243,16 +243,30 @@ tout le trafic (HTTPS par Certbot) ; Foliorive a ses propres dossiers et ports, 
 | Supabase de Foliorive | `/opt/supabase-foliorive` (db, auth, rest, storage, imgproxy, passerelle), port `127.0.0.1:8200` |
 | nginx | `/etc/nginx/sites-available/foliorive` (copie de `deploy/nginx-foliorive.conf` + Certbot) |
 | Sauvegardes | `/usr/local/bin/foliorive-backup`, chaque nuit à 3 h 45, `/opt/backups/foliorive`, 14 jours |
+| Mise en ligne automatique | `/usr/local/bin/foliorive-deploy` (copie de `deploy/foliorive-deploy.sh`), migrations notées dans `/opt/foliorive/.migrations-appliquees` |
 
-Mettre à jour la boutique, depuis le dossier du projet sur ton ordinateur :
+**Mise en ligne automatique.** Chaque envoi sur `main` (`npm run enregistrer -- "..."`) lance
+GitHub Actions (`.github/workflows/ci.yml`) :
+
+1. job `verifier` : lint, types, tests, build, tests de bout en bout ;
+2. job `deployer`, seulement si tout est vert : le code part sur le VPS, les **nouvelles
+   migrations** de `supabase/migrations` sont appliquées (une fois chacune, en une transaction),
+   l'application est reconstruite, puis le site est vérifié.
+
+Si une vérification échoue, rien n'est mis en ligne. Pour relancer à la main : onglet Actions
+du dépôt, « CI », « Run workflow ».
+
+Secrets du dépôt (Settings, Secrets and variables, Actions) : `VPS_HOST`, `VPS_SSH_KEY` (clé
+réservée à GitHub) et `VPS_KNOWN_HOSTS`. Sur le VPS, cette clé ne peut lancer que
+`foliorive-deploy` (commande imposée dans `/root/.ssh/authorized_keys`, ligne
+`github-actions-foliorive`) : elle ne touche ni aux autres sites ni au reste du serveur.
+Pour la révoquer : supprimer cette ligne.
+
+Mise en ligne à la main (dépannage), depuis le dossier du projet :
 
 ```bash
-git ls-files | tar -cf foliorive.tar -T -
-scp -i ~/.ssh/foliorive_deploy foliorive.tar root@2.24.51.140:/opt/foliorive/
-ssh -i ~/.ssh/foliorive_deploy root@2.24.51.140 "cd /opt/foliorive && tar -xf foliorive.tar && rm foliorive.tar && docker compose --env-file deploy/.env -f deploy/compose.vps-partage.yaml up -d --build"
+git archive --format=tar HEAD | ssh -i ~/.ssh/foliorive_deploy root@2.24.51.140 foliorive-deploy
 ```
-
-Une nouvelle migration s'applique avec `docker exec -i foliorive-supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/<fichier>.sql`.
 
 Les étapes ci-dessous décrivent l'installation sur un VPS vide, avec Caddy.
 
