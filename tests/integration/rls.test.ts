@@ -212,3 +212,43 @@ describe("rattachement des achats invités", () => {
     expect(error).not.toBeNull();
   });
 });
+
+describe("liens courts", () => {
+  const code = () => `t-${Math.random().toString(36).slice(2, 10)}`;
+
+  it("le vendeur crée un lien vers son ebook, mais pas vers celui d'un autre vendeur", async () => {
+    const client = await signIn(sellerUser);
+    const own = await client.from("short_links").insert({ code: code(), seller_id: seller.id, ebook_id: published.id, source: "instagram" });
+    expect(own.error).toBeNull();
+    const foreign = await client.from("short_links").insert({ code: code(), seller_id: seller.id, ebook_id: othersEbook.id, source: "instagram" });
+    expect(foreign.error?.code).toBe("42501");
+    const forOther = await client.from("short_links").insert({ code: code(), seller_id: otherSeller.id, source: "instagram" });
+    expect(forOther.error?.code).toBe("42501");
+  });
+
+  it("un vendeur ne voit ni ne supprime les liens d'un autre, et personne ne fausse le compteur", async () => {
+    const theirs = code();
+    await serviceClient().from("short_links").insert({ code: theirs, seller_id: otherSeller.id, source: "tiktok" }).throwOnError();
+    const client = await signIn(sellerUser);
+    const { data } = await client.from("short_links").select("code").eq("code", theirs);
+    expect(data).toEqual([]);
+    await client.from("short_links").delete().eq("code", theirs);
+    const { count } = await serviceClient().from("short_links").select("id", { count: "exact", head: true }).eq("code", theirs);
+    expect(count).toBe(1);
+
+    const tampered = await client.from("short_links").update({ clicks: 999 }).eq("seller_id", seller.id);
+    expect(tampered.error?.code).toBe("42501");
+    const { error } = await anonClient().rpc("follow_short_link", { p_code: theirs });
+    expect(error?.code).toBe("42501");
+  });
+
+  it("suivre un lien compte le clic, sauf pour un aperçu, et mène à la boutique si l'ebook n'est plus publié", async () => {
+    const link = code();
+    await serviceClient().from("short_links").insert({ code: link, seller_id: seller.id, ebook_id: draft.id, source: "instagram" }).throwOnError();
+    const { data } = await serviceClient().rpc("follow_short_link", { p_code: link });
+    expect(data).toEqual([{ seller_slug: seller.slug, ebook_slug: null, source: "instagram" }]);
+    await serviceClient().rpc("follow_short_link", { p_code: link, p_count: false });
+    const { data: row } = await serviceClient().from("short_links").select("clicks").eq("code", link).single();
+    expect(row?.clicks).toBe(1);
+  });
+});

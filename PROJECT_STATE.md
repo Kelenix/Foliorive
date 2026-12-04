@@ -78,11 +78,13 @@ Le détail : `docs/manual-tasks.md`.
 
 ## Preuves de vérification (1er décembre 2026, après « Ce que tu vas apprendre »)
 
-- ✅ 122 tests automatiques réussis (4 déc.) : extrait limité aux 3 premières pages, règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
-- ✅ 36 tests dans un vrai navigateur, sur téléphone et sur ordinateur : vitrine, « Ce que tu vas apprendre » et nombre de pages, achat, connexion par code, bibliothèque, avis (publier, corriger, masquer), administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, aucun débordement sur 4 largeurs.
+- ✅ 129 tests automatiques réussis (4 déc.) : liens courts (chacun ne gère que les siens, compteur protégé), extrait limité aux 3 premières pages, règles d'accès, points « Ce que tu vas apprendre » et nombre de pages limités en base, avis réservés aux acheteurs (un seul par ebook, personne ne touche à l'avis d'un autre, avis masqué invisible), paiement au prix promo, webhook en double, e-mail en échec, téléchargements, mesure des visites, liens vers les réseaux.
+- ✅ 39 tests dans un vrai navigateur, sur téléphone et sur ordinateur : liens courts, vitrine, « Ce que tu vas apprendre » et nombre de pages, achat, connexion par code, bibliothèque, avis (publier, corriger, masquer), administration, promotions, bannière, extrait gratuit, réseaux, plan du site, données structurées, aucun débordement sur 4 largeurs.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
+
+- 4 déc. : liens courts. Dans l'Espace vendeur, la page « Liens courts » crée des liens comme foliorive.com/ig, vers la boutique ou un ebook, pour un réseau choisi (Instagram, TikTok…). Chaque lien compte ses clics (sans les robots ni les aperçus de liens), et les visites apparaissent sous le nom du réseau dans Provenance. Fiche ebook : couverture à la hauteur du texte, posée sur l'image de fond, animée au survol. Textes sur toute la largeur de l'écran dans tout le site.
 
 - 4 déc. : plus d'animations. Au survol, un livre se soulève, s'incline, sa couverture grossit légèrement avec un reflet ; boutiques et catégories se soulèvent aussi. Les sections et les cartes glissent en douceur en entrant dans l'écran (CSS seul, coupé si l'appareil demande moins de mouvement). Bouton de connexion : icône ronde sur téléphone, bouton vert « Se connecter » sur ordinateur.
 

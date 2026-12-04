@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getAdminContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isTrafficSource } from "@/lib/traffic";
+import { isBot, isTrafficSource } from "@/lib/traffic";
 
 const visitSchema = z.object({
   source: z.string().refine(isTrafficSource),
@@ -11,8 +11,6 @@ const visitSchema = z.object({
   // Pays estimé d'après le fuseau horaire de l'appareil (aucune adresse IP n'est lue).
   country: z.string().regex(/^[A-Z]{2}$/).nullable().default(null),
 });
-
-const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse/i;
 
 /**
  * Vendeur ou administrateur connecté : ses propres passages faussaient les chiffres.
@@ -28,7 +26,7 @@ async function isStaff(request: Request): Promise<boolean> {
  * aucun identifiant : seuls des totaux par jour sont conservés.
  */
 export async function POST(request: Request) {
-  if (BOTS.test(request.headers.get("user-agent") ?? "") || (await isStaff(request))) {
+  if (isBot(request.headers.get("user-agent")) || (await isStaff(request))) {
     return new Response(null, { status: 204 });
   }
 

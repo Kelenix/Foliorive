@@ -110,3 +110,30 @@ export async function listEbookTexts(sellerId: string) {
   if (error) throw new Error(`Ebooks illisibles : ${error.message}`);
   return data.map((row) => ({ id: row.id, title: row.title, authorName: row.author_name, description: row.description }));
 }
+
+export type ShortLink = {
+  id: string;
+  code: string;
+  ebookTitle: string | null;
+  source: string;
+  clicks: number;
+  createdAt: string;
+};
+
+export async function listShortLinks(sellerId: string): Promise<ShortLink[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("short_links")
+    .select("id, code, source, clicks, created_at, ebooks (title)")
+    .eq("seller_id", sellerId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Liens courts illisibles : ${error.message}`);
+  return data.map((row) => ({
+    id: row.id,
+    code: row.code,
+    ebookTitle: row.ebooks?.title ?? null,
+    source: row.source,
+    clicks: row.clicks,
+    createdAt: row.created_at,
+  }));
+}

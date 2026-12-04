@@ -6,6 +6,14 @@ Le plus récent en haut.
 
 ---
 
+## ADR-043 Liens courts foliorive.com/<mot>, gérés par chaque vendeur
+
+- **Date** : 2026-12-04 · **Statut** : Accepté · **Rôle** : backend-engineer
+- **Contexte** : les liens à mettre dans une bio Instagram ou TikTok étaient longs (`/boutique/lebonchoix?utm_source=instagram`), donc peu lisibles et difficiles à recopier.
+- **Décision** : table `short_links` (mot unique, vendeur, ebook facultatif, réseau, compteur de clics), protégée par la RLS : le vendeur ne voit, ne crée et ne supprime que ses liens, et seulement vers ses ebooks ; personne ne modifie le compteur. Route `/[code]` à la racine du site : les pages du site passent avant elle, les mots qu'elles utilisent sont refusés à la création, un mot inconnu donne la page « introuvable ». La redirection (307, `noindex`) ajoute `utm_source`, donc la page Provenance compte la visite sans rien changer à la mesure. La fonction `follow_short_link`, réservée au serveur, compte le clic, sauf pour les robots et les aperçus de liens, et renvoie vers la boutique si l'ebook n'est plus publié. Page « Liens courts » dans l'Espace vendeur.
+- **Alternatives écartées** : raccourcisseur externe (bit.ly : le nom du site disparaît du lien, et le service tiers voit les clics) ; préfixe `/l/` (lien plus long, sans gain réel) ; redirections figées dans la configuration (chaque nouveau lien demanderait une mise en ligne).
+- **Conséquences** : un mot pris par un vendeur ne l'est plus pour les autres, c'est le premier arrivé qui l'obtient. Une future page du site au même nom qu'un lien existant masquerait ce lien : la liste des mots réservés est à compléter en même temps que la page.
+
 ## ADR-042 Extrait gratuit limité aux 3 premières pages, fabriqué par le site
 
 - **Date** : 2026-12-04 · **Statut** : Accepté · **Rôle** : security-engineer

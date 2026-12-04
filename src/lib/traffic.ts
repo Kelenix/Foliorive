@@ -22,6 +22,13 @@ export function sourceLabel(source: string): string {
 
 const SOURCE_PATTERN = /^[a-z0-9]+([.-][a-z0-9]+)*$/;
 
+const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse/i;
+
+/** Robots et aperçus de liens (Instagram, WhatsApp…) : ni visite ni clic comptés. */
+export function isBot(userAgent: string | null): boolean {
+  return BOTS.test(userAgent ?? "");
+}
+
 /** Même règle que la base : minuscules, chiffres, points et tirets simples, 60 caractères au plus. */
 export function isTrafficSource(value: unknown): value is TrafficSource {
   return typeof value === "string" && value.length <= 60 && SOURCE_PATTERN.test(value);

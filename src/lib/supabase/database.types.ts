@@ -159,6 +159,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"short_links": {
+                  Row: {
+                    "clicks": number,"code": string,"created_at": string,"ebook_id": string | null,"id": string,"seller_id": string,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clicks"?: number,"code": string,"created_at"?: string,"ebook_id"?: string | null,"id"?: string,"seller_id": string,"source": string
+                  }
+                  Update: {
+                    "clicks"?: number,"code"?: string,"created_at"?: string,"ebook_id"?: string | null,"id"?: string,"seller_id"?: string,"source"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "short_links_ebook_id_fkey"
+      columns: ["ebook_id"]
+isOneToOne: false
+      referencedRelation: "ebooks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "short_links_seller_id_fkey"
+      columns: ["seller_id"]
+isOneToOne: false
+      referencedRelation: "sellers"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"traffic_daily": {
                   Row: {
                     "country": string | null,"day": string,"ebook_id": string | null,"page": string,"seller_id": string | null,"source": string,"views": number
@@ -207,6 +233,11 @@ isOneToOne: false
           Functions: {
             "claim_guest_orders":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"follow_short_link":
+{ Args: { "p_code": string,"p_count"?: boolean }; Returns: {
+              "ebook_slug": string,"seller_slug": string,"source": string
+            }[]
                            },
 "has_paid_for":
 { Args: { "p_ebook_id": string }; Returns: boolean

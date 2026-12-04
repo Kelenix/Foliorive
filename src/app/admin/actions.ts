@@ -9,13 +9,14 @@ import { getSellerEbook } from "@/lib/admin";
 import { writeEbookCopy, type Writing } from "@/lib/ai/writer";
 import { getAdminContext, getCurrentSeller, loginPath } from "@/lib/auth";
 import { CATALOG_TAG, getCategories } from "@/lib/catalog";
-import { appEnv } from "@/lib/env";
+import { appEnv, siteUrl } from "@/lib/env";
 import { parseKeywords, parseLearningPoints, parsePageCount } from "@/lib/ebook-details";
 import { formatDayTime, parisLocalToIso, parsePriceToCents } from "@/lib/format";
 import { resendDelivery } from "@/lib/orders/fulfillment";
 import { SLUG_PATTERN, slugify } from "@/lib/slug";
 import { normalizeSocialLink, SOCIAL_LABELS, SOCIAL_NETWORKS, type SocialNetwork } from "@/lib/social";
 import { firstPages, SAMPLE_PAGES } from "@/lib/sample";
+import { normalizeShortCode, SHORT_LINK_SOURCES, shortCodeProblem, type ShortLinkSource } from "@/lib/short-links";
 import { FILES_BUCKET, UPLOAD_RULES, type UploadKind } from "@/lib/storage";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -755,4 +756,61 @@ export async function manageUser(_previous: ActionState, formData: FormData): Pr
   });
   refresh();
   return { status: "success", message };
+}
+
+// Liens courts -----------------------------------------------------------------------------------
+
+const shortLinkSchema = z.object({
+  code: z.string().max(80).default(""),
+  destination: z.union([z.literal("boutique"), z.uuid()]),
+  source: z.enum(SHORT_LINK_SOURCES.map((item) => item.value) as [ShortLinkSource, ...ShortLinkSource[]]),
+});
+
+/** Crée foliorive.com/<mot>, vers la boutique ou un ebook du vendeur. */
+export async function createShortLink(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const context = await getCurrentSeller();
+  if (!context) return DENIED;
+  const parsed = shortLinkSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "Choisis la destination et le réseau du lien." };
+  const code = normalizeShortCode(parsed.data.code);
+  const problem = shortCodeProblem(code);
+  if (problem) return { status: "error", message: "Vérifie le mot du lien.", fieldErrors: { code: problem } };
+
+  const ebookId = parsed.data.destination === "boutique" ? null : parsed.data.destination;
+  if (ebookId && !(await getSellerEbook(context.seller.id, ebookId))) return { status: "error", message: "Ebook introuvable." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("short_links")
+    .insert({ code, seller_id: context.seller.id, ebook_id: ebookId, source: parsed.data.source });
+  if (error?.code === UNIQUE_VIOLATION) {
+    return { status: "error", message: "Vérifie le mot du lien.", fieldErrors: { code: `« ${code} » est déjà pris. Choisis un autre mot.` } };
+  }
+  if (error) throw new Error(`Lien court non créé : ${error.message}`);
+
+  await logActivity({ action: "lien-court.cree", message: `Lien court créé : /${code}.`, actorUserId: context.user.id, sellerId: context.seller.id });
+  refresh();
+  return { status: "success", message: `Lien créé : ${siteUrl(`/${code}`).replace(/^https?:\/\//, "")}` };
+}
+
+export async function deleteShortLink(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const context = await getCurrentSeller();
+  if (!context) return DENIED;
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return { status: "error", message: "Lien introuvable." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("short_links")
+    .delete()
+    .eq("id", id.data)
+    .eq("seller_id", context.seller.id)
+    .select("code")
+    .maybeSingle();
+  if (error) throw new Error(`Lien court non supprimé : ${error.message}`);
+  if (!data) return { status: "error", message: "Lien introuvable." };
+
+  await logActivity({ action: "lien-court.supprime", message: `Lien court supprimé : /${data.code}.`, actorUserId: context.user.id, sellerId: context.seller.id });
+  refresh();
+  return { status: "success", message: `Lien /${data.code} supprimé.` };
 }

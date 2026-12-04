@@ -424,6 +424,39 @@ test.describe("espace vendeur @desktop", () => {
     }
   });
 
+  test("le vendeur crée un lien court vers un ebook, compté pour son réseau, puis le supprime", async ({ page, context, request }) => {
+    await signInBrowser(context, DEMO_SELLER);
+    const code = `essai-${Date.now().toString(36)}`;
+    try {
+      await page.goto("/admin/liens");
+      await page.getByLabel("Mot du lien").fill("admin");
+      await page.getByRole("button", { name: "Créer le lien" }).click();
+      await expect(page.getByText("Ce mot est déjà utilisé par une page du site.")).toBeVisible();
+
+      await page.getByLabel("Mot du lien").fill(code.toUpperCase());
+      await page.getByLabel("Il mène vers").selectOption({ label: "Petit traité du café" });
+      await page.getByLabel("Partagé sur").selectOption({ label: "TikTok" });
+      await page.getByRole("button", { name: "Créer le lien" }).click();
+      await expect(page.getByText(new RegExp(`^Lien créé : .+/${code}$`))).toBeVisible();
+
+      const visit = await request.get(`/${code}`, { maxRedirects: 0 });
+      expect(visit.status()).toBe(307);
+      expect(visit.headers().location).toMatch(new RegExp(`/ebooks/petit-traite-du-cafe\\?utm_source=tiktok$`));
+      const preview = await request.get(`/${code}`, { maxRedirects: 0, headers: { "user-agent": "facebookexternalhit/1.1" } });
+      expect(preview.status()).toBe(307);
+
+      await page.reload();
+      const row = page.getByRole("listitem").filter({ hasText: `/${code}` });
+      // L'aperçu de lien d'Instagram ou de WhatsApp ne compte pas comme un clic.
+      await expect(row).toContainText("Petit traité du café » · TikTok · 1 clic");
+      await row.getByRole("button", { name: "Supprimer" }).click();
+      await expect(row).toHaveCount(0);
+      expect((await request.get(`/${code}`, { maxRedirects: 0 })).status()).toBe(404);
+    } finally {
+      await service().from("short_links").delete().eq("code", code);
+    }
+  });
+
   test("le vendeur crée un extrait gratuit : seules les 3 premières pages sortent du site", async ({ page, context, request }) => {
     test.slow(); // création de l'extrait, deux PDF relus, retrait : plus long que les autres parcours
     await signInBrowser(context, DEMO_SELLER);
