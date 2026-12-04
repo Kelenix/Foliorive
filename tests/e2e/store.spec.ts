@@ -425,6 +425,7 @@ test.describe("espace vendeur @desktop", () => {
   });
 
   test("le vendeur crée un extrait gratuit : seules les 3 premières pages sortent du site", async ({ page, context, request }) => {
+    test.slow(); // création de l'extrait, deux PDF relus, retrait : plus long que les autres parcours
     await signInBrowser(context, DEMO_SELLER);
     const admin = service();
     const { data: ebook } = await admin.from("ebooks").select("id").eq("slug", "les-jardins-de-minuit").single();
@@ -452,7 +453,6 @@ test.describe("espace vendeur @desktop", () => {
       expect(await pageCount(await request.get("/api/extrait?ebook=les-jardins-de-minuit"))).toBe(3);
 
       await page.goto(`/admin/ebooks/${ebook!.id}`);
-      await page.waitForLoadState("networkidle");
       await page.getByRole("button", { name: "Retirer l'extrait" }).click();
       await expect(page.getByText("Aucun extrait pour l'instant.")).toBeVisible();
       await page.goto("/ebooks/les-jardins-de-minuit");
