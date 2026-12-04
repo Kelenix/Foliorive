@@ -93,3 +93,31 @@
     @apply outline-2 outline-offset-2 outline-vert;
   }
 }
+
+/* Animations de l'accueil : couvertures qui flottent, soleil pêche qui dérive lentement. */
+@theme {
+  --animate-flotte: flotte 7s ease-in-out infinite;
+  --animate-derive: derive 18s ease-in-out infinite;
+
+  @keyframes flotte {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -14px;
+    }
+  }
+
+  @keyframes derive {
+    0%,
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+    50% {
+      translate: -4% -3%;
+      scale: 1.06;
+    }
+  }
+}
