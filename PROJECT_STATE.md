@@ -8,9 +8,9 @@ Mis à jour le 4 décembre 2026.
 
 `██████████████████░░` 90 %
 
-- ✅ **Fait** : la boutique est en ligne sur https://foliorive.com (HTTPS, sauvegardes chaque nuit), paiements en mode test.
+- ✅ **Fait** : la boutique est en ligne sur https://foliorive.com (HTTPS, sauvegardes chaque nuit), paiements en mode réel depuis le 4 déc.
 - 🟡 **En attente de toi** : ton profil et tes ebooks dans l'administration, ton compte Google (et Anthropic si tu veux l'assistant IA).
-- ⬜ **Pas commencé** : les premiers vrais paiements (compte Stripe réel, médiateur, TVA).
+- 🟡 **En cours** : les premiers vrais paiements. Stripe est en mode réel (4 déc.) ; restent le médiateur, la TVA, l'adresse des CGV dans Stripe et le remboursement de l'achat réel de 1 € (achat réussi le 4 déc.).
 
 ## Les étapes
 
@@ -83,6 +83,8 @@ Le détail : `docs/manual-tasks.md`.
 - ✅ Vérification du code (lint, types) sans erreur, build de production réussi.
 
 ## Historique
+
+- 4 déc. : Stripe en mode réel. Clé secrète live et webhook live (5 événements, vers https://foliorive.com/api/stripe/webhook) placés dans `deploy/.env` du VPS ; « État du système » indique « Mode réel ». Premier achat réel réussi : « 28 jours pour bien manger sans se priver » à 1,00 €, page de confirmation et téléchargement, vente visible dans Revenus.
 
 - 4 déc. : liens courts. Dans l'Espace vendeur, la page « Liens courts » crée des liens comme foliorive.com/ig, vers la boutique ou un ebook, pour un réseau choisi (Instagram, TikTok…). Chaque lien compte ses clics (sans les robots ni les aperçus de liens), et les visites apparaissent sous le nom du réseau dans Provenance. Fiche ebook : couverture à la hauteur du texte, posée sur l'image de fond, animée au survol. Textes sur toute la largeur de l'écran dans tout le site.
 

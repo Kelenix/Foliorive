@@ -16,7 +16,7 @@ Ne colle jamais une clé dans le chat : renseigne-les dans `.env.local` (ordinat
 | T9 | Facultatif : créer une clé API Anthropic pour l'assistant d'écriture | section Intelligence artificielle | README §2 | à faire |
 | T10 | Le jour de la mise en ligne : Google Search Console (propriété « Domaine », enregistrement TXT, plan du site `sitemap.xml`, demande d'indexation de l'accueil), puis Bing Webmaster Tools (import depuis Search Console) | être trouvé sur Google et Bing | docs/kit-acquisition-reutilisable.md, 4.2 et 4.3 | à faire |
 | T11 | Chaque lundi après la mise en ligne : page Provenance (visites et ventes par source) et Search Console ; garder ce qui rapporte | savoir où mettre ton temps | /admin/provenance | à faire |
-| T8 | Avant les vrais paiements : liste de contrôle (Stripe live, médiateur de la consommation, TVA, relecture juridique, test de restauration des sauvegardes) | encaissement réel | README §8 | à faire |
+| T8 | Avant les vrais paiements : liste de contrôle (Stripe live, médiateur de la consommation, TVA, relecture juridique, test de restauration des sauvegardes) | encaissement réel | README §8 | en cours : Stripe en mode réel (clé et webhook live sur le VPS, vérifié le 4 déc.) ; restent l'adresse des CGV dans Stripe live, le médiateur, la TVA, la relecture juridique, le test de restauration et le remboursement de l'achat réel de 1 € (achat réussi le 4 déc.) |
 
 Déjà fait en local, sans action de ta part : Supabase sous Docker, migrations, données de démo
 (`npm run seed`), tests d'intégration et de bout en bout.
